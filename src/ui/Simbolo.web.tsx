@@ -20,6 +20,12 @@ const GLIFOS: Record<string, string> = {
   'questionmark.circle': '?',
   trophy: '🏆',
   waveform: '〰',
+  'chevron.right': '›',
+  'line.3.horizontal': '☰',
+  'chevron.down': '⌄',
+  'chevron.up': '⌃',
+  'lifepreserver': '⛑',
+  'wrench.and.screwdriver': '🛠',
 };
 
 export function Simbolo({ name, size, tintColor }: { name: NomeSimbolo; size: number; tintColor: string; weight?: string }) {

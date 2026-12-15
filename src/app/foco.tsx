@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { FASE } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
@@ -24,6 +24,7 @@ export default function Foco() {
   const [agora, setAgora] = useState(() => Date.now());
   const [fase, setFase] = useState<Fase>('rodando');
   const [nota, setNota] = useState('');
+  const [verPassos, setVerPassos] = useState(false);
   const avisou = useRef(false);
 
   const pausado = b?.pausadoEm != null;
@@ -125,12 +126,37 @@ export default function Foco() {
           </Text>
           <Barra porcento={Math.round(fracaoCumprida(b, agora) * 100)} />
           <Text style={[tipo.nota, { color: c.apoio, textAlign: 'center' }]}>
-            {pausado ? 'Pausado. O tempo espera por você.' : 'Pode ficar feio. Feito conta mais que perfeito.'}
+            {pausado ? 'Pausado. O tempo espera por você.' : b.fase && b.modo === 'completo' ? `Limite: ${FASE[b.fase].limite}` : 'Pode ficar feio. Feito conta mais que perfeito.'}
           </Text>
         </View>
-        <Botao tipo="texto" onPress={sair}>
-          Sair sem contar
-        </Botao>
+        {b.fase && b.modo === 'completo' ? (
+          <View style={{ gap: 8 }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: verPassos }}
+              onPress={() => setVerPassos((v) => !v)}
+              style={{ minHeight: 44, justifyContent: 'center', alignItems: 'center' }}
+            >
+              <Text style={[tipo.subtitulo, { color: c.apoio, fontWeight: '600' }]}>{verPassos ? 'Esconder os passos' : 'Ver os passos'}</Text>
+            </Pressable>
+            {verPassos
+              ? FASE[b.fase].passos.map((p, i) => (
+                  <Text key={p} style={[tipo.subtitulo, { color: c.texto }]}>
+                    <Text style={{ color: cor, fontWeight: '700' }}>{i + 1}. </Text>
+                    {p}
+                  </Text>
+                ))
+              : null}
+          </View>
+        ) : null}
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 24 }}>
+          <Botao tipo="texto" onPress={() => router.push('/travei')}>
+            Travei
+          </Botao>
+          <Botao tipo="texto" onPress={sair}>
+            Sair sem contar
+          </Botao>
+        </View>
       </Tela>
     );
   }
