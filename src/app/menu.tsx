@@ -37,6 +37,7 @@ export default function Menu() {
     {
       titulo: 'VOCÊ',
       itens: [
+        { simbolo: 'wrench.and.screwdriver', texto: 'Estúdio pronto', apoio: 'Template, kits e progressões, uma vez só', href: '/estudio' },
         { simbolo: 'trophy', texto: 'Conquistas', apoio: 'Níveis do Knob e tracks no ar', href: '/conquistas' },
         { simbolo: 'music.note.list', texto: 'Minhas tracks', apoio: 'Trocar de track ou começar outra', href: '/tracks' },
       ],

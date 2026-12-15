@@ -21,6 +21,9 @@ export default function Inicio() {
           <Botao tipo="texto" onPress={() => router.push('/diagnostico')}>
             Já tenho uma track: onde estou?
           </Botao>
+          <Botao tipo="texto" onPress={() => router.push('/estudio')}>
+            Preparar o estúdio (uma vez só)
+          </Botao>
           <Text style={[tipo.nota, { color: c.apoio, textAlign: 'center', marginTop: 6 }]}>Sem cadastro. Seus dados ficam só no seu celular.</Text>
         </>
       }
