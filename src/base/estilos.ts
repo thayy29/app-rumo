@@ -9,7 +9,7 @@ export const ESTILO: Record<Estilo, InfoEstilo> = {
     groove: '4/4 reto, swing 16 leve nos hats e na percussão',
     timbres: '909, piano (Korg M1, Rhodes), organ bass, vocal',
     mix: 'Brilhante, kick na frente',
-    mapa: { INTRO: 32, GROOVE: 16, BUILD: 16, 'DROP 1': 32, BREAK: 16, 'BUILD 2': 8, 'DROP 2': 32, OUTRO: 32 },
+    mapa: { INTRO: 32, VERSO: 32, BUILD: 8, 'DROP 1': 32, BREAK: 16, 'BUILD 2': 0, 'DROP 2': 32, OUTRO: 32 },
   },
   deep: {
     id: 'deep',
@@ -18,7 +18,7 @@ export const ESTILO: Record<Estilo, InfoEstilo> = {
     groove: '4/4 mais solto, hats e shaker com ghost notes',
     timbres: 'Acordes m7 11/9, Rhodes, órgão, deep bass em sine',
     mix: 'Mais escuro, graves redondos, agudos suaves',
-    mapa: { INTRO: 32, GROOVE: 32, BUILD: 8, 'DROP 1': 32, BREAK: 32, 'BUILD 2': 8, 'DROP 2': 32, OUTRO: 32 },
+    mapa: { INTRO: 32, VERSO: 32, BUILD: 8, 'DROP 1': 32, BREAK: 32, 'BUILD 2': 8, 'DROP 2': 32, OUTRO: 32 },
   },
   garage: {
     id: 'garage',
@@ -27,6 +27,6 @@ export const ESTILO: Record<Estilo, InfoEstilo> = {
     groove: '2-step: kick quebrado, shuffle forte nos hats',
     timbres: 'Electric piano soulful, vocal R&B picotado, bass cortado',
     mix: 'Seco e punchy, vocal na frente',
-    mapa: { INTRO: 16, GROOVE: 16, BUILD: 8, 'DROP 1': 16, BREAK: 16, 'BUILD 2': 8, 'DROP 2': 32, OUTRO: 16 },
+    mapa: { INTRO: 16, VERSO: 16, BUILD: 8, 'DROP 1': 16, BREAK: 16, 'BUILD 2': 8, 'DROP 2': 32, OUTRO: 16 },
   },
 };
