@@ -58,17 +58,17 @@ describe('lerCabecalho', () => {
 });
 
 describe('diagnóstico', () => {
-  it('trecho curto é loop', () => {
-    expect(analisar(wav([{ seg: 30, amp: 0.5 }])).fase).toBe('loop');
+  it('trecho curto é ainda o loop do drop', () => {
+    expect(analisar(wav([{ seg: 30, amp: 0.5 }])).fase).toBe('drop');
   });
 
-  it('loop duplicado por minutos é arranjo cru', () => {
-    expect(analisar(wav([{ seg: 300, amp: 0.5 }])).fase).toBe('arranjo');
+  it('loop duplicado por minutos é esqueleto por fazer', () => {
+    expect(analisar(wav([{ seg: 300, amp: 0.5 }])).fase).toBe('esqueleto');
   });
 
-  it('track com seções que clipa vai para a mix', () => {
+  it('track com seções que clipa vai para o ganho da mix', () => {
     const d = analisar(wav(arranjada((a) => Math.min(1, a * 1.25))));
-    expect(d.fase).toBe('mix');
+    expect(d.fase).toBe('ganho');
     expect(d.metricas.pontosClipando).toBeGreaterThan(0);
   });
 
@@ -78,7 +78,7 @@ describe('diagnóstico', () => {
     expect(d.metricas.volumeLufs).toBeLessThan(-16);
   });
 
-  it('track com seções, sem clipar e com volume alto está pronta para exportar', () => {
-    expect(analisar(wav(arranjada((a) => a * 1.05), { bits: 24 })).fase).toBe('export');
+  it('track com seções, sem clipar e com volume alto está pronta para subir', () => {
+    expect(analisar(wav(arranjada((a) => a * 1.05), { bits: 24 })).fase).toBe('lancamento');
   });
 });

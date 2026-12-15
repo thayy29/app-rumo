@@ -3,7 +3,8 @@ import { mapaDeArranjo, minutosESegundos, nomeDoLocator } from '@/domain/arranjo
 describe('mapaDeArranjo', () => {
   it('posiciona os locators pelo mapa do estilo', () => {
     const m = mapaDeArranjo('house', 124);
-    expect(m.secoes.map(nomeDoLocator)).toEqual(['INTRO 1', 'GROOVE 33', 'BUILD 49', 'DROP 1 65', 'BREAK 97', 'BUILD 2 113', 'DROP 2 121', 'OUTRO 153']);
+    // House segue o guia: 184 compassos, sem BUILD 2.
+    expect(m.secoes.map(nomeDoLocator)).toEqual(['INTRO 1', 'VERSO 33', 'BUILD 65', 'DROP 1 73', 'BREAK 105', 'DROP 2 121', 'OUTRO 153']);
     expect(m.compassos).toBe(184);
   });
 

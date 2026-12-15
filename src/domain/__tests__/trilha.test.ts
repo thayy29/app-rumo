@@ -1,55 +1,40 @@
-import { TAREFAS } from '@/base';
-import { faltaEscolherAutomacao, faseVigente, montarTrilha, precisaRetomada, progresso, proximaTarefa, trilhaComModelos } from '@/domain/trilha';
+import { FASES, TAREFAS } from '@/base';
+import { faseVigente, montarTrilha, precisaRetomada, progresso, proximaTarefa, trilhaComModelos } from '@/domain/trilha';
 
 const comoEstado = (estilo: 'house' | 'deep' | 'garage') => montarTrilha(estilo).map((t) => ({ ...t, feita: false }));
 
 describe('montarTrilha', () => {
-  it('copia a base na ordem, sem o que não vale para o estilo', () => {
-    const deep = montarTrilha('deep');
-    expect(deep.map((t) => t.ordem)).toEqual(deep.map((_, i) => i));
-    expect(deep.find((t) => t.id === 'vida.beat-repeat')).toBeUndefined();
-    expect(montarTrilha('house').length).toBe(TAREFAS.length);
-  });
-
-  it('deixa o cardápio de automação para a pessoa escolher', () => {
-    const t = montarTrilha('house');
-    expect(t.filter((x) => x.tipo === 'cardapio').every((x) => !x.escolhida)).toBe(true);
-    expect(t.filter((x) => x.tipo === 'tarefa').every((x) => x.escolhida)).toBe(true);
+  it('copia uma tarefa por entrega, na ordem', () => {
+    const t = montarTrilha('deep');
+    expect(t.map((x) => x.ordem)).toEqual(t.map((_, i) => i));
+    expect(t.map((x) => x.fase)).toEqual([...FASES]);
+    expect(t.length).toBe(TAREFAS.length);
+    expect(t.every((x) => x.escolhida)).toBe(true);
   });
 });
 
 describe('andamento da trilha', () => {
-  it('a próxima tarefa é a primeira pendente da fase', () => {
+  it('a próxima tarefa é a da entrega atual', () => {
     const t = comoEstado('house');
-    expect(proximaTarefa(t, 'ideia')?.id).toBe('ideia.destino');
+    expect(proximaTarefa(t, 'groove')?.id).toBe('groove.loop');
     t[0]!.feita = true;
-    expect(proximaTarefa(t, 'ideia')?.id).toBe('ideia.referencias');
+    expect(proximaTarefa(t, 'groove')).toBeUndefined();
   });
 
-  it('pula para a próxima fase com pendência e termina em null', () => {
+  it('avança de entrega em entrega e termina em null', () => {
     const t = comoEstado('house');
-    t.filter((x) => x.fase === 'ideia').forEach((x) => (x.feita = true));
-    expect(faseVigente(t, 'ideia')).toBe('loop');
-    t.filter((x) => x.fase !== 'automacao' || x.tipo === 'tarefa').forEach((x) => (x.feita = true));
-    expect(faseVigente(t, 'ideia')).toBe('automacao'); // segura até escolher 3 automações
-    t.filter((x) => x.tipo === 'cardapio').slice(0, 3).forEach((x) => (x.escolhida = true));
+    t[0]!.feita = true;
+    expect(faseVigente(t, 'groove')).toBe('drop');
     t.forEach((x) => (x.feita = true));
-    expect(faseVigente(t, 'ideia')).toBeNull();
-    expect(progresso(t, 'ideia')).toBe(1);
+    expect(faseVigente(t, 'groove')).toBeNull();
+    expect(progresso(t, 'groove')).toBe(1);
   });
 
-  it('o progresso começa em zero e cresce com as tarefas', () => {
+  it('o progresso começa em zero e cresce a cada entrega', () => {
     const t = comoEstado('garage');
-    expect(progresso(t, 'ideia')).toBe(0);
+    expect(progresso(t, 'groove')).toBe(0);
     t[0]!.feita = true;
-    expect(progresso(t, 'ideia')).toBeGreaterThan(0);
-  });
-
-  it('pede pelo menos 3 automações escolhidas', () => {
-    const t = comoEstado('deep');
-    expect(faltaEscolherAutomacao(t)).toBe(true);
-    t.filter((x) => x.tipo === 'cardapio').slice(0, 3).forEach((x) => (x.escolhida = true));
-    expect(faltaEscolherAutomacao(t)).toBe(false);
+    expect(progresso(t, 'groove')).toBeCloseTo(0.1);
   });
 });
 
@@ -63,14 +48,14 @@ describe('precisaRetomada', () => {
 });
 
 describe('trilhaComModelos', () => {
-  const meu = { fase: 'loop' as const, tipo: 'tarefa' as const, baseId: null, prontoQuando: null, versaoFeia: null, grupo: null, secao: null, parametro: null };
-  it('troca só a fase que tem modelo e mantém a ordem das fases', () => {
+  const meu = { fase: 'drop' as const, tipo: 'tarefa' as const, baseId: null, prontoQuando: null, versaoFeia: null, grupo: null, secao: null, parametro: null };
+  it('troca só a entrega que tem modelo e mantém a ordem', () => {
     const t = trilhaComModelos('house', [
-      { ...meu, texto: 'Meu kick primeiro' },
-      { ...meu, texto: 'Meu baixo depois' },
+      { ...meu, texto: 'Meu hook primeiro' },
+      { ...meu, texto: 'Minha progressão depois' },
     ]);
-    expect(t.filter((x) => x.fase === 'loop').map((x) => x.texto)).toEqual(['Meu kick primeiro', 'Meu baixo depois']);
-    expect(t.filter((x) => x.fase === 'ideia').length).toBeGreaterThan(0);
+    expect(t.filter((x) => x.fase === 'drop').map((x) => x.texto)).toEqual(['Meu hook primeiro', 'Minha progressão depois']);
+    expect(t.filter((x) => x.fase === 'groove').length).toBe(1);
     expect(t.map((x) => x.ordem)).toEqual(t.map((_, i) => i));
   });
 
