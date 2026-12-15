@@ -1,21 +1,25 @@
 import { Redirect, router } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { ESTILO, FASE } from '@/base';
+import { ESTILO, FASE, RECURSO } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
+import type { ModoBloco } from '@/data/schema';
+import { DIAS_PRAZO, diaDaTrack, prazoPassou } from '@/domain/prazo';
 import { precisaRetomada } from '@/domain/trilha';
 import { consultaBlocoAberto, iniciarBloco, MINUTOS } from '@/features/bloco';
-import { concluirTrack, consultaNotas, consultaUltimoBloco, existeTrack } from '@/features/track';
+import { avancarPara, concluirTrack, consultaNotas, consultaUltimoBloco, existeTrack } from '@/features/track';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
-import type { ModoBloco } from '@/data/schema';
-import { Botao, BotaoCircular, Cartao, Destaque, Fala, Tela } from '@/ui/componentes';
-import { EtiquetaFase, TiraDeFases } from '@/ui/estudio';
-import { Simbolo, type NomeSimbolo } from '@/ui/Simbolo';
+import { confirmar } from '@/platform/confirmar';
+import { Botao, Tela } from '@/ui/componentes';
+import { EtiquetaFase } from '@/ui/estudio';
+import { Mascote } from '@/ui/Mascote';
+import { Simbolo } from '@/ui/Simbolo';
 import { corDaFase, espaco, raio, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 
-// Hoje: a track aberta, a fase em que ela está e só a próxima tarefa (FR-006).
+// Hoje (FR-006), enxuto para TDAH: uma entrega e um botão. Passos, limite e consulta ficam
+// atrás de "detalhes"; trilha, mapa, guia e conquistas, no menu. Nada compete com o começar.
 export default function Hoje() {
   const c = useCores();
   const { track, fase, proxima, progresso } = useTrackAtiva();
@@ -25,8 +29,8 @@ export default function Hoje() {
   const { data: ultimo } = useAoVivo(consultaUltimoBloco(trackId), [trackId]);
   const { data: notas } = useAoVivo(consultaNotas(trackId), [trackId]);
   const [pularRetomada, setPularRetomada] = useState(false);
-  const [explicar, setExplicar] = useState(false);
-  // Hora da abertura da tela: basta para decidir a retomada (3 dias ou mais sem bloco).
+  const [detalhes, setDetalhes] = useState(false);
+  // Hora da abertura da tela: basta para retomada e prazo, que contam em dias.
   const [abertoEm] = useState(() => Date.now());
 
   // A consulta ao vivo pode chegar vazia no primeiro desenho: só manda ao Início se não há track mesmo.
@@ -34,8 +38,9 @@ export default function Hoje() {
 
   const cor = fase ? corDaFase[fase] : c.acao;
   const retomada = !pularRetomada && !!proxima && precisaRetomada(ultimo[0]?.em ?? null, abertoEm);
-  const dica = fase ? FASE[fase].dicas[track.estilo] : undefined;
-  const dificuldade = notas.find((n) => n.fase === fase)?.texto;
+  const dia = diaDaTrack(track.criadaEm, abertoEm);
+  // Fim do prazo: se ainda não chegou à master, oferece pular para ela e publicar como estiver.
+  const forcarFim = prazoPassou(track.criadaEm, abertoEm) && fase !== null && fase !== 'master' && fase !== 'lancamento';
 
   async function comecar(modo: ModoBloco) {
     if (!proxima || !track) return;
@@ -43,80 +48,89 @@ export default function Hoje() {
     router.push('/foco');
   }
 
-  const cabecalho = (
-    <View style={{ gap: espaco.m }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.m }}>
-        <View style={{ flex: 1 }}>
-          <Text style={[tipo.titulo2, { color: c.texto }]} numberOfLines={1}>
-            {track.nome}
-          </Text>
-          <Text style={[tipo.nota, { color: c.apoio }]}>
-            {ESTILO[track.estilo].nome} · {track.bpm} BPM · {track.destino === 'pista' ? 'pista' : 'streaming'}
-          </Text>
-        </View>
-        <BotaoCircular simbolo="trophy" rotulo="Conquistas" onPress={() => router.push('/conquistas')} />
-        <BotaoCircular simbolo="music.note.list" rotulo="Minhas tracks" onPress={() => router.push('/tracks')} />
+  function concluir() {
+    if (!track) return;
+    const { antes, depois } = concluirTrack(track.id);
+    router.push({ pathname: '/conquistas', params: { antes: String(antes), depois: String(depois) } });
+  }
+
+  async function exportarAssimMesmo() {
+    if (!track) return;
+    const sim = await confirmar({
+      titulo: 'Exportar assim mesmo?',
+      mensagem: 'As entregas até a mix contam como feitas e você vai direto para a master básica. Feito é melhor que perfeito.',
+      confirmar: 'Ir para a master',
+    });
+    if (sim) avancarPara(track.id, 'master');
+  }
+
+  // Topo mínimo: qual track, em que dia do prazo, e a porta para todo o resto.
+  const topo = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.m }}>
+      <View style={{ flex: 1 }}>
+        <Text style={[tipo.subtitulo, { color: c.texto, fontWeight: '600' }]} numberOfLines={1}>
+          {track.nome}
+        </Text>
+        <Text style={[tipo.nota, { color: c.apoio }]} numberOfLines={1}>
+          {ESTILO[track.estilo].nome} · {track.bpm} BPM{fase ? ` · dia ${Math.min(dia, 99)} de ${DIAS_PRAZO}` : ''}
+        </Text>
       </View>
-      <TiraDeFases atual={fase ?? 'lancamento'} terminada={fase === null} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Menu: trilha, mapa, método, conquistas e tracks"
+        hitSlop={8}
+        onPress={() => router.push('/menu')}
+        style={({ pressed }) => ({
+          minHeight: 44,
+          paddingHorizontal: 14,
+          borderRadius: 22,
+          backgroundColor: c.celula,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 8,
+          opacity: pressed ? 0.7 : 1,
+        })}
+      >
+        <Simbolo name="line.3.horizontal" size={15} tintColor={c.texto} />
+        <Text style={[tipo.nota, { color: c.texto, fontWeight: '700' }]}>Menu</Text>
+      </Pressable>
     </View>
   );
 
-  const atalhos = (
-    <View style={{ flexDirection: 'row', gap: espaco.s }}>
-      <Atalho simbolo="list.bullet" texto="Trilha" onPress={() => router.push('/trilha')} />
-      <Atalho simbolo="map" texto="Mapa de arranjo" onPress={() => router.push('/mapa')} />
-      {fase === 'movimento' ? (
-        <Atalho simbolo="slider.horizontal.3" texto="Automações" onPress={() => router.push('/automacao')} />
-      ) : (
-        <Atalho simbolo="questionmark.circle" texto="Guia" onPress={() => router.push('/guia')} />
-      )}
+  // O centro: o Knob mostra o progresso, a etiqueta diz a entrega e o título diz o que fazer.
+  const centro = (titulo: string, etiqueta?: string, extra?: ReactNode) => (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 18, paddingVertical: espaco.xl }}>
+      <Mascote tamanho={96} valor={progresso} cor={cor} expressao={fase === null ? 'feliz' : retomada ? 'calmo' : 'neutro'} />
+      {fase ? <EtiquetaFase fase={fase} texto={etiqueta} /> : null}
+      <Text accessibilityRole="header" style={[tipo.titulo1, { color: c.texto, textAlign: 'center', fontSize: 30, lineHeight: 36 }]}>
+        {titulo}
+      </Text>
+      {extra}
     </View>
   );
 
-  const versao = process.env.EXPO_PUBLIC_VERSAO ? (
-    <Text style={[tipo.nota, { color: c.apoio, textAlign: 'center', opacity: 0.6 }]}>versão {process.env.EXPO_PUBLIC_VERSAO}</Text>
-  ) : null;
-
-  // Tudo feito: a pessoa confirma o fim; depois, a track fica como terminada.
+  // Todas as entregas feitas: confirmar o fim; depois, a track fica como no ar.
   if (fase === null) {
     const terminada = track.terminadaEm !== null;
-    function concluir() {
-      if (!track) return;
-      const { antes, depois } = concluirTrack(track.id);
-      router.push({ pathname: '/conquistas', params: { antes: String(antes), depois: String(depois) } });
-    }
     return (
-      <Tela
-        rodape={
-          terminada ? (
-            <>
-              <Botao onPress={() => router.push('/nova-track')}>Começar outra track</Botao>
-              <Botao tipo="texto" onPress={() => router.push('/conquistas')}>
-                Ver conquistas
-              </Botao>
-            </>
-          ) : (
-            <Botao onPress={concluir}>Concluir a track</Botao>
-          )
-        }
-      >
-        {cabecalho}
-        <View style={{ flex: 1, justifyContent: 'center', gap: 20 }}>
-          {terminada ? (
-            <Fala expressao="feliz" tamanho={72} valor={1}>
-              <Destaque>Track terminada.</Destaque> O WAV existe, e isso é o que conta.
-            </Fala>
-          ) : (
-            <Fala expressao="feliz" tamanho={72} valor={1}>
-              Todas as fases estão feitas. <Destaque>Confirme que a track está terminada</Destaque> para o Knob subir de nível.
-            </Fala>
-          )}
-        </View>
-        {atalhos}
-        {versao}
+      <Tela rodape={terminada ? <Botao onPress={() => router.push('/nova-track')}>Começar outra track</Botao> : <Botao onPress={concluir}>A track está no ar</Botao>}>
+        {topo}
+        {centro(
+          terminada ? 'Track no ar.' : 'Tudo feito.',
+          undefined,
+          <Text style={[tipo.corpo, { color: c.apoio, textAlign: 'center' }]}>
+            {terminada ? 'Está no SoundCloud, e isso é o que conta.' : 'Confirme que a track está no SoundCloud para o Knob subir de nível.'}
+          </Text>,
+        )}
       </Tela>
     );
   }
+
+  if (!proxima) return null;
+
+  const info = FASE[fase];
+  const dificuldade = notas.find((n) => n.fase === fase)?.texto;
+  const dica = info.dicas[track.estilo];
 
   const rodape = emAndamento ? (
     <Botao onPress={() => router.push('/foco')}>Voltar ao bloco</Botao>
@@ -124,103 +138,99 @@ export default function Hoje() {
     <>
       <Botao onPress={() => comecar('retomada')}>Voltar com {MINUTOS.retomada} min</Botao>
       <Botao tipo="texto" onPress={() => setPularRetomada(true)}>
-        Prefiro a tarefa de hoje
+        Prefiro a entrega de hoje
       </Botao>
     </>
-  ) : proxima ? (
+  ) : (
     <>
       <Botao onPress={() => comecar('completo')}>Começar {MINUTOS.completo} min</Botao>
       <Botao tipo="texto" onPress={() => comecar('feia')} rotuloAcessivel={`Versão feia em ${MINUTOS.feia} minutos: ${proxima.versaoFeia ?? ''}`}>
-        Versão feia · {MINUTOS.feia} min
+        Dia difícil? Versão feia · {MINUTOS.feia} min
       </Botao>
     </>
-  ) : undefined;
+  );
 
   return (
     <Tela rodape={rodape}>
-      {cabecalho}
-      {retomada ? (
-        <Fala expressao="calmo" valor={progresso} cor={cor}>
-          Bom te ver. <Destaque>Só 10 minutos</Destaque>, sem exigir qualidade:
-        </Fala>
-      ) : (
-        <Fala valor={progresso} cor={cor}>
-          Hoje é <Destaque>só isso</Destaque>:
-        </Fala>
-      )}
-
-      {proxima ? (
-        <Cartao estilo={{ gap: 14, paddingVertical: 22, paddingHorizontal: 20, borderColor: cor }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={`O que é ${FASE[fase].nome}?`} onPress={() => setExplicar((e) => !e)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <EtiquetaFase fase={fase} />
-            <Text style={[tipo.nota, { color: c.apoio }]}>{explicar ? 'fechar' : 'o que é?'}</Text>
-          </Pressable>
-          {explicar ? <Text style={[tipo.subtitulo, { color: c.apoio }]}>{FASE[fase].explicacao}</Text> : null}
-          {proxima.grupo || proxima.secao ? (
-            <Text style={[tipo.nota, { color: c.apoio, fontWeight: '600' }]}>{[proxima.grupo, proxima.secao].filter(Boolean).join(' · ')}</Text>
-          ) : null}
-          <Text style={[tipo.titulo1, { color: c.texto }]}>{retomada ? FASE[fase].retomada : proxima.texto}</Text>
-          {retomada ? (
-            <Text style={[tipo.subtitulo, { color: c.apoio }]}>Depois disso: {proxima.texto}</Text>
-          ) : proxima.prontoQuando ? (
-            <Linha rotulo="Pronto quando" texto={proxima.prontoQuando} cor={cor} />
-          ) : null}
-          {proxima.parametro ? <Linha rotulo="Parâmetro" texto={proxima.parametro} cor={cor} /> : null}
-          {proxima.ondeParei ? <Linha rotulo="Você parou em" texto={proxima.ondeParei} cor={cor} /> : null}
-          {!retomada && proxima.versaoFeia ? <Linha rotulo="Versão feia" texto={proxima.versaoFeia} cor={c.apoio} /> : null}
-          {dificuldade ? <Linha rotulo="Suas dificuldades nesta fase" texto={dificuldade} cor={c.apoio} /> : null}
-        </Cartao>
+      {topo}
+      {forcarFim && !emAndamento ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={exportarAssimMesmo}
+          style={({ pressed }) => ({ borderRadius: raio.celula, borderWidth: 1, borderColor: c.acao, padding: espaco.m, opacity: pressed ? 0.7 : 1 })}
+        >
+          <Text style={[tipo.subtitulo, { color: c.texto }]}>
+            <Text style={{ color: c.acao, fontWeight: '700' }}>O prazo de {DIAS_PRAZO} dias passou. </Text>
+            Exportar assim mesmo?
+          </Text>
+        </Pressable>
       ) : null}
-
-      {dica && !retomada ? (
-        <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 4 }}>
-          <Text style={[tipo.nota, { color: cor, fontWeight: '700' }]}>{ESTILO[track.estilo].nome}</Text>
-          <Text style={[tipo.nota, { color: c.apoio, flex: 1 }]}>{dica}</Text>
+      {centro(
+        retomada ? info.retomada : proxima.texto,
+        retomada ? 'Volta de 10 minutos' : undefined,
+        <>
+          {/* Onde parou é o único detalhe sempre visível: é o que destrava a volta. */}
+          {proxima.ondeParei ? (
+            <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>
+              <Text style={{ color: cor, fontWeight: '700' }}>Você parou em: </Text>
+              {proxima.ondeParei}
+            </Text>
+          ) : null}
+          {emAndamento ? <Text style={[tipo.subtitulo, { color: c.destaqueTinta, fontWeight: '600' }]}>Bloco em andamento</Text> : null}
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: detalhes }}
+              onPress={() => setDetalhes((d) => !d)}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 12 }}
+            >
+              <Text style={[tipo.subtitulo, { color: c.apoio, fontWeight: '600' }]}>{detalhes ? 'Esconder detalhes' : 'Detalhes'}</Text>
+              <Simbolo name={detalhes ? 'chevron.up' : 'chevron.down'} size={13} tintColor={c.apoio} />
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/travei')} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }}>
+              <Text style={[tipo.subtitulo, { color: c.apoio, fontWeight: '600' }]}>Travei</Text>
+            </Pressable>
+          </View>
+        </>,
+      )}
+      {detalhes ? (
+        <View style={{ backgroundColor: c.celula, borderRadius: raio.cartao, borderWidth: 1, borderColor: c.separador, padding: espaco.l, gap: 16 }}>
+          <Bloco rotulo="Passos" cor={cor}>
+            {info.passos.map((p, i) => (
+              <Text key={p} style={[tipo.subtitulo, { color: c.texto }]}>
+                <Text style={{ color: cor, fontWeight: '700' }}>{i + 1}. </Text>
+                {p}
+              </Text>
+            ))}
+          </Bloco>
+          <Bloco rotulo="Limite" cor={cor} texto={info.limite} />
+          {proxima.prontoQuando ? <Bloco rotulo="Pronto quando" cor={cor} texto={proxima.prontoQuando} /> : null}
+          {proxima.versaoFeia ? <Bloco rotulo="Versão feia (10 min)" cor={cor} texto={proxima.versaoFeia} /> : null}
+          {dificuldade ? <Bloco rotulo="Suas dificuldades aqui" cor={cor} texto={dificuldade} /> : null}
+          {dica ? <Bloco rotulo={`Dica de ${ESTILO[track.estilo].nome}`} cor={cor} texto={dica} /> : null}
+          {info.recursos.map((r) => (
+            <Bloco key={r} rotulo={RECURSO[r].titulo} cor={cor}>
+              {RECURSO[r].itens.map((it) => (
+                <Text key={it} style={[tipo.nota, { color: c.texto }]}>
+                  · {it}
+                </Text>
+              ))}
+            </Bloco>
+          ))}
+          <Bloco rotulo="O que é esta entrega" cor={cor} texto={info.explicacao} />
         </View>
       ) : null}
-
-      {emAndamento ? (
-        <Text style={[tipo.subtitulo, { color: c.destaqueTinta, textAlign: 'center', fontWeight: '600' }]}>Bloco em andamento: {emAndamento.texto ?? 'sua tarefa'}</Text>
-      ) : null}
-      <View style={{ flex: 1 }} />
-      {atalhos}
-      {versao}
     </Tela>
   );
 }
 
-function Linha({ rotulo, texto, cor }: { rotulo: string; texto: string; cor: string }) {
+function Bloco({ rotulo, cor, texto, children }: { rotulo: string; cor: string; texto?: string; children?: ReactNode }) {
   const c = useCores();
   return (
-    <View style={{ gap: 2 }}>
+    <View style={{ gap: 4 }}>
       <Text style={[tipo.nota, { color: cor, fontWeight: '700' }]}>{rotulo}</Text>
-      <Text style={[tipo.subtitulo, { color: c.texto }]}>{texto}</Text>
+      {texto ? <Text style={[tipo.subtitulo, { color: c.texto }]}>{texto}</Text> : null}
+      {children}
     </View>
-  );
-}
-
-function Atalho({ simbolo, texto, onPress }: { simbolo: NomeSimbolo; texto: string; onPress: () => void }) {
-  const c = useCores();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => ({
-        flex: 1,
-        minHeight: 64,
-        borderRadius: raio.celula,
-        backgroundColor: c.celula,
-        borderWidth: 1,
-        borderColor: c.separador,
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 4,
-        padding: 8,
-        opacity: pressed ? 0.75 : 1,
-      })}
-    >
-      <Simbolo name={simbolo} size={18} tintColor={c.texto} />
-      <Text style={[tipo.nota, { color: c.texto, fontWeight: '600', textAlign: 'center' }]}>{texto}</Text>
-    </Pressable>
   );
 }
