@@ -45,6 +45,8 @@ export default function RootLayout() {
         <Stack.Screen name="guia" />
         <Stack.Screen name="conquistas" />
         <Stack.Screen name="diagnostico" />
+        <Stack.Screen name="travei" />
+        <Stack.Screen name="menu" options={{ animation: 'slide_from_bottom' }} />
       </Stack>
     </>
   );
