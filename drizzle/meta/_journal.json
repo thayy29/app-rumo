@@ -57,6 +57,13 @@
       "when": 1797374180623,
       "tag": "0007_metodo_rumo",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797374467133,
+      "tag": "0008_estudio_e_aprendizado",
+      "breakpoints": true
     }
   ]
 }

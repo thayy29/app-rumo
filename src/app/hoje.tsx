@@ -1,6 +1,6 @@
 import { Redirect, router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { ESTILO, FASE, RECURSO } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
@@ -30,6 +30,7 @@ export default function Hoje() {
   const { data: notas } = useAoVivo(consultaNotas(trackId), [trackId]);
   const [pularRetomada, setPularRetomada] = useState(false);
   const [detalhes, setDetalhes] = useState(false);
+  const [aprendizado, setAprendizado] = useState('');
   // Hora da abertura da tela: basta para retomada e prazo, que contam em dias.
   const [abertoEm] = useState(() => Date.now());
 
@@ -50,7 +51,7 @@ export default function Hoje() {
 
   function concluir() {
     if (!track) return;
-    const { antes, depois } = concluirTrack(track.id);
+    const { antes, depois } = concluirTrack(track.id, aprendizado);
     router.push({ pathname: '/conquistas', params: { antes: String(antes), depois: String(depois) } });
   }
 
@@ -122,6 +123,23 @@ export default function Hoje() {
             {terminada ? 'Está no SoundCloud, e isso é o que conta.' : 'Confirme que a track está no SoundCloud para o Knob subir de nível.'}
           </Text>,
         )}
+        {!terminada ? (
+          <View style={{ gap: 6 }}>
+            <Text style={[tipo.nota, { color: c.apoio, fontWeight: '700' }]}>1 aprendizado desta track (opcional)</Text>
+            <TextInput
+              value={aprendizado}
+              onChangeText={setAprendizado}
+              maxLength={300}
+              multiline
+              placeholder="Ex.: o arranjo andou quando eu desativei clipes em vez de criar sons"
+              placeholderTextColor={c.apoio}
+              accessibilityLabel="Aprendizado desta track"
+              style={[tipo.subtitulo, { minHeight: 64, borderRadius: raio.celula, backgroundColor: c.celula, color: c.texto, padding: 12, textAlignVertical: 'top' }]}
+            />
+          </View>
+        ) : track.aprendizado ? (
+          <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>Aprendizado: {track.aprendizado}</Text>
+        ) : null}
       </Tela>
     );
   }

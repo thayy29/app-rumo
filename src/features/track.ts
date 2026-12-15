@@ -130,7 +130,7 @@ export function editarTrack(trackId: string, dados: { nome?: string; bpm?: numbe
 
 // Tracks terminadas (o G1 do PRD), para os níveis e o gráfico.
 export function consultaTerminadas() {
-  return db.select({ id: track.id, nome: track.nome, estilo: track.estilo, terminadaEm: track.terminadaEm }).from(track).where(isNotNull(track.terminadaEm)).orderBy(desc(track.terminadaEm));
+  return db.select({ id: track.id, nome: track.nome, estilo: track.estilo, terminadaEm: track.terminadaEm, aprendizado: track.aprendizado }).from(track).where(isNotNull(track.terminadaEm)).orderBy(desc(track.terminadaEm));
 }
 
 // Observações da fase: o que está difícil. Texto vazio apaga a nota.
@@ -191,11 +191,14 @@ export function consultaFasesComModelo() {
 
 // A pessoa confirma que a track está terminada, depois de todas as tarefas feitas.
 // Devolve quantas tracks estavam terminadas antes e depois (para a subida de nível).
-export function concluirTrack(trackId: string): { antes: number; depois: number } {
+export function concluirTrack(trackId: string, aprendizado = ''): { antes: number; depois: number } {
   const antes = db.select({ id: track.id }).from(track).where(isNotNull(track.terminadaEm)).all().length;
   const t = db.select().from(track).where(eq(track.id, trackId)).get();
   if (!t || t.terminadaEm !== null || faseDaTrack(trackId) !== null) return { antes, depois: antes };
-  db.update(track).set({ terminadaEm: Date.now() }).where(eq(track.id, trackId)).run();
+  db.update(track)
+    .set({ terminadaEm: Date.now(), aprendizado: aprendizado.trim().slice(0, 300) || null })
+    .where(eq(track.id, trackId))
+    .run();
   return { antes, depois: antes + 1 };
 }
 

@@ -16,6 +16,8 @@ export const track = sqliteTable('track', {
   // A track aberta no Hoje é a escolhida por último (FR-030).
   escolhidaEm: integer('escolhida_em').notNull(),
   terminadaEm: integer('terminada_em'),
+  // O que esta track ensinou, anotado ao colocá-la no ar.
+  aprendizado: text('aprendizado'),
   arquivadaEm: integer('arquivada_em'),
 });
 
@@ -83,6 +85,12 @@ export const modeloTarefa = sqliteTable('modelo_tarefa', {
   secao: text('secao'),
   parametro: text('parametro'),
   criadoEm: integer('criado_em').notNull(),
+});
+
+// Estúdio pronto: itens de preparo feitos uma vez, valem para todas as tracks.
+export const preparo = sqliteTable('preparo', {
+  itemId: text('item_id').primaryKey(),
+  feitoEm: integer('feito_em').notNull(),
 });
 
 export type Track = typeof track.$inferSelect;

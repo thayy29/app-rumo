@@ -46,6 +46,7 @@ export default function RootLayout() {
         <Stack.Screen name="conquistas" />
         <Stack.Screen name="diagnostico" />
         <Stack.Screen name="travei" />
+        <Stack.Screen name="estudio" />
         <Stack.Screen name="menu" options={{ animation: 'slide_from_bottom' }} />
       </Stack>
     </>
