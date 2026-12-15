@@ -103,7 +103,7 @@ export default function Conquistas() {
 
       {terminadas.length > 0 ? (
         <>
-          <Text style={[tipo.nota, { color: c.apoio, fontWeight: '700', letterSpacing: 0.6, paddingHorizontal: 4 }]}>TERMINADAS</Text>
+          <Text style={[tipo.nota, { color: c.apoio, fontWeight: '700', letterSpacing: 0.6, paddingHorizontal: 4 }]}>NO AR</Text>
           <Grupo>
             {terminadas.map((t, i) => (
               <View key={t.id}>
@@ -113,6 +113,7 @@ export default function Conquistas() {
                   <Text style={[tipo.nota, { color: c.apoio }]}>
                     {ESTILO[t.estilo].nome} · {t.terminadaEm ? new Date(t.terminadaEm).toLocaleDateString('pt-BR') : ''}
                   </Text>
+                  {t.aprendizado ? <Text style={[tipo.nota, { color: c.texto, marginTop: 2 }]}>Aprendi: {t.aprendizado}</Text> : null}
                 </View>
               </View>
             ))}
