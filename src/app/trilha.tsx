@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
@@ -40,7 +39,7 @@ export default function Trilha() {
   async function guardarModelo(f: Fase) {
     if (!track) return;
     const sim = await confirmar({
-      titulo: `Salvar o modelo de ${FASE[f].apelido}?`,
+      titulo: `Salvar o modelo de ${FASE[f].nome}?`,
       mensagem: 'As próximas tracks começam esta fase com esta lista, incluindo as tarefas que você criou.',
       confirmar: 'Salvar modelo',
     });
@@ -50,7 +49,7 @@ export default function Trilha() {
   async function voltarAoPadrao(f: Fase) {
     const sim = await confirmar({
       titulo: 'Voltar ao padrão do Rumo?',
-      mensagem: `As próximas tracks usam a lista do Rumo em ${FASE[f].apelido}. Esta track não muda.`,
+      mensagem: `As próximas tracks usam a lista do Rumo em ${FASE[f].nome}. Esta track não muda.`,
       confirmar: 'Voltar ao padrão',
     });
     if (sim) apagarModelo(f);
@@ -68,13 +67,12 @@ export default function Trilha() {
       <Topo titulo="Trilha" apoio={track.nome} aoVoltar={voltarOuHoje} />
       {FASES.map((f) => {
         const cor = corDaFase[f];
-        const daFase = tarefas.filter((t) => t.fase === f && (t.tipo === 'tarefa' || t.escolhida));
+        const daFase = tarefas.filter((t) => t.fase === f && (t.escolhida));
         const feitas = daFase.filter((t) => t.feita).length;
-        const cardapio = tarefas.filter((t) => t.fase === f && t.tipo === 'cardapio');
         const atual = f === fase;
         const aberta = atual || abertas.has(f);
         const nota = notas.find((n) => n.fase === f)?.texto ?? '';
-        const situacao = atual ? 'agora' : FASES.indexOf(f) < FASES.indexOf(fase ?? 'export') || fase === null ? 'feita' : 'depois';
+        const situacao = atual ? 'agora' : FASES.indexOf(f) < FASES.indexOf(fase ?? 'lancamento') || fase === null ? 'feita' : 'depois';
         const alternar = () =>
           setAbertas((a) => {
             const n = new Set(a);
@@ -94,7 +92,7 @@ export default function Trilha() {
             >
               <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: cor, opacity: situacao === 'depois' ? 0.4 : 1 }} />
               <Text style={[tipo.corpoForte, { color: situacao === 'depois' ? c.apoio : c.texto, flex: 1 }]}>
-                {FASE[f].numero}. {FASE[f].apelido} <Text style={[tipo.nota, { color: c.apoio }]}>{FASE[f].nome}</Text>
+                {FASE[f].numero}. {FASE[f].nome} <Text style={[tipo.nota, { color: c.apoio }]}>{FASE[f].etapa}</Text>
                 {atual ? <Text style={[tipo.nota, { color: cor }]}> agora</Text> : null}
               </Text>
               <Text style={[tipo.nota, { color: situacao === 'feita' ? cor : c.apoio, fontVariant: ['tabular-nums'] }]}>
@@ -130,20 +128,6 @@ export default function Trilha() {
                     />
                   </View>
                 ))}
-                {atual && cardapio.length > 0 ? (
-                  <>
-                    <Separador />
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => router.push('/automacao')}
-                      style={{ paddingVertical: 14, paddingHorizontal: espaco.l }}
-                    >
-                      <Text style={[tipo.subtitulo, { color: cor, fontWeight: '600' }]}>
-                        Escolher automações ({cardapio.filter((t) => t.escolhida).length} escolhidas)
-                      </Text>
-                    </Pressable>
-                  </>
-                ) : null}
                 {atual ? (
                   <>
                     <Separador />
@@ -158,7 +142,7 @@ export default function Trilha() {
                           onSubmitEditing={() => salvar(f)}
                           placeholder="Verbo + alvo: ex. gravar o vocal do BREAK"
                           placeholderTextColor={c.apoio}
-                          accessibilityLabel={`Nova tarefa em ${FASE[f].apelido}`}
+                          accessibilityLabel={`Nova tarefa em ${FASE[f].nome}`}
                           style={[
                             tipo.subtitulo,
                             { flex: 1, height: 44, borderRadius: raio.celula, backgroundColor: c.celula2, color: c.texto, paddingHorizontal: 12 },
@@ -234,7 +218,7 @@ function Observacao({ fase, texto, editavel, cor, aoSalvar }: { fase: Fase; text
         maxLength={600}
         placeholder="O que está travando? Ex.: não sei quando o baixo entra no GROOVE"
         placeholderTextColor={c.apoio}
-        accessibilityLabel={`Dificuldades em ${FASE[fase].apelido}`}
+        accessibilityLabel={`Dificuldades em ${FASE[fase].nome}`}
         style={[
           tipo.subtitulo,
           { minHeight: 72, borderRadius: raio.celula, backgroundColor: c.celula2, color: c.texto, padding: 12, textAlignVertical: 'top' },

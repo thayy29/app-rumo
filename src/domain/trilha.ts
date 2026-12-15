@@ -4,12 +4,12 @@ import { FASES, TAREFAS, type Estilo, type Fase, type TarefaBase } from '@/base'
 
 export type TarefaDaTrilha = TarefaBase & { ordem: number; escolhida: boolean };
 
-// Copia a base para a track: só o que vale para o estilo. Itens do cardápio entram não escolhidos.
+// Copia a base para a track: só o que vale para o estilo.
 export function montarTrilha(estilo: Estilo): TarefaDaTrilha[] {
   return TAREFAS.filter((t) => !t.estilos || t.estilos.includes(estilo)).map((t, ordem) => ({
     ...t,
     ordem,
-    escolhida: t.tipo === 'tarefa',
+    escolhida: true,
   }));
 }
 
@@ -46,9 +46,9 @@ export function trilhaComModelos(estilo: Estilo, modelos: TarefaDeModelo[]): Ite
             baseId: t.id,
             prontoQuando: t.prontoQuando,
             versaoFeia: t.versaoFeia,
-            grupo: t.grupo ?? null,
-            secao: t.secao ?? null,
-            parametro: t.parametro ?? null,
+            grupo: null,
+            secao: null,
+            parametro: null,
             escolhida: t.escolhida,
           }),
         );
@@ -69,9 +69,7 @@ export function proximaTarefa<T extends EstadoTarefa>(tarefas: T[], fase: Fase):
   return tarefasAtivas(tarefas).find((t) => t.fase === fase && !t.feita);
 }
 
-// A automação só conta como concluída depois de escolher pelo menos 3 itens do cardápio.
 export function faseConcluida(tarefas: EstadoTarefa[], fase: Fase): boolean {
-  if (fase === 'automacao' && tarefas.some((t) => t.tipo === 'cardapio') && faltaEscolherAutomacao(tarefas)) return false;
   return proximaTarefa(tarefas, fase) === undefined;
 }
 
@@ -94,13 +92,6 @@ export function progresso(tarefas: EstadoTarefa[], atual: Fase): number {
 // Ao criar a track já adiantada (FR-024), as fases anteriores contam como feitas.
 export function fasesAntes(fase: Fase): Fase[] {
   return FASES.slice(0, FASES.indexOf(fase));
-}
-
-export const ESCOLHA_AUTOMACAO = { min: 3, max: 6 } as const;
-
-// A fase de automação só anda depois de escolher pelo menos 3 itens do cardápio.
-export function faltaEscolherAutomacao(tarefas: EstadoTarefa[]): boolean {
-  return tarefas.filter((t) => t.tipo === 'cardapio' && t.escolhida).length < ESCOLHA_AUTOMACAO.min;
 }
 
 // Retomada: 3 dias ou mais sem bloco. Nunca conta os dias perdidos na tela.

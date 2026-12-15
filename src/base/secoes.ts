@@ -7,9 +7,9 @@ export const SECAO: Record<Secao, InfoSecao> = {
     papel: 'Abre a track só com bateria, para o DJ mixar por cima da música anterior.',
     comoReconhecer: 'Kick, hats e percussão; sem baixo e sem harmonia.',
   },
-  GROOVE: {
-    id: 'GROOVE',
-    papel: 'O verso: apresenta o baixo e os elementos um de cada vez.',
+  VERSO: {
+    id: 'VERSO',
+    papel: 'Apresenta o bass e parte da harmonia, um elemento de cada vez.',
     comoReconhecer: 'A cada 8 compassos entra algo novo; ainda não é a parte mais cheia.',
   },
   BUILD: {

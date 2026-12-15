@@ -1,18 +1,17 @@
+import { AUTOMACOES } from './automacoes';
 import { ESTILO } from './estilos';
 import { FASE } from './fases';
+import { PREPARO } from './preparo';
+import { RECURSO } from './recursos';
 import { SECAO } from './secoes';
-import { ARRANJO } from './tarefas/arranjo';
-import { AUTOMACAO } from './tarefas/automacao';
-import { EXPORT } from './tarefas/export';
-import { IDEIA } from './tarefas/ideia';
-import { LOOP } from './tarefas/loop';
-import { MASTER } from './tarefas/master';
-import { MIX } from './tarefas/mix';
-import { VIDA } from './tarefas/vida';
-import type { TarefaBase } from './tipos';
+import { TAREFAS_BASE } from './tarefas';
+import { REGRAS, SINTOMAS } from './travei';
 
 export * from './tipos';
-export { ESTILO, FASE, SECAO };
+export { AUTOMACOES, ESTILO, FASE, PREPARO, RECURSO, REGRAS, SECAO, SINTOMAS };
 
-// A base inteira, já na ordem das fases.
-export const TAREFAS: readonly TarefaBase[] = [...IDEIA, ...LOOP, ...ARRANJO, ...VIDA, ...AUTOMACAO, ...MIX, ...MASTER, ...EXPORT];
+// A base inteira, já na ordem das entregas.
+export const TAREFAS = TAREFAS_BASE;
+
+// Mapa de streaming (cerca de 2:45): intro e outro curtos, um drop só mais longo.
+export const MAPA_STREAMING = { INTRO: 8, VERSO: 16, BUILD: 4, 'DROP 1': 16, BREAK: 8, 'BUILD 2': 0, 'DROP 2': 16, OUTRO: 8 } as const;

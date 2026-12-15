@@ -60,28 +60,28 @@ export function medir(blocos: Bloco[], blocoSeg = 0.1): Metricas {
 export function diagnosticar(m: Metricas): Diagnostico {
   const min = `${Math.floor(m.duracaoSeg / 60)}:${String(Math.round(m.duracaoSeg % 60)).padStart(2, '0')}`;
   if (m.duracaoSeg < 75) {
-    return { fase: 'loop', metricas: m, motivos: [`Tem ${min}: ainda é um loop ou um trecho.`, 'Feche o loop de 8 a 16 compassos e leve para o Arrangement.'] };
+    return { fase: 'drop', metricas: m, motivos: [`Tem ${min}: ainda é um loop ou um trecho.`, 'Feche o loop de 8 a 16 compassos e leve para o Arrangement.'] };
   }
   if (m.duracaoSeg < 150) {
-    return { fase: 'arranjo', metricas: m, motivos: [`Tem ${min}: curta para uma track de pista, que costuma ter de 4 a 7 minutos.`, 'O próximo passo é estender o arranjo com o mapa do estilo.'] };
+    return { fase: 'esqueleto', metricas: m, motivos: [`Tem ${min}: curta para uma track de pista, que costuma ter de 4 a 7 minutos.`, 'O próximo passo é estender o arranjo com o mapa do estilo.'] };
   }
   if (m.variacaoDb < 4 || m.mudancas <= 1) {
     return {
-      fase: 'arranjo',
+      fase: 'esqueleto',
       metricas: m,
       motivos: [`A energia quase não muda (variação de ${m.variacaoDb} dB).`, 'Parece o loop duplicado: falta subtrair elementos por seção (intro, build, break).'],
     };
   }
   if (m.mudancas < 5) {
     return {
-      fase: 'vida',
+      fase: 'movimento',
       metricas: m,
-      motivos: [`A estrutura existe, mas a energia vira poucas vezes (${m.mudancas} viradas).`, 'Falta tempero: fills, risers, impacts e variações entre as seções.'],
+      motivos: [`A estrutura existe, mas a energia vira poucas vezes (${m.mudancas} viradas).`, 'Falta movimento: viradas, risers, automações e variações entre as seções.'],
     };
   }
   if (m.pontosClipando > 0 || m.picoDb >= -0.1) {
     return {
-      fase: 'mix',
+      fase: 'ganho',
       metricas: m,
       motivos: [`O áudio clipa (pico de ${m.picoDb} dBFS${m.pontosClipando ? ` em ${m.pontosClipando} pontos` : ''}).`, 'Baixe os volumes e acerte o ganho antes de pensar em master.'],
     };
@@ -90,12 +90,12 @@ export function diagnosticar(m: Metricas): Diagnostico {
     return {
       fase: 'master',
       metricas: m,
-      motivos: [`Volume de cerca de ${m.volumeLufs} LUFS: baixo perto das referências.`, 'O arranjo parece completo: falta a master (pista -8 a -10, streaming -14).'],
+      motivos: [`Volume de cerca de ${m.volumeLufs} LUFS: baixo perto das referências.`, 'O arranjo parece completo: falta a master básica (SoundCloud e pista: -8 a -10 LUFS).'],
     };
   }
   return {
-    fase: 'export',
+    fase: 'lancamento',
     metricas: m,
-    motivos: [`Duração, energia e volume (${m.volumeLufs} LUFS) parecem de track pronta.`, 'Ouça uma última vez, exporte e conclua a track.'],
+    motivos: [`Duração, energia e volume (${m.volumeLufs} LUFS) parecem de track pronta.`, 'Ouça uma última vez, exporte o WAV e suba no SoundCloud.'],
   };
 }

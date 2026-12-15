@@ -27,16 +27,19 @@ const estudio = {
 
 export const cores = { estudio } as const;
 
-// Uma cor por fase, como as cores de clip numa DAW: a fase se reconhece pela cor.
+// Uma cor por entrega, como as cores de clip numa DAW. Produção em tons quentes e lilás,
+// mixagem em verdes e azuis, finalização em amarelo e branco.
 export const corDaFase = {
-  ideia: '#B79CFF',
-  loop: '#6CB8FF',
-  arranjo: '#FFB547',
-  vida: '#FF7DB0',
-  automacao: '#4FD8B5',
-  mix: '#9BDB5C',
+  groove: '#B79CFF',
+  drop: '#6CB8FF',
+  esqueleto: '#FFB547',
+  movimento: '#FF7DB0',
+  premix: '#FF9B6B',
+  ganho: '#9BDB5C',
+  grave: '#4FD8B5',
+  espaco: '#7FC8FF',
   master: '#FFDE6B',
-  export: '#F2F3F5',
+  lancamento: '#F2F3F5',
 } as const;
 
 type Paleta = { [K in keyof typeof estudio]: string };

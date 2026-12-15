@@ -59,7 +59,7 @@ export default function DiagnosticoTela() {
             router.replace('/hoje');
           }}
         >
-          Levar {track.nome} para {FASE[pronto.fase].apelido}
+          Levar {track.nome} para {FASE[pronto.fase].nome}
         </Botao>
       ) : (
         <Botao onPress={() => router.push({ pathname: '/nova-track', params: { fase: pronto.fase } })}>Criar track nesta fase</Botao>
@@ -81,7 +81,7 @@ export default function DiagnosticoTela() {
       {pronto ? (
         <>
           <Fala expressao="feliz" cor={corDaFase[pronto.fase]}>
-            Pelo áudio, a track parece estar em <Destaque>{FASE[pronto.fase].apelido}</Destaque>.
+            Pelo áudio, a track parece estar em <Destaque>{FASE[pronto.fase].nome}</Destaque>.
           </Fala>
           <Cartao estilo={{ gap: 12, borderColor: corDaFase[pronto.fase] }}>
             <EtiquetaFase fase={pronto.fase} />

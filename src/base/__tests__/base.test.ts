@@ -1,65 +1,55 @@
-import { ESTILO, ESTILOS, FASE, FASES, SECAO, SECOES, TAREFAS } from '@/base';
+import { AUTOMACOES, ESTILO, ESTILOS, FASE, FASES, MAPA_STREAMING, PREPARO, RECURSO, SECAO, SECOES, SINTOMAS, TAREFAS } from '@/base';
 
-// Teste de conteúdo (ADR-016): a base é dado, e dado errado quebra a trilha sem erro de tipo.
-describe('base de conhecimento', () => {
-  it('tem ids únicos e no formato fase.nome', () => {
-    const ids = TAREFAS.map((t) => t.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    TAREFAS.forEach((t) => expect(t.id.startsWith(`${t.fase}.`)).toBe(true));
+// Teste de conteúdo (ADR-016): a base é dado, e dado errado quebra o método sem erro de tipo.
+describe('Método Rumo: 10 entregas', () => {
+  it('são 10, numeradas e na ordem', () => {
+    expect(FASES).toHaveLength(10);
+    FASES.forEach((f, i) => expect(FASE[f].numero).toBe(i + 1));
   });
 
-  it('tem tarefas em todas as fases, na ordem das fases', () => {
-    FASES.forEach((f) => expect(TAREFAS.some((t) => t.fase === f && t.tipo === 'tarefa')).toBe(true));
-    const ordem = TAREFAS.map((t) => FASES.indexOf(t.fase));
-    expect([...ordem].sort((a, b) => a - b)).toEqual(ordem);
+  it('toda entrega tem de 3 a 5 passos, limite, entrega, explicação e passo de volta', () => {
+    FASES.forEach((f) => {
+      const e = FASE[f];
+      expect(e.passos.length).toBeGreaterThanOrEqual(3);
+      expect(e.passos.length).toBeLessThanOrEqual(5);
+      [e.limite, e.entrega, e.retomada].forEach((t) => expect(t.trim()).not.toBe(''));
+      expect(e.explicacao.length).toBeGreaterThan(40);
+      e.recursos.forEach((r) => expect(RECURSO[r]).toBeDefined());
+    });
   });
 
-  it('toda tarefa tem texto, pronto quando e versão feia curtos e preenchidos', () => {
+  it('a linha de chegada é o SoundCloud, com mix e master antes', () => {
+    expect(FASES.slice(-2)).toEqual(['master', 'lancamento']);
+    expect(FASE.lancamento.entrega).toMatch(/SoundCloud/);
+    expect(FASE.premix.limite).toMatch(/congelado/);
+  });
+
+  it('tem uma tarefa por entrega, com ids únicos e campos preenchidos', () => {
+    expect(TAREFAS.map((t) => t.fase)).toEqual([...FASES]);
+    expect(new Set(TAREFAS.map((t) => t.id)).size).toBe(TAREFAS.length);
     TAREFAS.forEach((t) => {
-      expect(t.texto.trim()).not.toBe('');
-      expect(t.prontoQuando.trim()).not.toBe('');
-      expect(t.versaoFeia.trim()).not.toBe('');
+      expect(t.id.startsWith(`${t.fase}.`)).toBe(true);
+      [t.texto, t.prontoQuando, t.versaoFeia].forEach((x) => expect(x.trim()).not.toBe(''));
       expect(t.texto.length).toBeLessThanOrEqual(110);
-      expect(t.texto.endsWith('.')).toBe(false);
     });
   });
 
-  it('só a automação tem cardápio, e ele tem opções suficientes para escolher de 3 a 6', () => {
-    const cardapio = TAREFAS.filter((t) => t.tipo === 'cardapio');
-    cardapio.forEach((t) => {
-      expect(t.fase).toBe('automacao');
-      expect(t.parametro).toBeTruthy();
-      expect(t.secao).toBeTruthy();
+  it('tem consulta para travar, preparar o estúdio e automatizar', () => {
+    expect(SINTOMAS.length).toBeGreaterThanOrEqual(8);
+    expect(PREPARO.length).toBeGreaterThanOrEqual(5);
+    expect(AUTOMACOES.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it('explica todas as seções e os mapas usam blocos de 4 compassos', () => {
+    SECOES.forEach((s) => {
+      expect(SECAO[s].papel.trim()).not.toBe('');
+      expect(MAPA_STREAMING[s] % 4).toBe(0);
     });
-    expect(cardapio.length).toBeGreaterThanOrEqual(6);
-  });
-
-  it('cada estilo citado existe', () => {
-    TAREFAS.forEach((t) => (t.estilos ?? []).forEach((e) => expect(ESTILOS).toContain(e)));
-  });
-
-  it('as fases estão numeradas de 1 a 8 e têm passo de volta', () => {
-    FASES.forEach((f, i) => {
-      expect(FASE[f].numero).toBe(i + 1);
-      expect(FASE[f].retomada.trim()).not.toBe('');
-      expect(FASE[f].apelido.trim()).not.toBe('');
-      expect(FASE[f].explicacao.length).toBeGreaterThan(40);
-    });
-  });
-
-  it('os estilos têm BPM coerente e mapa com todas as seções em múltiplos de 8', () => {
     ESTILOS.forEach((e) => {
       const { bpm, mapa } = ESTILO[e];
       expect(bpm.min).toBeLessThanOrEqual(bpm.padrao);
       expect(bpm.padrao).toBeLessThanOrEqual(bpm.max);
       SECOES.forEach((s) => expect(mapa[s] % 8).toBe(0));
-    });
-  });
-
-  it('explica todas as seções do arranjo', () => {
-    SECOES.forEach((s) => {
-      expect(SECAO[s].papel.trim()).not.toBe('');
-      expect(SECAO[s].comoReconhecer.trim()).not.toBe('');
     });
   });
 });

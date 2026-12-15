@@ -16,8 +16,6 @@ export function criarTrack(dados: NovaTrack): string {
   const agora = Date.now();
   const id = novoId();
   const antes = new Set(fasesAntes(dados.fase));
-  // O formulário de criação já responde ao destino: essa tarefa da base entra feita.
-  const respondidas = new Set(['ideia.destino']);
   db.transaction((tx) => {
     tx.insert(track)
       .values({ id, nome: dados.nome.trim() || 'Track sem nome', estilo: dados.estilo, bpm: dados.bpm, destino: dados.destino, faseAtual: dados.fase, criadaEm: agora, escolhidaEm: agora })
@@ -28,7 +26,7 @@ export function criarTrack(dados: NovaTrack): string {
       ...t,
       id: novoId(),
       trackId: id,
-      feitaEm: (antes.has(t.fase) && t.escolhida) || (t.baseId !== null && respondidas.has(t.baseId)) ? agora : null,
+      feitaEm: antes.has(t.fase) && t.escolhida ? agora : null,
     }));
     // Em lotes: o SQLite limita a quantidade de parâmetros por comando.
     for (let i = 0; i < linhas.length; i += 20) tx.insert(tarefa).values(linhas.slice(i, i + 20)).run();
@@ -76,7 +74,7 @@ export function atualizarFase(trackId: string): void {
   const vigente = faseDaTrack(trackId);
   if (vigente === null) {
     // Tudo feito: a pessoa confirma o fim com o botão "Concluir a track" (concluirTrack).
-    db.update(track).set({ faseAtual: 'export' }).where(eq(track.id, trackId)).run();
+    db.update(track).set({ faseAtual: 'lancamento' }).where(eq(track.id, trackId)).run();
   } else {
     db.update(track).set({ faseAtual: vigente, terminadaEm: null }).where(eq(track.id, trackId)).run();
   }
@@ -102,14 +100,6 @@ export function alternarFeita(tarefaId: string): void {
     .set({ feitaEm: t.feitaEm === null ? Date.now() : null, ondeParei: null })
     .where(eq(tarefa.id, tarefaId))
     .run();
-  atualizarFase(t.trackId);
-}
-
-// FR-026: escolher os itens do cardápio de automação.
-export function alternarEscolhida(tarefaId: string): void {
-  const t = db.select().from(tarefa).where(eq(tarefa.id, tarefaId)).get();
-  if (!t || t.tipo !== 'cardapio' || faseDaTrack(t.trackId) !== 'automacao') return;
-  db.update(tarefa).set({ escolhida: !t.escolhida }).where(eq(tarefa.id, tarefaId)).run();
   atualizarFase(t.trackId);
 }
 
