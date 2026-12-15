@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { ESTILO, SECAO } from '@/base';
+import { ESTILO, MAPA_STREAMING, SECAO } from '@/base';
 import { mapaDeArranjo, minutosESegundos, type Ajustes } from '@/domain/arranjo';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { Cartao, Grupo, Tela } from '@/ui/componentes';
@@ -10,8 +10,8 @@ import { useCores } from '@/ui/useCores';
 import { voltarOuHoje } from '@/ui/voltar';
 
 // Energia relativa de cada seção, para desenhar o mapa como uma onda de arranjo.
-const ENERGIA: Record<string, number> = { INTRO: 0.35, GROOVE: 0.55, BUILD: 0.75, 'DROP 1': 1, BREAK: 0.45, 'BUILD 2': 0.8, 'DROP 2': 1, OUTRO: 0.35 };
-const COR = corDaFase.arranjo;
+const ENERGIA: Record<string, number> = { INTRO: 0.35, VERSO: 0.55, BUILD: 0.75, 'DROP 1': 1, BREAK: 0.45, 'BUILD 2': 0.8, 'DROP 2': 1, OUTRO: 0.35 };
+const COR = corDaFase.esqueleto;
 
 // Mapa de arranjo (FR-027, nível A da integração): onde criar cada locator no Ableton.
 export default function Mapa() {
@@ -19,8 +19,8 @@ export default function Mapa() {
   const { track } = useTrackAtiva();
   if (!track) return null;
 
-  // Streaming: intro e outro mais curtos, como diz a base.
-  const ajustes: Ajustes = track.destino === 'streaming' ? { INTRO: Math.min(16, ESTILO[track.estilo].mapa.INTRO), OUTRO: 8 } : {};
+  // Streaming: o mapa curto do guia (cerca de 2:45).
+  const ajustes: Ajustes = track.destino === 'streaming' ? MAPA_STREAMING : {};
   const mapa = mapaDeArranjo(track.estilo, track.bpm, ajustes);
 
   return (

@@ -18,7 +18,7 @@ import { useCores } from '@/ui/useCores';
 // Hoje: a track aberta, a fase em que ela está e só a próxima tarefa (FR-006).
 export default function Hoje() {
   const c = useCores();
-  const { track, fase, proxima, progresso, faltaEscolherAutomacao } = useTrackAtiva();
+  const { track, fase, proxima, progresso } = useTrackAtiva();
   const { data: abertos } = useAoVivo(consultaBlocoAberto());
   const emAndamento = abertos[0];
   const trackId = track?.id ?? '';
@@ -34,7 +34,6 @@ export default function Hoje() {
 
   const cor = fase ? corDaFase[fase] : c.acao;
   const retomada = !pularRetomada && !!proxima && precisaRetomada(ultimo[0]?.em ?? null, abertoEm);
-  const escolher = fase === 'automacao' && !proxima && faltaEscolherAutomacao;
   const dica = fase ? FASE[fase].dicas[track.estilo] : undefined;
   const dificuldade = notas.find((n) => n.fase === fase)?.texto;
 
@@ -58,7 +57,7 @@ export default function Hoje() {
         <BotaoCircular simbolo="trophy" rotulo="Conquistas" onPress={() => router.push('/conquistas')} />
         <BotaoCircular simbolo="music.note.list" rotulo="Minhas tracks" onPress={() => router.push('/tracks')} />
       </View>
-      <TiraDeFases atual={fase ?? 'export'} terminada={fase === null} />
+      <TiraDeFases atual={fase ?? 'lancamento'} terminada={fase === null} />
     </View>
   );
 
@@ -66,7 +65,7 @@ export default function Hoje() {
     <View style={{ flexDirection: 'row', gap: espaco.s }}>
       <Atalho simbolo="list.bullet" texto="Trilha" onPress={() => router.push('/trilha')} />
       <Atalho simbolo="map" texto="Mapa de arranjo" onPress={() => router.push('/mapa')} />
-      {fase === 'automacao' || fase === 'vida' ? (
+      {fase === 'movimento' ? (
         <Atalho simbolo="slider.horizontal.3" texto="Automações" onPress={() => router.push('/automacao')} />
       ) : (
         <Atalho simbolo="questionmark.circle" texto="Guia" onPress={() => router.push('/guia')} />
@@ -121,8 +120,6 @@ export default function Hoje() {
 
   const rodape = emAndamento ? (
     <Botao onPress={() => router.push('/foco')}>Voltar ao bloco</Botao>
-  ) : escolher ? (
-    <Botao onPress={() => router.push('/automacao')}>Escolher automações</Botao>
   ) : retomada ? (
     <>
       <Botao onPress={() => comecar('retomada')}>Voltar com {MINUTOS.retomada} min</Botao>
@@ -142,11 +139,7 @@ export default function Hoje() {
   return (
     <Tela rodape={rodape}>
       {cabecalho}
-      {escolher ? (
-        <Fala valor={progresso} cor={cor}>
-          Hora do movimento. Escolha <Destaque>de 3 a 6 automações</Destaque> para esta track.
-        </Fala>
-      ) : retomada ? (
+      {retomada ? (
         <Fala expressao="calmo" valor={progresso} cor={cor}>
           Bom te ver. <Destaque>Só 10 minutos</Destaque>, sem exigir qualidade:
         </Fala>
@@ -158,7 +151,7 @@ export default function Hoje() {
 
       {proxima ? (
         <Cartao estilo={{ gap: 14, paddingVertical: 22, paddingHorizontal: 20, borderColor: cor }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={`O que é ${FASE[fase].apelido}?`} onPress={() => setExplicar((e) => !e)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`O que é ${FASE[fase].nome}?`} onPress={() => setExplicar((e) => !e)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <EtiquetaFase fase={fase} />
             <Text style={[tipo.nota, { color: c.apoio }]}>{explicar ? 'fechar' : 'o que é?'}</Text>
           </Pressable>

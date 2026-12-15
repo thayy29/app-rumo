@@ -2,29 +2,30 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { FASE, FASES, SECAO, SECOES } from '@/base';
+import { FASE, FASES, REGRAS, SECAO, SECOES } from '@/base';
 import { Botao, Cartao, Grupo, Tela } from '@/ui/componentes';
 import { Chips, Separador, Topo } from '@/ui/estudio';
 import { corDaFase, espaco, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 import { voltarOuHoje } from '@/ui/voltar';
 
-type Aba = 'etapas' | 'secoes';
+type Aba = 'entregas' | 'secoes' | 'regras';
 
-// Guia: o que é cada etapa da trilha e cada seção do arranjo, para quando você não sabe onde está.
+// Guia do Método Rumo: as 10 entregas, as seções da track e as regras anti-perfeição.
 export default function Guia() {
   const c = useCores();
-  const [aba, setAba] = useState<Aba>('etapas');
+  const [aba, setAba] = useState<Aba>('entregas');
   const [aberta, setAberta] = useState<string | null>(null);
 
   return (
-    <Tela rodape={<Botao onPress={() => router.push('/diagnostico')}>Descobrir minha etapa pelo WAV</Botao>}>
-      <Topo titulo="Guia" apoio="Onde estou e o que vem depois" aoVoltar={voltarOuHoje} />
+    <Tela rodape={<Botao onPress={() => router.push('/diagnostico')}>Descobrir minha entrega pelo WAV</Botao>}>
+      <Topo titulo="Método Rumo" apoio="10 entregas até o SoundCloud" aoVoltar={voltarOuHoje} />
       <Chips
         rotulo="Assunto"
         opcoes={[
-          { id: 'etapas', nome: 'Etapas da trilha' },
-          { id: 'secoes', nome: 'Seções da track' },
+          { id: 'entregas', nome: 'Entregas' },
+          { id: 'secoes', nome: 'Seções' },
+          { id: 'regras', nome: 'Regras' },
         ]}
         valor={aba}
         aoEscolher={(a) => {
@@ -33,7 +34,7 @@ export default function Guia() {
         }}
       />
 
-      {aba === 'etapas' ? (
+      {aba === 'entregas' ? (
         <Grupo>
           {FASES.map((f, i) => {
             const info = FASE[f];
@@ -52,29 +53,32 @@ export default function Guia() {
                   </View>
                   <View style={{ flex: 1, gap: 4 }}>
                     <Text style={[tipo.corpoForte, { color: c.texto }]}>
-                      {info.apelido} <Text style={[tipo.nota, { color: c.apoio }]}>{info.nome}</Text>
+                      {info.nome} <Text style={[tipo.nota, { color: c.apoio }]}>{info.etapa}</Text>
                     </Text>
-                    <Text style={[tipo.nota, { color: c.apoio }]}>{info.resumo}</Text>
-                    {expandida ? <Text style={[tipo.subtitulo, { color: c.texto, marginTop: 4 }]}>{info.explicacao}</Text> : null}
+                    <Text style={[tipo.nota, { color: c.apoio }]}>{info.entrega}</Text>
+                    {expandida ? (
+                      <View style={{ gap: 6, marginTop: 4 }}>
+                        <Text style={[tipo.subtitulo, { color: c.texto }]}>{info.explicacao}</Text>
+                        <Text style={[tipo.nota, { color: corDaFase[f], fontWeight: '700' }]}>Limite: {info.limite}</Text>
+                      </View>
+                    ) : null}
                   </View>
                 </Pressable>
               </View>
             );
           })}
         </Grupo>
-      ) : (
+      ) : aba === 'secoes' ? (
         <>
-          <Cartao estilo={{ gap: 4 }}>
-            <Text style={[tipo.subtitulo, { color: c.texto }]}>
-              Músicas de pista andam em blocos de 8, 16 e 32 compassos. Cada seção tem um papel na energia da pista.
-            </Text>
+          <Cartao>
+            <Text style={[tipo.subtitulo, { color: c.texto }]}>Músicas de pista andam em blocos de 8, 16 e 32 compassos. Cada seção tem um papel na energia.</Text>
           </Cartao>
           <Grupo>
             {SECOES.map((s, i) => (
               <View key={s}>
                 {i > 0 ? <Separador /> : null}
                 <View style={{ paddingVertical: 14, paddingHorizontal: espaco.l, gap: 4 }}>
-                  <Text style={[tipo.corpoForte, { color: corDaFase.arranjo }]}>{s}</Text>
+                  <Text style={[tipo.corpoForte, { color: corDaFase.esqueleto }]}>{s}</Text>
                   <Text style={[tipo.subtitulo, { color: c.texto }]}>{SECAO[s].papel}</Text>
                   <Text style={[tipo.nota, { color: c.apoio }]}>Como reconhecer: {SECAO[s].comoReconhecer}</Text>
                 </View>
@@ -82,6 +86,15 @@ export default function Guia() {
             ))}
           </Grupo>
         </>
+      ) : (
+        <Grupo>
+          {REGRAS.map((r, i) => (
+            <View key={r}>
+              {i > 0 ? <Separador /> : null}
+              <Text style={[tipo.corpoForte, { color: c.texto, paddingVertical: 14, paddingHorizontal: espaco.l }]}>{r}</Text>
+            </View>
+          ))}
+        </Grupo>
       )}
     </Tela>
   );
