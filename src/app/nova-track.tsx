@@ -50,23 +50,21 @@ export default function NovaTrack() {
           placeholder="Ex.: Sunset Groove"
           placeholderTextColor={c.apoio}
           accessibilityLabel="Nome da track"
-          style={[tipo.corpo, { height: 52, borderRadius: raio.celula, backgroundColor: c.celula, color: c.texto, paddingHorizontal: 16, borderWidth: 1, borderColor: c.separador }]}
+          style={[tipo.corpo, { height: 46, borderRadius: raio.celula, backgroundColor: c.celula, color: c.texto, paddingHorizontal: 16 }]}
         />
       </View>
 
       <View style={{ gap: 8 }}>
         <Rotulo>Estilo</Rotulo>
         <Chips rotulo="Estilo" opcoes={ESTILOS.map((e) => ({ id: e, nome: ESTILO[e].nome }))} valor={estilo} aoEscolher={trocarEstilo} />
-        <Text style={[tipo.nota, { color: c.apoio, paddingHorizontal: 4 }]}>{ESTILO[estilo].groove}</Text>
       </View>
 
       <View style={{ gap: 8 }}>
-        <Rotulo>BPM</Rotulo>
-        <View style={{ alignItems: 'center', gap: 4 }}>
+        <Rotulo>
+          BPM · {ESTILO[estilo].nome} fica entre {faixa.min} e {faixa.max}
+        </Rotulo>
+        <View style={{ alignItems: 'center' }}>
           <Passos rotulo="BPM" valor={bpm} aoMudar={setBpm} min={90} max={160} />
-          <Text style={[tipo.nota, { color: c.apoio }]}>
-            {ESTILO[estilo].nome} costuma ficar entre {faixa.min} e {faixa.max}
-          </Text>
         </View>
       </View>
 

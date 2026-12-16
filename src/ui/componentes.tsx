@@ -1,10 +1,10 @@
-import { Simbolo, type NomeSimbolo } from '@/ui/Simbolo';
-import { router } from 'expo-router';
-import { type ComponentRef, type ReactNode, type Ref, useMemo } from 'react';
+import { BlurView } from 'expo-blur';
+import { type ComponentRef, type ReactNode, type Ref, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Mascote, type Expressao } from './Mascote';
+import { Simbolo, type NomeSimbolo } from '@/ui/Simbolo';
+
+import { somar, useMargens } from './margens';
 import { espaco, raio, tipo, type Cores } from './tokens';
 import { useCores } from './useCores';
 
@@ -15,8 +15,19 @@ function useEstilos() {
 
 // ---------- estrutura da tela ----------
 
-// O conteúdo rola acima do rodapé. Com o teclado aberto, a tela encolhe (KeyboardAvoidingView)
-// e o conteúdo continua acessível em vez de ficar escondido atrás do botão.
+// Material translúcido do iOS: desfoca o que passa por baixo (barras do topo e do rodapé).
+function Vidro({ style }: { style: ViewStyle }) {
+  const { c } = useEstilos();
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
+      <BlurView intensity={60} tint="dark" style={StyleSheet.absoluteFill} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: c.vidro }]} />
+    </View>
+  );
+}
+
+// Tela padrão: o conteúdo rola por baixo de duas barras de vidro, a da área segura do topo
+// (status bar, notch, Dynamic Island) e a do rodapé com as ações. Nada fica colado no topo.
 export function Tela({
   children,
   rodape,
@@ -29,15 +40,18 @@ export function Tela({
   refRolagem?: Ref<ComponentRef<typeof ScrollView>>;
 }) {
   const { c } = useEstilos();
-  const insets = useSafeAreaInsets();
-  const conteudo = { paddingHorizontal: espaco.xl, gap: espaco.l };
+  const { topo, base } = useMargens();
+  const [alturaRodape, setAlturaRodape] = useState(0);
+  const conteudo = { paddingHorizontal: espaco.l, gap: espaco.l } as const;
+  const respiroTopo = somar(topo, espaco.m);
+  const respiroBase = rodape ? alturaRodape + espaco.l : somar(base, espaco.xl);
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.fundo, paddingTop: insets.top + espaco.s }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.fundo }}>
       {rolar ? (
         <ScrollView
           ref={refRolagem}
           style={{ flex: 1 }}
-          contentContainerStyle={[conteudo, { flexGrow: 1, paddingBottom: espaco.l }]}
+          contentContainerStyle={[conteudo, { flexGrow: 1, paddingTop: respiroTopo as number, paddingBottom: respiroBase as number }]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
           showsVerticalScrollIndicator={false}
@@ -45,10 +59,27 @@ export function Tela({
           {children}
         </ScrollView>
       ) : (
-        <View style={[conteudo, { flex: 1 }]}>{children}</View>
+        <View style={[conteudo, { flex: 1, paddingTop: respiroTopo as number, paddingBottom: respiroBase as number }]}>{children}</View>
       )}
+      {/* Barra da área segura do topo: o conteúdo some sob o vidro, não sob a status bar. */}
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: topo as number }}>
+        <Vidro style={{}} />
+      </View>
       {rodape ? (
-        <View style={{ paddingHorizontal: espaco.xl, paddingTop: espaco.m, paddingBottom: Math.max(insets.bottom, espaco.l), gap: espaco.s }}>
+        <View
+          onLayout={(e) => setAlturaRodape(e.nativeEvent.layout.height)}
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            paddingHorizontal: espaco.l,
+            paddingTop: espaco.m,
+            paddingBottom: somar(base, espaco.s) as number,
+            gap: espaco.xs,
+          }}
+        >
+          <Vidro style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.separador }} />
           {rodape}
         </View>
       ) : null}
@@ -60,36 +91,19 @@ export function Tela({
 
 export function Destaque({ children }: { children: ReactNode }) {
   const { c } = useEstilos();
-  return <Text style={{ color: c.destaqueTinta, fontWeight: '700' }}>{children}</Text>;
+  return <Text style={{ color: c.texto, fontWeight: '600' }}>{children}</Text>;
 }
 
-export function Fala({
-  children,
-  expressao = 'neutro',
-  tamanho = 56,
-  valor,
-  cor,
-}: {
-  children: ReactNode;
-  expressao?: Expressao;
-  tamanho?: number;
-  valor?: number;
-  cor?: string;
-}) {
-  const { s } = useEstilos();
-  return (
-    <View style={s.falaLinha} accessible accessibilityRole="header">
-      <Mascote tamanho={tamanho} expressao={expressao} valor={valor} cor={cor} />
-      <View style={s.balao}>
-        <Text style={s.balaoTexto}>{children}</Text>
-      </View>
-    </View>
-  );
+// Texto de apoio no topo das telas: uma frase curta e direta, sem balão nem mascote.
+export function Fala({ children }: { children: ReactNode; expressao?: string; tamanho?: number; valor?: number; cor?: string }) {
+  const { c } = useEstilos();
+  return <Text style={[tipo.corpo, { color: c.apoio }]}>{children}</Text>;
 }
 
+// Cabeçalho de seção, como nas listas agrupadas do iOS.
 export function Rotulo({ children }: { children: ReactNode }) {
-  const { s } = useEstilos();
-  return <Text style={s.rotulo}>{children}</Text>;
+  const { c } = useEstilos();
+  return <Text style={[tipo.secao, { color: c.apoio, paddingHorizontal: espaco.l, marginBottom: -espaco.s }]}>{children}</Text>;
 }
 
 // ---------- botões ----------
@@ -116,43 +130,26 @@ export function Botao({
       accessibilityState={{ disabled: desabilitado }}
       disabled={desabilitado}
       onPress={onPress}
-      style={({ pressed }) => [
-        principal ? s.botaoPrincipal : s.botaoTexto,
-        desabilitado && { opacity: 0.4 },
-        pressed && { transform: [{ scale: 0.97 }], opacity: 0.88 },
-      ]}
+      style={({ pressed }) => [principal ? s.botaoPrincipal : s.botaoTexto, desabilitado && { opacity: 0.35 }, pressed && { opacity: principal ? 0.82 : 0.5 }]}
     >
       <Text style={[tipo.corpoForte, { color: principal ? c.acaoTexto : c.link, fontWeight: principal ? '600' : '400' }]}>{children}</Text>
     </Pressable>
   );
 }
 
+// Botão redondo de vidro (voltar, menu), como os controles flutuantes do iOS.
 export function BotaoCircular({ simbolo, rotulo, onPress }: { simbolo: NomeSimbolo; rotulo: string; onPress: () => void }) {
   const { c, s } = useEstilos();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={rotulo} onPress={onPress} hitSlop={6} style={({ pressed }) => [s.circular, pressed && { opacity: 0.7 }]}>
-      <Simbolo name={simbolo} size={17} weight="semibold" tintColor={c.texto} />
+    <Pressable accessibilityRole="button" accessibilityLabel={rotulo} onPress={onPress} hitSlop={6} style={({ pressed }) => [s.circular, pressed && { opacity: 0.6 }]}>
+      <Simbolo name={simbolo} size={18} weight="semibold" tintColor={c.texto} />
     </Pressable>
-  );
-}
-
-// Barra do topo do fluxo de começo: voltar + segmentos de progresso.
-export function Etapas({ atual, total, voltar = true }: { atual: number; total: number; voltar?: boolean }) {
-  const { c, s } = useEstilos();
-  return (
-    <View style={s.etapas} accessible accessibilityLabel={`Etapa ${atual} de ${total}`}>
-      {voltar ? <BotaoCircular simbolo="chevron.left" rotulo="Voltar" onPress={() => router.back()} /> : <View style={{ width: 44 }} />}
-      <View style={{ flex: 1, flexDirection: 'row', gap: 5 }}>
-        {Array.from({ length: total }, (_, i) => (
-          <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < atual ? c.acao : c.linha }} />
-        ))}
-      </View>
-    </View>
   );
 }
 
 // ---------- blocos de conteúdo ----------
 
+// Lista agrupada (inset grouped): fundo cinza, cantos de 12 e separadores finos.
 export function Grupo({ children, estilo }: { children: ReactNode; estilo?: ViewStyle }) {
   const { s } = useEstilos();
   return <View style={[s.grupo, estilo]}>{children}</View>;
@@ -163,18 +160,7 @@ export function Cartao({ children, estilo }: { children: ReactNode; estilo?: Vie
   return <View style={[s.cartao, estilo]}>{children}</View>;
 }
 
-export function Icone({ simbolo, tamanho = 20, fundo = true }: { simbolo: NomeSimbolo; tamanho?: number; fundo?: boolean }) {
-  const { c } = useEstilos();
-  const icone = <Simbolo name={simbolo} size={tamanho} tintColor={c.acao} />;
-  if (!fundo) return icone;
-  return (
-    <View style={{ width: tamanho * 2, height: tamanho * 2, borderRadius: tamanho, backgroundColor: c.tinta, alignItems: 'center', justifyContent: 'center' }}>
-      {icone}
-    </View>
-  );
-}
-
-export function Barra({ porcento }: { porcento: number }) {
+export function Barra({ porcento, cor }: { porcento: number; cor?: string }) {
   const { c } = useEstilos();
   const p = Math.max(0, Math.min(100, porcento));
   return (
@@ -182,9 +168,9 @@ export function Barra({ porcento }: { porcento: number }) {
       accessible
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: p }}
-      style={{ height: 6, borderRadius: 3, backgroundColor: c.linha, overflow: 'hidden' }}
+      style={{ height: 4, borderRadius: 2, backgroundColor: c.linha, overflow: 'hidden' }}
     >
-      <View style={{ width: `${p}%`, height: '100%', borderRadius: 3, backgroundColor: c.destaqueTinta }} />
+      <View style={{ width: `${p}%`, height: '100%', borderRadius: 2, backgroundColor: cor ?? c.acao }} />
     </View>
   );
 }
@@ -193,49 +179,17 @@ export function Barra({ porcento }: { porcento: number }) {
 
 function criar(c: Cores) {
   return StyleSheet.create({
-    falaLinha: { flexDirection: 'row', alignItems: 'flex-end', gap: espaco.s + 2 },
-    balao: {
-      flex: 1,
-      backgroundColor: c.celula,
-      borderRadius: 22,
-      borderBottomLeftRadius: 7,
-      paddingVertical: 14,
-      paddingHorizontal: 17,
-      borderWidth: 1,
-      borderColor: c.separador,
-      shadowColor: c.sombra,
-      shadowOpacity: 0.07,
-      shadowRadius: 12,
-      shadowOffset: { width: 0, height: 4 },
-    },
-    balaoTexto: { ...tipo.corpoForte, color: c.texto },
-    rotulo: { ...tipo.nota, color: c.apoio, paddingHorizontal: espaco.l, marginBottom: -espaco.s },
-    botaoPrincipal: { height: 52, borderRadius: raio.botao, backgroundColor: c.acao, alignItems: 'center', justifyContent: 'center', paddingHorizontal: espaco.xl },
+    botaoPrincipal: { height: 50, borderRadius: raio.botao, backgroundColor: c.acao, alignItems: 'center', justifyContent: 'center', paddingHorizontal: espaco.xl },
     botaoTexto: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: espaco.m },
     circular: {
-      width: 44,
-      height: 44,
-      borderRadius: 22,
-      backgroundColor: c.celula,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: 'rgba(118,118,128,0.24)',
       alignItems: 'center',
       justifyContent: 'center',
-      shadowColor: c.sombra,
-      shadowOpacity: 0.06,
-      shadowRadius: 8,
-      shadowOffset: { width: 0, height: 2 },
     },
-    etapas: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-    grupo: { backgroundColor: c.celula, borderRadius: raio.grupo, overflow: 'hidden', borderWidth: 1, borderColor: c.separador },
-    cartao: {
-      backgroundColor: c.celula,
-      borderRadius: raio.cartao,
-      padding: espaco.l,
-      borderWidth: 1,
-      borderColor: c.separador,
-      shadowColor: c.sombra,
-      shadowOpacity: 0.05,
-      shadowRadius: 14,
-      shadowOffset: { width: 0, height: 4 },
-    },
+    grupo: { backgroundColor: c.celula, borderRadius: raio.grupo, overflow: 'hidden' },
+    cartao: { backgroundColor: c.celula, borderRadius: raio.cartao, padding: espaco.l },
   });
 }

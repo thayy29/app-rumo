@@ -9,7 +9,7 @@ import { espaco, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 import { voltarOuHoje } from '@/ui/voltar';
 
-type Item = { simbolo: NomeSimbolo; texto: string; apoio: string; href: Href };
+type Item = { simbolo: NomeSimbolo; texto: string; apoio: string; href: Href; cor: string };
 
 // Menu único: tudo o que não é a próxima entrega mora aqui, longe do botão de começar.
 // Agrupado por intenção, para não virar uma lista de decisões no Hoje.
@@ -21,25 +21,25 @@ export default function Menu() {
     {
       titulo: 'ESTA TRACK',
       itens: [
-        { simbolo: 'list.bullet', texto: 'Trilha', apoio: 'As 10 entregas e as suas notas', href: '/trilha' },
-        { simbolo: 'map', texto: 'Mapa de arranjo', apoio: 'Onde vai cada locator', href: '/mapa' },
-        { simbolo: 'slider.horizontal.3', texto: 'Automações', apoio: 'Cardápio para a entrega Movimento', href: '/automacao' },
+        { simbolo: 'list.bullet', texto: 'Trilha', apoio: 'As 10 entregas e as suas notas', href: '/trilha', cor: '#0A84FF' },
+        { simbolo: 'map', texto: 'Mapa de arranjo', apoio: 'Onde vai cada locator', href: '/mapa', cor: '#FF9F0A' },
+        { simbolo: 'slider.horizontal.3', texto: 'Automações', apoio: 'Cardápio para a entrega Movimento', href: '/automacao', cor: '#FF375F' },
       ],
     },
     {
       titulo: 'QUANDO TRAVAR',
       itens: [
-        { simbolo: 'lifepreserver', texto: 'Travei', apoio: 'O sintoma e o que fazer agora', href: '/travei' },
-        { simbolo: 'questionmark.circle', texto: 'Método Rumo', apoio: 'Entregas, seções e regras', href: '/guia' },
-        { simbolo: 'waveform', texto: 'Onde estou?', apoio: 'Diagnóstico pelo WAV', href: '/diagnostico' },
+        { simbolo: 'lifepreserver', texto: 'Travei', apoio: 'O sintoma e o que fazer agora', href: '/travei', cor: '#FF453A' },
+        { simbolo: 'questionmark.circle', texto: 'Método Rumo', apoio: 'Entregas, seções e regras', href: '/guia', cor: '#5E5CE6' },
+        { simbolo: 'waveform', texto: 'Onde estou?', apoio: 'Diagnóstico pelo WAV', href: '/diagnostico', cor: '#30D158' },
       ],
     },
     {
       titulo: 'VOCÊ',
       itens: [
-        { simbolo: 'wrench.and.screwdriver', texto: 'Estúdio pronto', apoio: 'Template, kits e progressões, uma vez só', href: '/estudio' },
-        { simbolo: 'trophy', texto: 'Conquistas', apoio: 'Níveis do Knob e tracks no ar', href: '/conquistas' },
-        { simbolo: 'music.note.list', texto: 'Minhas tracks', apoio: 'Trocar de track ou começar outra', href: '/tracks' },
+        { simbolo: 'wrench.and.screwdriver', texto: 'Estúdio pronto', apoio: 'Template, kits e progressões, uma vez só', href: '/estudio', cor: '#8E8E93' },
+        { simbolo: 'trophy', texto: 'Conquistas', apoio: 'Níveis do Knob e tracks no ar', href: '/conquistas', cor: '#FFD60A' },
+        { simbolo: 'music.note.list', texto: 'Minhas tracks', apoio: 'Trocar de track ou começar outra', href: '/tracks', cor: '#BF5AF2' },
       ],
     },
   ];
@@ -49,26 +49,23 @@ export default function Menu() {
       <Topo titulo="Menu" apoio={track?.nome} aoVoltar={voltarOuHoje} />
       {grupos.map((g) => (
         <View key={g.titulo} style={{ gap: 6 }}>
-          <Text style={[tipo.nota, { color: c.apoio, fontWeight: '700', letterSpacing: 0.6, paddingHorizontal: 4 }]}>{g.titulo}</Text>
+          <Text style={[tipo.secao, { color: c.apoio, paddingHorizontal: espaco.l }]}>{g.titulo}</Text>
           <Grupo>
             {g.itens.map((it, i) => (
               <View key={it.texto}>
-                {i > 0 ? <Separador /> : null}
+                {i > 0 ? <Separador recuo={58} /> : null}
                 <Pressable
                   accessibilityRole="button"
                   accessibilityHint={it.apoio}
                   // Troca o menu pela tela escolhida: voltar dela leva ao Hoje, não ao menu.
                   onPress={() => router.replace(it.href)}
-                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: espaco.m, paddingVertical: 8, paddingHorizontal: espaco.l, minHeight: 54, opacity: pressed ? 0.7 : 1 })}
+                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: espaco.m, minHeight: 48, paddingHorizontal: espaco.l, backgroundColor: pressed ? c.celula2 : 'transparent' })}
                 >
-                  <View style={{ width: 26, alignItems: 'center' }}>
-                    <Simbolo name={it.simbolo} size={18} tintColor={c.texto} />
+                  <View style={{ width: 30, height: 30, borderRadius: 7, backgroundColor: it.cor, alignItems: 'center', justifyContent: 'center' }}>
+                    <Simbolo name={it.simbolo} size={18} tintColor="#FFFFFF" weight="medium" />
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[tipo.corpoForte, { color: c.texto }]}>{it.texto}</Text>
-                    <Text style={[tipo.nota, { color: c.apoio }]}>{it.apoio}</Text>
-                  </View>
-                  <Simbolo name="chevron.right" size={13} tintColor={c.apoio} />
+                  <Text style={[tipo.corpo, { color: c.texto, flex: 1 }]}>{it.texto}</Text>
+                  <Simbolo name="chevron.right" size={16} tintColor={c.terciario} weight="medium" />
                 </Pressable>
               </View>
             ))}
