@@ -1,6 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { Text, View } from 'react-native';
 
 import { Botao, Tela } from '@/ui/componentes';
 import { Knob } from '@/ui/Knob';
@@ -11,7 +10,6 @@ import { useCores } from '@/ui/useCores';
 // Início: o Knob, a marca e a promessa. Sem cadastro (ADR-003).
 export default function Inicio() {
   const c = useCores();
-  const { width } = useWindowDimensions();
 
   return (
     <Tela
@@ -28,23 +26,13 @@ export default function Inicio() {
         </>
       }
     >
-      <Svg style={StyleSheet.absoluteFill} width={width} height="100%" pointerEvents="none">
-        <Defs>
-          <RadialGradient id="halo" cx="50%" cy="36%" r="60%">
-            <Stop offset="0" stopColor={c.acao} stopOpacity={0.16} />
-            <Stop offset="0.5" stopColor={c.acao} stopOpacity={0.04} />
-            <Stop offset="1" stopColor={c.acao} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#halo)" />
-      </Svg>
 
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 28 }}>
-        <Knob tamanho={170} expressao="feliz" valor={0.8} />
+        <Knob tamanho={132} expressao="feliz" valor={0.8} />
         <View style={{ alignItems: 'center', gap: 12 }}>
           <Marca altura={56} />
           <Text style={[tipo.corpo, { color: c.apoio, textAlign: 'center' }]}>
-            Saia do loop e termine suas tracks.{'\n'}Uma tarefa de 25 minutos por vez.
+            Termine suas tracks em 10 entregas,{'\n'}uma sessão de 25 minutos por vez.
           </Text>
         </View>
       </View>
