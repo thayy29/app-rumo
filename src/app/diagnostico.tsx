@@ -10,6 +10,7 @@ import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { escolherAudio, useSoltarArquivo, type Audio } from '@/platform/escolherAudio';
 import { Botao, Cartao, Destaque, Fala, Grupo, Tela } from '@/ui/componentes';
 import { EtiquetaFase, Separador, Topo } from '@/ui/estudio';
+import { Simbolo } from '@/ui/Simbolo';
 import { corDaFase, espaco, raio, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 import { voltarOuHoje } from '@/ui/voltar';
@@ -128,7 +129,7 @@ export default function DiagnosticoTela() {
               gap: 8,
             }}
           >
-            <Text style={{ fontSize: 34, color: c.apoio }}>〰</Text>
+            <Simbolo name="waveform" size={34} tintColor={c.apoio} />
             <Text style={[tipo.corpoForte, { color: c.texto, textAlign: 'center' }]}>
               {estado.tipo === 'analisando' ? `Analisando ${estado.nome}…` : Platform.OS === 'web' ? 'Arraste o WAV para cá ou toque no botão' : 'Escolha um WAV no botão abaixo'}
             </Text>

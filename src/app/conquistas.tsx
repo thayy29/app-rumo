@@ -8,6 +8,7 @@ import { useNivel } from '@/features/useNivel';
 import { Barra, Cartao, Destaque, Grupo, Tela } from '@/ui/componentes';
 import { Separador, Topo } from '@/ui/estudio';
 import { Knob } from '@/ui/Knob';
+import { Simbolo } from '@/ui/Simbolo';
 import { espaco, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 import { voltarOuHoje } from '@/ui/voltar';
@@ -94,7 +95,7 @@ export default function Conquistas() {
                     {n.minimo === 0 ? 'Começo' : n.minimo === 1 ? '1 track' : `${n.minimo} tracks`} · {n.ganho}
                   </Text>
                 </View>
-                <Text style={[tipo.nota, { color: ganho ? c.acao : c.apoio, fontWeight: '700' }]}>{ganho ? '✓' : '🔒'}</Text>
+                <Simbolo name={ganho ? 'checkmark' : 'lock'} size={16} tintColor={ganho ? c.acao : c.apoio} weight={ganho ? 'semibold' : 'regular'} />
               </View>
             </View>
           );
