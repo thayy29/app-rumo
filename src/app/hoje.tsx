@@ -11,10 +11,10 @@ import { consultaBlocoAberto, iniciarBloco, MINUTOS } from '@/features/bloco';
 import { avancarPara, concluirTrack, consultaNotas, consultaUltimoBloco, existeTrack } from '@/features/track';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { confirmar } from '@/platform/confirmar';
-import { Botao, Tela } from '@/ui/componentes';
-import { EtiquetaFase } from '@/ui/estudio';
+import { Botao, BotaoCircular, Grupo, Tela } from '@/ui/componentes';
+import { EtiquetaFase, Separador } from '@/ui/estudio';
 import { Mascote } from '@/ui/Mascote';
-import { Simbolo } from '@/ui/Simbolo';
+import { Simbolo, type NomeSimbolo } from '@/ui/Simbolo';
 import { corDaFase, espaco, raio, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 
@@ -69,41 +69,23 @@ export default function Hoje() {
   const topo = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.m }}>
       <View style={{ flex: 1 }}>
-        <Text style={[tipo.subtitulo, { color: c.texto, fontWeight: '600' }]} numberOfLines={1}>
+        <Text style={[tipo.titulo2, { color: c.texto }]} numberOfLines={1}>
           {track.nome}
         </Text>
-        <Text style={[tipo.nota, { color: c.apoio }]} numberOfLines={1}>
+        <Text style={[tipo.subtitulo, { color: c.apoio }]} numberOfLines={1}>
           {ESTILO[track.estilo].nome} · {track.bpm} BPM{fase ? ` · dia ${Math.min(dia, 99)} de ${DIAS_PRAZO}` : ''}
         </Text>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Menu: trilha, mapa, método, conquistas e tracks"
-        hitSlop={8}
-        onPress={() => router.push('/menu')}
-        style={({ pressed }) => ({
-          minHeight: 44,
-          paddingHorizontal: 14,
-          borderRadius: 22,
-          backgroundColor: c.celula,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 8,
-          opacity: pressed ? 0.7 : 1,
-        })}
-      >
-        <Simbolo name="line.3.horizontal" size={15} tintColor={c.texto} />
-        <Text style={[tipo.nota, { color: c.texto, fontWeight: '700' }]}>Menu</Text>
-      </Pressable>
+      <BotaoCircular simbolo="line.3.horizontal" rotulo="Menu: trilha, mapa, método, conquistas e tracks" onPress={() => router.push('/menu')} />
     </View>
   );
 
   // O centro: o Knob mostra o progresso, a etiqueta diz a entrega e o título diz o que fazer.
   const centro = (titulo: string, etiqueta?: string, extra?: ReactNode) => (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 18, paddingVertical: espaco.xl }}>
-      <Mascote tamanho={96} valor={progresso} cor={cor} expressao={fase === null ? 'feliz' : retomada ? 'calmo' : 'neutro'} />
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 14, paddingVertical: espaco.l }}>
+      <Mascote tamanho={88} valor={progresso} cor={cor} expressao={fase === null ? 'feliz' : retomada ? 'calmo' : 'neutro'} />
       {fase ? <EtiquetaFase fase={fase} texto={etiqueta} /> : null}
-      <Text accessibilityRole="header" style={[tipo.titulo1, { color: c.texto, textAlign: 'center', fontSize: 30, lineHeight: 36 }]}>
+      <Text accessibilityRole="header" style={[tipo.titulo1, { color: c.texto, textAlign: 'center' }]}>
         {titulo}
       </Text>
       {extra}
@@ -195,60 +177,104 @@ export default function Hoje() {
             </Text>
           ) : null}
           {emAndamento ? <Text style={[tipo.subtitulo, { color: c.destaqueTinta, fontWeight: '600' }]}>Bloco em andamento</Text> : null}
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: detalhes }}
-              onPress={() => setDetalhes((d) => !d)}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 12 }}
-            >
-              <Text style={[tipo.subtitulo, { color: c.apoio, fontWeight: '600' }]}>{detalhes ? 'Esconder detalhes' : 'Detalhes'}</Text>
-              <Simbolo name={detalhes ? 'chevron.up' : 'chevron.down'} size={13} tintColor={c.apoio} />
-            </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => router.push('/travei')} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }}>
-              <Text style={[tipo.subtitulo, { color: c.apoio, fontWeight: '600' }]}>Travei</Text>
-            </Pressable>
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
+            <Capsula simbolo={detalhes ? 'chevron.up' : 'chevron.down'} texto={detalhes ? 'Menos' : 'Como fazer'} ativo={detalhes} onPress={() => setDetalhes((d) => !d)} />
+            <Capsula simbolo="lifepreserver" texto="Travei" onPress={() => router.push('/travei')} />
           </View>
         </>,
       )}
       {detalhes ? (
-        <View style={{ backgroundColor: c.celula, borderRadius: raio.cartao, borderWidth: 1, borderColor: c.separador, padding: espaco.l, gap: 16 }}>
-          <Bloco rotulo="Passos" cor={cor}>
+        <View style={{ gap: espaco.l }}>
+          <Secao titulo="Passos">
             {info.passos.map((p, i) => (
-              <Text key={p} style={[tipo.subtitulo, { color: c.texto }]}>
-                <Text style={{ color: cor, fontWeight: '700' }}>{i + 1}. </Text>
-                {p}
-              </Text>
+              <View key={p}>
+                {i > 0 ? <Separador recuo={50} /> : null}
+                <View style={{ flexDirection: 'row', gap: 12, paddingVertical: 11, paddingHorizontal: espaco.l, alignItems: 'flex-start' }}>
+                  <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: c.celula2, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+                    <Text style={[tipo.nota, { color: c.texto, fontWeight: '600' }]}>{i + 1}</Text>
+                  </View>
+                  <Text style={[tipo.corpo, { color: c.texto, flex: 1 }]}>{p}</Text>
+                </View>
+              </View>
             ))}
-          </Bloco>
-          <Bloco rotulo="Limite" cor={cor} texto={info.limite} />
-          {proxima.prontoQuando ? <Bloco rotulo="Pronto quando" cor={cor} texto={proxima.prontoQuando} /> : null}
-          {proxima.versaoFeia ? <Bloco rotulo="Versão feia (10 min)" cor={cor} texto={proxima.versaoFeia} /> : null}
-          {dificuldade ? <Bloco rotulo="Suas dificuldades aqui" cor={cor} texto={dificuldade} /> : null}
-          {dica ? <Bloco rotulo={`Dica de ${ESTILO[track.estilo].nome}`} cor={cor} texto={dica} /> : null}
+          </Secao>
+          <Secao titulo="Regras desta entrega">
+            <Item rotulo="Pronto quando" texto={proxima.prontoQuando ?? info.entrega} />
+            <Separador recuo={espaco.l} />
+            <Item rotulo="Limite" texto={info.limite} />
+            {proxima.versaoFeia ? (
+              <>
+                <Separador recuo={espaco.l} />
+                <Item rotulo="Dia difícil (10 min)" texto={proxima.versaoFeia} />
+              </>
+            ) : null}
+          </Secao>
+          {dificuldade || dica ? (
+            <Secao titulo="Para você">
+              {dificuldade ? <Item rotulo="Suas dificuldades aqui" texto={dificuldade} /> : null}
+              {dificuldade && dica ? <Separador recuo={espaco.l} /> : null}
+              {dica ? <Item rotulo={`No ${ESTILO[track.estilo].nome}`} texto={dica} /> : null}
+            </Secao>
+          ) : null}
           {info.recursos.map((r) => (
-            <Bloco key={r} rotulo={RECURSO[r].titulo} cor={cor}>
-              {RECURSO[r].itens.map((it) => (
-                <Text key={it} style={[tipo.nota, { color: c.texto }]}>
-                  · {it}
-                </Text>
+            <Secao key={r} titulo={RECURSO[r].titulo}>
+              {RECURSO[r].itens.map((it, i) => (
+                <View key={it}>
+                  {i > 0 ? <Separador recuo={espaco.l} /> : null}
+                  <Text style={[tipo.subtitulo, { color: c.texto, paddingVertical: 11, paddingHorizontal: espaco.l }]}>{it}</Text>
+                </View>
               ))}
-            </Bloco>
+            </Secao>
           ))}
-          <Bloco rotulo="O que é esta entrega" cor={cor} texto={info.explicacao} />
+          <Text style={[tipo.nota, { color: c.apoio, paddingHorizontal: espaco.l }]}>{info.explicacao}</Text>
         </View>
       ) : null}
     </Tela>
   );
 }
 
-function Bloco({ rotulo, cor, texto, children }: { rotulo: string; cor: string; texto?: string; children?: ReactNode }) {
+// Seção de lista agrupada, com cabeçalho em caixa alta pequena (padrão do iOS).
+function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   const c = useCores();
   return (
-    <View style={{ gap: 4 }}>
-      <Text style={[tipo.nota, { color: cor, fontWeight: '700' }]}>{rotulo}</Text>
-      {texto ? <Text style={[tipo.subtitulo, { color: c.texto }]}>{texto}</Text> : null}
-      {children}
+    <View style={{ gap: 6 }}>
+      <Text style={[tipo.secao, { color: c.apoio, paddingHorizontal: espaco.l }]}>{titulo}</Text>
+      <Grupo>{children}</Grupo>
     </View>
+  );
+}
+
+function Item({ rotulo, texto }: { rotulo: string; texto: string }) {
+  const c = useCores();
+  return (
+    <View style={{ paddingVertical: 11, paddingHorizontal: espaco.l, gap: 2 }}>
+      <Text style={[tipo.nota, { color: c.apoio }]}>{rotulo}</Text>
+      <Text style={[tipo.corpo, { color: c.texto }]}>{texto}</Text>
+    </View>
+  );
+}
+
+// Botão-cápsula de vidro com ícone, para ações secundárias perto do conteúdo.
+function Capsula({ simbolo, texto, onPress, ativo = false }: { simbolo: NomeSimbolo; texto: string; onPress: () => void; ativo?: boolean }) {
+  const c = useCores();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ expanded: ativo }}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        minHeight: 40,
+        paddingHorizontal: 14,
+        borderRadius: 20,
+        backgroundColor: ativo ? c.tinta : 'rgba(118,118,128,0.24)',
+        opacity: pressed ? 0.6 : 1,
+      })}
+    >
+      <Simbolo name={simbolo} size={16} tintColor={ativo ? c.link : c.texto} weight="medium" />
+      <Text style={[tipo.subtitulo, { color: ativo ? c.link : c.texto, fontWeight: '500' }]}>{texto}</Text>
+    </Pressable>
   );
 }
