@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { FASE, FASES, type Fase } from '@/base';
 
@@ -35,19 +35,21 @@ export function TiraDeFases({ atual, terminada = false }: { atual: Fase; termina
   );
 }
 
+// Rótulo da entrega: um ponto na cor dela e "Entrega 3 de 10 · Esqueleto", sem caixa alta.
 export function EtiquetaFase({ fase, texto }: { fase: Fase; texto?: string }) {
+  const c = useCores();
   const cor = corDaFase[fase];
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
-      <View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: cor }} />
-      <Text style={[tipo.nota, { color: cor, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase' }]}>
-        {texto ?? `${FASE[fase].numero}/${FASES.length} · ${FASE[fase].nome} · ${FASE[fase].etapa}`}
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: cor }} />
+      <Text style={[tipo.subtitulo, { color: c.apoio, fontWeight: '500' }]}>
+        {texto ?? `Entrega ${FASE[fase].numero} de ${FASES.length} · ${FASE[fase].nome}`}
       </Text>
     </View>
   );
 }
 
-// Seletor em pílulas, como os botões de modo de um equipamento.
+// Controle segmentado, como no iOS: as opções dividem a largura e a escolhida fica em relevo.
 export function Chips<T extends string>({
   opcoes,
   valor,
@@ -61,10 +63,13 @@ export function Chips<T extends string>({
 }) {
   const c = useCores();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={rotulo} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.s }}>
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel={rotulo}
+      style={{ flexDirection: 'row', backgroundColor: 'rgba(118,118,128,0.24)', borderRadius: 10, padding: 2, gap: 2 }}
+    >
       {opcoes.map((o) => {
         const ativo = o.id === valor;
-        const cor = o.cor ?? c.acao;
         return (
           <Pressable
             key={o.id}
@@ -72,17 +77,19 @@ export function Chips<T extends string>({
             accessibilityState={{ checked: ativo }}
             onPress={() => aoEscolher(o.id)}
             style={({ pressed }) => ({
-              minHeight: 44,
-              paddingHorizontal: 16,
-              borderRadius: raio.botao,
+              flex: 1,
+              minHeight: 40,
+              borderRadius: 8,
+              alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: ativo ? cor : c.celula,
-              borderWidth: 1,
-              borderColor: ativo ? cor : c.linha,
-              opacity: pressed ? 0.8 : 1,
+              paddingHorizontal: 6,
+              backgroundColor: ativo ? '#636366' : 'transparent',
+              opacity: pressed && !ativo ? 0.6 : 1,
             })}
           >
-            <Text style={[tipo.subtitulo, { color: ativo ? c.acaoTexto : c.texto, fontWeight: '600' }]}>{o.nome}</Text>
+            <Text numberOfLines={1} style={[tipo.subtitulo, { color: c.texto, fontWeight: ativo ? '600' : '400' }]}>
+              {o.nome}
+            </Text>
           </Pressable>
         );
       })}
@@ -170,35 +177,35 @@ export function LinhaTarefa({
   );
 }
 
-export function Separador() {
+// Separador fino, recuado como nas listas do iOS.
+export function Separador({ recuo = 52 }: { recuo?: number }) {
   const c = useCores();
-  return <View style={{ height: 1, backgroundColor: c.separador, marginLeft: 54 }} />;
+  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.separador, marginLeft: recuo }} />;
 }
 
-// Topo das telas secundárias: voltar, título e uma linha de apoio.
+// Topo das telas secundárias, como a navegação do iOS: "‹ Voltar" e um título grande.
 export function Topo({ titulo, apoio, aoVoltar }: { titulo: string; apoio?: string; aoVoltar: () => void }) {
   const c = useCores();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.m }}>
+    <View style={{ gap: 2 }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Voltar"
-        hitSlop={6}
+        hitSlop={8}
         onPress={aoVoltar}
-        style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, backgroundColor: c.celula, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', minHeight: 44, marginLeft: -6, opacity: pressed ? 0.5 : 1 })}
       >
-        <Simbolo name="chevron.left" size={17} weight="semibold" tintColor={c.texto} />
+        <Simbolo name="chevron.left" size={24} weight="medium" tintColor={c.link} />
+        <Text style={[tipo.corpo, { color: c.link }]}>Voltar</Text>
       </Pressable>
-      <View style={{ flex: 1 }}>
-        <Text accessibilityRole="header" style={[tipo.titulo2, { color: c.texto }]} numberOfLines={1}>
-          {titulo}
+      <Text accessibilityRole="header" style={[tipo.tituloGrande, { color: c.texto }]} numberOfLines={1}>
+        {titulo}
+      </Text>
+      {apoio ? (
+        <Text style={[tipo.subtitulo, { color: c.apoio }]} numberOfLines={1}>
+          {apoio}
         </Text>
-        {apoio ? (
-          <Text style={[tipo.nota, { color: c.apoio }]} numberOfLines={1}>
-            {apoio}
-          </Text>
-        ) : null}
-      </View>
+      ) : null}
     </View>
   );
 }
