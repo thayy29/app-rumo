@@ -48,7 +48,7 @@ export default function Menu() {
     <Tela>
       <Topo titulo="Menu" apoio={track?.nome} aoVoltar={voltarOuHoje} />
       {grupos.map((g) => (
-        <View key={g.titulo} style={{ gap: espaco.s }}>
+        <View key={g.titulo} style={{ gap: 6 }}>
           <Text style={[tipo.nota, { color: c.apoio, fontWeight: '700', letterSpacing: 0.6, paddingHorizontal: 4 }]}>{g.titulo}</Text>
           <Grupo>
             {g.itens.map((it, i) => (
@@ -59,7 +59,7 @@ export default function Menu() {
                   accessibilityHint={it.apoio}
                   // Troca o menu pela tela escolhida: voltar dela leva ao Hoje, não ao menu.
                   onPress={() => router.replace(it.href)}
-                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: espaco.m, paddingVertical: 14, paddingHorizontal: espaco.l, opacity: pressed ? 0.7 : 1 })}
+                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: espaco.m, paddingVertical: 8, paddingHorizontal: espaco.l, minHeight: 54, opacity: pressed ? 0.7 : 1 })}
                 >
                   <View style={{ width: 26, alignItems: 'center' }}>
                     <Simbolo name={it.simbolo} size={18} tintColor={c.texto} />

@@ -97,9 +97,9 @@ export default function Trilha() {
               </Text>
               <Text style={[tipo.nota, { color: situacao === 'feita' ? cor : c.apoio, fontVariant: ['tabular-nums'] }]}>
                 {feitas}/{daFase.length}
-                {situacao === 'feita' ? ' ✓' : ''}
-                {!atual ? (aberta ? '  ▴' : '  ▾') : ''}
               </Text>
+              {situacao === 'feita' ? <Simbolo name="checkmark" size={14} tintColor={cor} weight="semibold" /> : null}
+              {!atual ? <Simbolo name={aberta ? 'chevron.up' : 'chevron.down'} size={15} tintColor={c.apoio} /> : null}
             </Pressable>
             {aberta ? (
               <Grupo estilo={atual ? { borderColor: cor } : { opacity: 0.85 }}>

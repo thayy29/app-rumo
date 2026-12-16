@@ -98,15 +98,15 @@ export function Passos({ valor, aoMudar, min, max, rotulo, sufixo }: { valor: nu
       accessibilityRole="button"
       accessibilityLabel={sinal < 0 ? `Diminuir ${rotulo}` : `Aumentar ${rotulo}`}
       onPress={() => aoMudar(Math.max(min, Math.min(max, valor + sinal)))}
-      style={({ pressed }) => ({ width: 52, height: 52, borderRadius: 26, backgroundColor: c.celula2, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
+      style={({ pressed }) => ({ width: 46, height: 46, borderRadius: 23, backgroundColor: c.celula2, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
     >
-      <Text style={{ color: c.texto, fontSize: 26, lineHeight: 30, fontWeight: '500' }}>{sinal < 0 ? '−' : '+'}</Text>
+      <Simbolo name={sinal < 0 ? 'minus' : 'plus'} size={22} tintColor={c.texto} weight="medium" />
     </Pressable>
   );
   return (
     <View accessible accessibilityLabel={`${rotulo}: ${valor}`} style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.l }}>
       {botao(-1)}
-      <Text style={{ color: c.texto, fontSize: 34, fontWeight: '700', fontVariant: ['tabular-nums'], minWidth: 90, textAlign: 'center' }}>
+      <Text style={{ color: c.texto, fontSize: 30, fontWeight: '700', fontVariant: ['tabular-nums'], minWidth: 90, textAlign: 'center' }}>
         {valor}
         {sufixo ? <Text style={[tipo.subtitulo, { color: c.apoio }]}> {sufixo}</Text> : null}
       </Text>
@@ -199,6 +199,47 @@ export function Topo({ titulo, apoio, aoVoltar }: { titulo: string; apoio?: stri
           </Text>
         ) : null}
       </View>
+    </View>
+  );
+}
+
+// Seletor das 10 entregas em grade 5 × 2: cabe na largura de qualquer iPhone sem rolar,
+// com alvos de 44 pt. O nome da entrega escolhida aparece embaixo.
+export function GradeDeFases({ valor, aoEscolher }: { valor: Fase; aoEscolher: (f: Fase) => void }) {
+  const c = useCores();
+  return (
+    <View style={{ gap: espaco.s }}>
+      <View accessibilityRole="radiogroup" accessibilityLabel="Entrega atual" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {FASES.map((f) => {
+          const ativo = f === valor;
+          return (
+            <Pressable
+              key={f}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: ativo }}
+              accessibilityLabel={`${FASE[f].numero}, ${FASE[f].nome}`}
+              onPress={() => aoEscolher(f)}
+              style={({ pressed }) => ({
+                flexBasis: '18%',
+                flexGrow: 1,
+                height: 44,
+                borderRadius: raio.celula,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: ativo ? corDaFase[f] : c.celula,
+                borderWidth: 1,
+                borderColor: ativo ? corDaFase[f] : c.separador,
+                opacity: pressed ? 0.8 : 1,
+              })}
+            >
+              <Text style={[tipo.corpoForte, { color: ativo ? c.acaoTexto : c.texto, fontVariant: ['tabular-nums'] }]}>{FASE[f].numero}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Text style={[tipo.subtitulo, { color: corDaFase[valor], fontWeight: '700', paddingHorizontal: 4 }]}>
+        {FASE[valor].nome} <Text style={[tipo.nota, { color: c.apoio, fontWeight: '400' }]}>· {FASE[valor].etapa} · {FASE[valor].entrega}</Text>
+      </Text>
     </View>
   );
 }
