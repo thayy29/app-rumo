@@ -89,7 +89,11 @@ export default function Hoje() {
   const centro = (titulo: string, etiqueta?: string, extra?: ReactNode) => (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 14, paddingVertical: espaco.l }}>
       <Mascote tamanho={88} valor={progresso} cor={cor} expressao={fase === null ? 'feliz' : retomada ? 'calmo' : 'neutro'} />
-      {fase ? <EtiquetaFase fase={fase} texto={etiqueta} /> : null}
+      {fase ? (
+        <View>
+          <EtiquetaFase fase={fase} texto={etiqueta} />
+        </View>
+      ) : null}
       <Text accessibilityRole="header" style={[tipo.titulo1, { color: c.texto, textAlign: 'center' }]}>
         {titulo}
       </Text>

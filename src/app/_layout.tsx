@@ -35,6 +35,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.fundo } }}>
         <Stack.Screen name="index" options={{ animation: 'none' }} />
         <Stack.Screen name="inicio" options={{ animation: 'fade' }} />
+        <Stack.Screen name="boas-vindas" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="nova-track" />
         <Stack.Screen name="(abas)" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="foco" options={{ animation: 'fade', gestureEnabled: false }} />
