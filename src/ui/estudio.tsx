@@ -184,10 +184,11 @@ export function Separador({ recuo = 52 }: { recuo?: number }) {
 }
 
 // Topo das telas secundárias, como a navegação do iOS: "‹ Voltar" e um título grande.
-export function Topo({ titulo, apoio, aoVoltar }: { titulo: string; apoio?: string; aoVoltar: () => void }) {
+export function Topo({ titulo, apoio, aoVoltar }: { titulo: string; apoio?: string; aoVoltar?: () => void }) {
   const c = useCores();
   return (
-    <View style={{ gap: 2 }}>
+    <View style={{ gap: 2, paddingTop: aoVoltar ? 0 : espaco.s }}>
+      {aoVoltar ? (
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Voltar"
@@ -198,6 +199,7 @@ export function Topo({ titulo, apoio, aoVoltar }: { titulo: string; apoio?: stri
         <Simbolo name="chevron.left" size={24} weight="medium" tintColor={c.link} />
         <Text style={[tipo.corpo, { color: c.link }]}>Voltar</Text>
       </Pressable>
+      ) : null}
       <Text accessibilityRole="header" style={[tipo.tituloGrande, { color: c.texto }]} numberOfLines={1}>
         {titulo}
       </Text>
