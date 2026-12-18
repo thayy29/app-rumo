@@ -28,7 +28,7 @@ export default function RootLayout() {
     );
   }
 
-  // Pilha única, sem abas (ADR-007).
+  // Pilha na raiz; as abas (Hoje, Tracks, Mais) moram em (abas). Detalhes abrem por cima delas.
   return (
     <>
       <StatusBar style="light" />
@@ -36,18 +36,16 @@ export default function RootLayout() {
         <Stack.Screen name="index" options={{ animation: 'none' }} />
         <Stack.Screen name="inicio" options={{ animation: 'fade' }} />
         <Stack.Screen name="nova-track" />
-        <Stack.Screen name="hoje" options={{ animation: 'fade', gestureEnabled: false }} />
+        <Stack.Screen name="(abas)" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="foco" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="trilha" />
         <Stack.Screen name="automacao" />
         <Stack.Screen name="mapa" />
-        <Stack.Screen name="tracks" />
         <Stack.Screen name="guia" />
         <Stack.Screen name="conquistas" />
         <Stack.Screen name="diagnostico" />
         <Stack.Screen name="travei" />
         <Stack.Screen name="estudio" />
-        <Stack.Screen name="menu" options={{ animation: 'slide_from_bottom' }} />
       </Stack>
     </>
   );
