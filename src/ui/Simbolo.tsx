@@ -5,7 +5,9 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  ChevronsUpDown,
   CircleQuestionMark,
+  LayoutGrid,
   LifeBuoy,
   ListMusic,
   Lock,
@@ -15,6 +17,7 @@ import {
   Plus,
   Route,
   SlidersHorizontal,
+  Sun,
   Trophy,
   Wrench,
   X,
@@ -43,6 +46,9 @@ const ICONES = {
   'line.3.horizontal': Menu,
   lifepreserver: LifeBuoy,
   'wrench.and.screwdriver': Wrench,
+  'sun.max': Sun,
+  'square.grid.2x2': LayoutGrid,
+  'chevron.up.chevron.down': ChevronsUpDown,
 } satisfies Record<string, LucideIcon>;
 
 export type NomeSimbolo = keyof typeof ICONES;

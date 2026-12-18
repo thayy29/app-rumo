@@ -7,11 +7,10 @@ import { Separador, Topo } from '@/ui/estudio';
 import { Simbolo, type NomeSimbolo } from '@/ui/Simbolo';
 import { espaco, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
-import { voltarOuHoje } from '@/ui/voltar';
 
 type Item = { simbolo: NomeSimbolo; texto: string; apoio: string; href: Href; cor: string };
 
-// Menu único: tudo o que não é a próxima entrega mora aqui, longe do botão de começar.
+// Aba Mais: tudo o que não é a próxima entrega mora aqui, longe do botão de começar.
 // Agrupado por intenção, para não virar uma lista de decisões no Hoje.
 export default function Menu() {
   const c = useCores();
@@ -39,14 +38,13 @@ export default function Menu() {
       itens: [
         { simbolo: 'wrench.and.screwdriver', texto: 'Estúdio pronto', apoio: 'Template, kits e progressões, uma vez só', href: '/estudio', cor: '#8E8E93' },
         { simbolo: 'trophy', texto: 'Conquistas', apoio: 'Níveis do Knob e tracks no ar', href: '/conquistas', cor: '#FFD60A' },
-        { simbolo: 'music.note.list', texto: 'Minhas tracks', apoio: 'Trocar de track ou começar outra', href: '/tracks', cor: '#BF5AF2' },
       ],
     },
   ];
 
   return (
     <Tela>
-      <Topo titulo="Menu" apoio={track?.nome} aoVoltar={voltarOuHoje} />
+      <Topo titulo="Mais" apoio={track ? `Ferramentas para ${track.nome}` : undefined} />
       {grupos.map((g) => (
         <View key={g.titulo} style={{ gap: 6 }}>
           <Text style={[tipo.secao, { color: c.apoio, paddingHorizontal: espaco.l }]}>{g.titulo}</Text>
@@ -57,8 +55,7 @@ export default function Menu() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityHint={it.apoio}
-                  // Troca o menu pela tela escolhida: voltar dela leva ao Hoje, não ao menu.
-                  onPress={() => router.replace(it.href)}
+                  onPress={() => router.push(it.href)}
                   style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: espaco.m, minHeight: 48, paddingHorizontal: espaco.l, backgroundColor: pressed ? c.celula2 : 'transparent' })}
                 >
                   <View style={{ width: 30, height: 30, borderRadius: 7, backgroundColor: it.cor, alignItems: 'center', justifyContent: 'center' }}>

@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View, ty
 
 import { Simbolo, type NomeSimbolo } from '@/ui/Simbolo';
 
+import { useDentroDeAba } from './aba';
 import { somar, useMargens } from './margens';
 import { espaco, raio, tipo, type Cores } from './tokens';
 import { useCores } from './useCores';
@@ -16,7 +17,7 @@ function useEstilos() {
 // ---------- estrutura da tela ----------
 
 // Material translúcido do iOS: desfoca o que passa por baixo (barras do topo e do rodapé).
-function Vidro({ style }: { style: ViewStyle }) {
+export function Vidro({ style }: { style: ViewStyle }) {
   const { c } = useEstilos();
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
@@ -40,7 +41,10 @@ export function Tela({
   refRolagem?: Ref<ComponentRef<typeof ScrollView>>;
 }) {
   const { c } = useEstilos();
-  const { topo, base } = useMargens();
+  const margens = useMargens();
+  const { topo } = margens;
+  // Dentro das abas, a barra de abas cuida da área segura de baixo.
+  const base = useDentroDeAba() ? 0 : margens.base;
   const [alturaRodape, setAlturaRodape] = useState(0);
   const conteudo = { paddingHorizontal: espaco.l, gap: espaco.l } as const;
   const respiroTopo = somar(topo, espaco.m);
