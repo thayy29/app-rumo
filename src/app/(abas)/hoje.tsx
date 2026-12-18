@@ -11,7 +11,7 @@ import { consultaBlocoAberto, iniciarBloco, MINUTOS } from '@/features/bloco';
 import { avancarPara, concluirTrack, consultaNotas, consultaUltimoBloco, existeTrack } from '@/features/track';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { confirmar } from '@/platform/confirmar';
-import { Botao, BotaoCircular, Grupo, Tela } from '@/ui/componentes';
+import { Botao, Grupo, Tela } from '@/ui/componentes';
 import { EtiquetaFase, Separador } from '@/ui/estudio';
 import { Mascote } from '@/ui/Mascote';
 import { Simbolo, type NomeSimbolo } from '@/ui/Simbolo';
@@ -19,7 +19,7 @@ import { corDaFase, espaco, raio, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 
 // Hoje (FR-006), enxuto para TDAH: uma entrega e um botão. Passos, limite e consulta ficam
-// atrás de "detalhes"; trilha, mapa, guia e conquistas, no menu. Nada compete com o começar.
+// atrás de "Como fazer"; trilha, mapa, guia e conquistas, na aba Mais. Nada compete com o começar.
 export default function Hoje() {
   const c = useCores();
   const { track, fase, proxima, progresso } = useTrackAtiva();
@@ -65,18 +65,23 @@ export default function Hoje() {
     if (sim) avancarPara(track.id, 'master');
   }
 
-  // Topo mínimo: qual track, em que dia do prazo, e a porta para todo o resto.
+  // Topo: o nome da track como título grande, que também troca de track (aba Tracks).
   const topo = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.m }}>
-      <View style={{ flex: 1 }}>
-        <Text style={[tipo.titulo2, { color: c.texto }]} numberOfLines={1}>
+    <View style={{ gap: 2, paddingTop: espaco.s }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${track.nome}. Trocar de track`}
+        onPress={() => router.navigate('/tracks')}
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', maxWidth: '100%', opacity: pressed ? 0.6 : 1 })}
+      >
+        <Text accessibilityRole="header" style={[tipo.tituloGrande, { color: c.texto, flexShrink: 1 }]} numberOfLines={1}>
           {track.nome}
         </Text>
-        <Text style={[tipo.subtitulo, { color: c.apoio }]} numberOfLines={1}>
-          {ESTILO[track.estilo].nome} · {track.bpm} BPM{fase ? ` · dia ${Math.min(dia, 99)} de ${DIAS_PRAZO}` : ''}
-        </Text>
-      </View>
-      <BotaoCircular simbolo="line.3.horizontal" rotulo="Menu: trilha, mapa, método, conquistas e tracks" onPress={() => router.push('/menu')} />
+        <Simbolo name="chevron.up.chevron.down" size={20} weight="semibold" tintColor={c.apoio} />
+      </Pressable>
+      <Text style={[tipo.subtitulo, { color: c.apoio }]} numberOfLines={1}>
+        {ESTILO[track.estilo].nome} · {track.bpm} BPM{fase ? ` · dia ${Math.min(dia, 99)} de ${DIAS_PRAZO}` : ''}
+      </Text>
     </View>
   );
 
