@@ -5,6 +5,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { ESTILO, FASE, RECURSO } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
 import type { ModoBloco } from '@/data/schema';
+import { passoDoDiaDificil } from '@/domain/fechamento';
 import { DIAS_PRAZO, diaDaTrack, prazoPassou } from '@/domain/prazo';
 import { precisaRetomada } from '@/domain/trilha';
 import { consultaBlocoAberto, iniciarBloco, MINUTOS } from '@/features/bloco';
@@ -153,8 +154,8 @@ export default function Hoje() {
   ) : (
     <>
       <Botao onPress={() => comecar('completo')}>Começar {MINUTOS.completo} min</Botao>
-      <Botao tipo="texto" onPress={() => comecar('feia')} rotuloAcessivel={`Versão feia em ${MINUTOS.feia} minutos: ${proxima.versaoFeia ?? ''}`}>
-        Dia difícil? Versão feia · {MINUTOS.feia} min
+      <Botao tipo="texto" onPress={() => comecar('feia')} rotuloAcessivel={`Dia difícil em ${MINUTOS.feia} minutos: ${passoDoDiaDificil(proxima)}`}>
+        Dia difícil? {proxima.ondeParei ? 'Mais um pedaço' : 'Versão feia'} · {MINUTOS.feia} min
       </Botao>
     </>
   );
