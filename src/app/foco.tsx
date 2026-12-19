@@ -5,6 +5,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { FASE } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
+import { passoDoDiaDificil } from '@/domain/fechamento';
 import { acabou, formatar, fracaoCumprida, LIMITE_ONDE_PAREI, restanteMs } from '@/domain/timer';
 import { consultaBlocoAberto, descartarBloco, fecharBloco, pausarOuRetomar } from '@/features/bloco';
 import { confirmar } from '@/platform/confirmar';
@@ -54,7 +55,7 @@ export default function Foco() {
 
   // O que fazer neste bloco: o passo de volta (retomada), a versão feia ou a tarefa.
   const tarefa = b.texto ?? 'Sua tarefa';
-  const passo = b.modo === 'retomada' && b.fase ? FASE[b.fase].retomada : b.modo === 'feia' ? (b.versaoFeia ?? tarefa) : tarefa;
+  const passo = b.modo === 'retomada' && b.fase ? FASE[b.fase].retomada : b.modo === 'feia' ? passoDoDiaDificil({ texto: tarefa, versaoFeia: b.versaoFeia, ondeParei: b.ondeParei }) : tarefa;
   const cor = b.fase ? corDaFase[b.fase] : c.acao;
 
   // Seta de voltar (R4): no timer, volta ao Hoje com o bloco rodando; no fechamento, volta uma etapa.
@@ -166,7 +167,7 @@ export default function Foco() {
       <Tela
         rodape={
           <>
-            <Botao onPress={terminei}>{b.modo === 'retomada' ? 'Fiz o passo de volta' : 'Terminei a tarefa'}</Botao>
+            <Botao onPress={terminei}>{b.modo === 'retomada' ? 'Fiz o passo de volta' : b.modo === 'feia' ? 'Fiz o dia difícil' : 'Terminei a tarefa'}</Botao>
             <Botao tipo="texto" onPress={() => setFase('onde-parei')}>
               Ainda não terminei
             </Botao>
@@ -183,7 +184,11 @@ export default function Foco() {
           {b.modo === 'completo' && b.prontoQuando ? <Text style={[tipo.subtitulo, { color: c.apoio }]}>Pronto quando: {b.prontoQuando}</Text> : null}
         </Cartao>
         <Text style={[tipo.subtitulo, { color: c.apoio }]}>
-          {b.modo === 'retomada' ? 'A tarefa continua no Hoje. Se quiser, anote onde parou.' : 'Se não terminou, tudo bem: você anota onde parou e volta daí.'}
+          {b.modo === 'retomada'
+            ? 'A tarefa continua no Hoje. Se quiser, anote onde parou.'
+            : b.modo === 'feia'
+              ? 'O dia conta. A tarefa continua aberta: na próxima sessão você faz o resto, ou mais um dia difícil.'
+              : 'Se não terminou, tudo bem: você anota onde parou e volta daí.'}
         </Text>
       </Tela>
     );

@@ -1,8 +1,10 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import { useBancoPronto } from '@/data/preparar';
+import { repararDiasDificeis } from '@/features/bloco';
 import { useAtualizacaoWeb } from '@/platform/atualizar';
 import '@/platform/notificacoes';
 import { useCores } from '@/ui/useCores';
@@ -12,6 +14,10 @@ export default function RootLayout() {
   // As migrações rodam antes de qualquer tela (ADR-002).
   const { pronto: success, erro: error } = useBancoPronto();
   useAtualizacaoWeb();
+  // Uma vez por abertura, depois das migrações: desfaz dias difíceis que concluíram a tarefa inteira.
+  useEffect(() => {
+    if (success) repararDiasDificeis();
+  }, [success]);
 
   if (error) {
     return (
