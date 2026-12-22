@@ -109,7 +109,8 @@ Regra de dependência (TRAVADO): `app → features → (domain, data, platform)`
 | ADR-017 | Domínio track → fase → tarefa; trilha montada por função pura | Accepted | FR-022, FR-023, FR-024, FR-025, FR-030 |
 | ADR-018 | Mapa de arranjo calculado; locators criados à mão (integração nível A) | Accepted | FR-027 |
 | ADR-019 | Ler o projeto do Ableton (.als) no aparelho, só leitura (integração nível B) | Proposed (v2) | FR-028, NFR-005 |
-| ADR-020 | Tema de estúdio, cor por fase e mascote Knob | Accepted | NFR-006 |
+| ADR-020 | Tema de estúdio, cor por fase e mascote Knob | Substituída em parte pela ADR-021 | NFR-006 |
+| ADR-021 | Identidade th como base, Knob como personalidade | Accepted | NFR-006 |
 
 ### ADR-001: Expo + React Native + TypeScript estrito, só bibliotecas do Expo Go
 
@@ -433,6 +434,23 @@ O produto deixou de ser "retomar curso" e passou a ser "terminar tracks de house
 **Status:** Accepted (27/11/2026)   **Drives:** NFR-006, ADR-010
 
 **Decision:** `tokens.ts` ganha o tema "estúdio" escuro como padrão (cinzas planos, sem sombra, um acento quente para a ação principal) e uma cor por fase, como a cor de um clip. O claro continua disponível em Ajustes. O mascote passa a ser o Knob (potenciômetro com rosto, ponteiro como humor), em SVG. Inspiração no espírito do Ableton, sem logo, nome, ícones ou telas copiados. Todo par de cor de texto passa no contraste AA nos dois temas.
+
+---
+
+### ADR-021: Identidade th como base, Knob como personalidade
+
+**Status:** Accepted (22/12/2026)   **Substitui:** ADR-020 (tema e cor por fase; o Knob continua)
+
+**Context:** A dona passou a ter uma identidade visual própria (marca th, documento v2.0) para todos os seus apps principais. O Rumo precisa parecer da mesma família sem perder o próprio conceito.
+
+**Decision:**
+- **Vem da th:** cores, fontes, raios, sombras Seixo, curvas de movimento, logo e ícones, com os valores do documento, em `src/ui/tokens.ts`.
+- **É do Rumo:** o Knob, que é o botão giratório da th com rosto; as 31 marcas em volta mostram as 10 entregas (3 marcas cada). A onda do visor é o arranjo da própria track, com a energia de cada seção.
+- **Tema claro e escuro**, começando pelo do sistema. A escolha fica no aparelho (chave `tema`), fora do banco das tracks.
+- **Sai a cor por fase.** A entrega é identificada pelo número e pelo nome; a cor fica só na ação e na luz.
+- **Visor só no Foco e no Mapa**, onde há tempo ou música.
+- **Sem a entrada animada dos cartões:** o Rumo é feito de listas de texto, que o documento manda mostrar direto.
+- **Fontes embutidas.** A Google Sans Flex foi gerada com ROND 100 fixo, porque o iPhone não lê esse eixo pelo estilo.
 
 ---
 
