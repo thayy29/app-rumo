@@ -5,14 +5,14 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.thayy29.rumo"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0F1423",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -24,12 +24,13 @@
       "output": "single",
       "name": "Rumo",
       "shortName": "Rumo",
-      "themeColor": "#141518",
-      "backgroundColor": "#141518"
+      "themeColor": "#0F1423",
+      "backgroundColor": "#0F1423"
     },
     "plugins": [
       "expo-router",
       "expo-sqlite",
+      "expo-font",
       "expo-status-bar"
     ],
     "scheme": "rumo",
