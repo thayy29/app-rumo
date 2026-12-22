@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { FASE, FASES, type Fase } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
@@ -15,10 +15,10 @@ import {
 } from '@/features/track';
 import { confirmar } from '@/platform/confirmar';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
-import { Grupo, Tela } from '@/ui/componentes';
-import { LinhaTarefa, Separador, Topo } from '@/ui/estudio';
+import { Botao, Campo, Grupo, Tela } from '@/ui/componentes';
+import { LinhaTarefa, Numero, Separador, Topo } from '@/ui/estudio';
 import { Simbolo } from '@/ui/Simbolo';
-import { corDaFase, espaco, raio, tipo } from '@/ui/tokens';
+import { espaco, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 import { voltarOuHoje } from '@/ui/voltar';
 
@@ -66,7 +66,6 @@ export default function Trilha() {
     <Tela>
       <Topo titulo="Trilha" apoio={track.nome} aoVoltar={voltarOuHoje} />
       {FASES.map((f) => {
-        const cor = corDaFase[f];
         const daFase = tarefas.filter((t) => t.fase === f && (t.escolhida));
         const feitas = daFase.filter((t) => t.feita).length;
         const atual = f === fase;
@@ -88,23 +87,22 @@ export default function Trilha() {
               accessibilityHint={atual ? undefined : 'Abre só para ver'}
               disabled={atual}
               onPress={alternar}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4, minHeight: 36 }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4, minHeight: 44 }}
             >
-              <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: cor, opacity: situacao === 'depois' ? 0.4 : 1 }} />
+              <Numero aceso={atual}>{situacao === 'feita' ? <Simbolo name="checkmark" size={15} tintColor={c.destaque} weight="semibold" /> : FASE[f].numero}</Numero>
               <Text style={[tipo.corpoForte, { color: situacao === 'depois' ? c.apoio : c.texto, flex: 1 }]}>
-                {FASE[f].numero}. {FASE[f].nome} <Text style={[tipo.nota, { color: c.apoio }]}>{FASE[f].etapa}</Text>
-                {atual ? <Text style={[tipo.nota, { color: cor }]}> agora</Text> : null}
+                {FASE[f].nome} <Text style={[tipo.nota, { color: c.apoio }]}>{FASE[f].etapa}</Text>
+                {atual ? <Text style={[tipo.nota, { color: c.destaque, fontWeight: '600' }]}> agora</Text> : null}
               </Text>
-              <Text style={[tipo.nota, { color: situacao === 'feita' ? cor : c.apoio, fontVariant: ['tabular-nums'] }]}>
+              <Text style={[tipo.mono, { color: c.apoio }]}>
                 {feitas}/{daFase.length}
               </Text>
-              {situacao === 'feita' ? <Simbolo name="checkmark" size={14} tintColor={cor} weight="semibold" /> : null}
               {!atual ? <Simbolo name={aberta ? 'chevron.up' : 'chevron.down'} size={15} tintColor={c.apoio} /> : null}
             </Pressable>
             {aberta ? (
-              <Grupo estilo={atual ? { borderColor: cor } : { opacity: 0.85 }}>
+              <Grupo>
                 {!atual ? (
-                  <Text style={[tipo.nota, { color: c.apoio, paddingHorizontal: espaco.l, paddingTop: 10 }]}>
+                  <Text style={[tipo.nota, { color: c.apoio, paddingHorizontal: 20, paddingTop: 10 }]}>
                     Só para ver: edite quando a track estiver nesta fase.
                   </Text>
                 ) : null}
@@ -115,7 +113,6 @@ export default function Trilha() {
                       texto={t.texto}
                       detalhe={t.secao ?? t.grupo}
                       feita={t.feita}
-                      cor={cor}
                       somenteLeitura={!atual}
                       aoMarcar={() => alternarFeita(t.id)}
                       direita={
@@ -133,7 +130,7 @@ export default function Trilha() {
                     <Separador />
                     {adicionando ? (
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: espaco.m }}>
-                        <TextInput
+                        <Campo
                           value={texto}
                           onChangeText={setTexto}
                           autoFocus
@@ -141,20 +138,12 @@ export default function Trilha() {
                           returnKeyType="done"
                           onSubmitEditing={() => salvar(f)}
                           placeholder="Verbo + alvo: ex. gravar o vocal do BREAK"
-                          placeholderTextColor={c.apoio}
                           accessibilityLabel={`Nova tarefa em ${FASE[f].nome}`}
-                          style={[
-                            tipo.subtitulo,
-                            { flex: 1, height: 44, borderRadius: raio.celula, backgroundColor: c.celula2, color: c.texto, paddingHorizontal: 12 },
-                          ]}
+                          style={{ flex: 1, minWidth: 0 }}
                         />
-                        <Pressable
-                          accessibilityRole="button"
-                          onPress={() => salvar(f)}
-                          style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}
-                        >
-                          <Text style={[tipo.subtitulo, { color: cor, fontWeight: '700' }]}>Salvar</Text>
-                        </Pressable>
+                        <Botao tipo="texto" onPress={() => salvar(f)}>
+                          Salvar
+                        </Botao>
                       </View>
                     ) : (
                       <Pressable
@@ -163,21 +152,21 @@ export default function Trilha() {
                           setTexto('');
                           setAdicionando(true);
                         }}
-                        style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: espaco.l }}
+                        style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 20 }}
                       >
                         <Simbolo name="plus" size={15} tintColor={c.apoio} />
                         <Text style={[tipo.subtitulo, { color: c.apoio }]}>Adicionar tarefa</Text>
                       </Pressable>
                     )}
                     <Separador />
-                    <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12, paddingVertical: 12, paddingHorizontal: espaco.l }}>
-                      <Pressable accessibilityRole="button" onPress={() => guardarModelo(f)} style={{ minHeight: 32, justifyContent: 'center' }}>
-                        <Text style={[tipo.subtitulo, { color: cor, fontWeight: '600' }]}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12, paddingVertical: 12, paddingHorizontal: 20 }}>
+                      <Pressable accessibilityRole="button" onPress={() => guardarModelo(f)} style={{ minHeight: 44, justifyContent: 'center' }}>
+                        <Text style={[tipo.botao, { color: c.destaque }]}>
                           {comModelo.some((m) => m.fase === f) ? 'Atualizar meu modelo' : 'Salvar como meu modelo'}
                         </Text>
                       </Pressable>
                       {comModelo.some((m) => m.fase === f) ? (
-                        <Pressable accessibilityRole="button" onPress={() => voltarAoPadrao(f)} style={{ minHeight: 32, justifyContent: 'center' }}>
+                        <Pressable accessibilityRole="button" onPress={() => voltarAoPadrao(f)} style={{ minHeight: 44, justifyContent: 'center' }}>
                           <Text style={[tipo.nota, { color: c.apoio }]}>Usar o padrão do Rumo</Text>
                         </Pressable>
                       ) : null}
@@ -185,7 +174,7 @@ export default function Trilha() {
                   </>
                 ) : null}
                 <Separador />
-                <Observacao key={`${f}-${nota}`} fase={f} texto={nota} editavel={atual} cor={cor} aoSalvar={(t) => salvarNota(track.id, f, t)} />
+                <Observacao key={`${f}-${nota}`} fase={f} texto={nota} editavel={atual} aoSalvar={(t) => salvarNota(track.id, f, t)} />
               </Grupo>
             ) : null}
           </View>
@@ -196,33 +185,28 @@ export default function Trilha() {
 }
 
 // O que está difícil nesta fase. Salva ao sair do campo.
-function Observacao({ fase, texto, editavel, cor, aoSalvar }: { fase: Fase; texto: string; editavel: boolean; cor: string; aoSalvar: (t: string) => void }) {
+function Observacao({ fase, texto, editavel, aoSalvar }: { fase: Fase; texto: string; editavel: boolean; aoSalvar: (t: string) => void }) {
   const c = useCores();
   const [valor, setValor] = useState(texto);
   if (!editavel) {
     return texto ? (
-      <View style={{ padding: espaco.l, gap: 4 }}>
-        <Text style={[tipo.nota, { color: cor, fontWeight: '700' }]}>Dificuldades</Text>
+      <View style={{ padding: 20, gap: 4 }}>
+        <Text style={[tipo.secao, { color: c.apoio }]}>Dificuldades</Text>
         <Text style={[tipo.subtitulo, { color: c.texto }]}>{texto}</Text>
       </View>
     ) : null;
   }
   return (
-    <View style={{ padding: espaco.l, gap: 6 }}>
-      <Text style={[tipo.nota, { color: cor, fontWeight: '700' }]}>Dificuldades desta fase</Text>
-      <TextInput
+    <View style={{ padding: 20, gap: 6 }}>
+      <Text style={[tipo.secao, { color: c.apoio }]}>Dificuldades desta fase</Text>
+      <Campo
         value={valor}
         onChangeText={setValor}
         onBlur={() => valor !== texto && aoSalvar(valor)}
         multiline
         maxLength={600}
         placeholder="O que está travando? Ex.: não sei quando o baixo entra no GROOVE"
-        placeholderTextColor={c.apoio}
         accessibilityLabel={`Dificuldades em ${FASE[fase].nome}`}
-        style={[
-          tipo.subtitulo,
-          { minHeight: 72, borderRadius: raio.celula, backgroundColor: c.celula2, color: c.texto, padding: 12, textAlignVertical: 'top' },
-        ]}
       />
       <Text style={[tipo.nota, { color: c.apoio }]}>Salva sozinho quando você sai do campo.</Text>
     </View>

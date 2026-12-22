@@ -1,16 +1,23 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
 
 import { useBancoPronto } from '@/data/preparar';
 import { repararDiasDificeis } from '@/features/bloco';
 import { useAtualizacaoWeb } from '@/platform/atualizar';
 import '@/platform/notificacoes';
-import { useCores } from '@/ui/useCores';
+import { aplicarNaPagina } from '@/platform/temaGuardado';
+import { Aviso } from '@/ui/componentes';
+import { Dialogo } from '@/ui/Dialogo';
+import { useFontes } from '@/ui/fontes';
+import { Carregando } from '@/ui/LogoTh';
+import { useCores, useTema } from '@/ui/useCores';
 
 export default function RootLayout() {
   const c = useCores();
+  const { escuro } = useTema();
+  const fontesProntas = useFontes();
   // As migrações rodam antes de qualquer tela (ADR-002).
   const { pronto: success, erro: error } = useBancoPronto();
   useAtualizacaoWeb();
@@ -19,25 +26,21 @@ export default function RootLayout() {
     if (success) repararDiasDificeis();
   }, [success]);
 
+  useEffect(() => aplicarNaPagina(escuro ? 'dark' : 'light', c.fundo), [escuro, c]);
+
   if (error) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: c.fundo }}>
-        <Text style={{ color: c.alerta, fontSize: 17 }}>Algo saiu do lugar ao preparar seus dados: {error.message}</Text>
+        <Aviso tom="erro">Algo saiu do lugar ao preparar seus dados: {error.message}</Aviso>
       </View>
     );
   }
-  if (!success) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', backgroundColor: c.fundo }}>
-        <ActivityIndicator />
-      </View>
-    );
-  }
+  if (!success || !fontesProntas) return <Espera />;
 
   // Pilha na raiz; as abas (Hoje, Tracks, Mais) moram em (abas). Detalhes abrem por cima delas.
   return (
     <>
-      <StatusBar style="light" />
+      <StatusBar style={escuro ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.fundo } }}>
         <Stack.Screen name="index" options={{ animation: 'none' }} />
         <Stack.Screen name="inicio" options={{ animation: 'fade' }} />
@@ -54,6 +57,18 @@ export default function RootLayout() {
         <Stack.Screen name="travei" />
         <Stack.Screen name="estudio" />
       </Stack>
+      <Dialogo />
     </>
   );
+}
+
+// Só mostra o carregamento se a espera passar de 300 ms, para a tela não piscar.
+function Espera() {
+  const c = useCores();
+  const [demorou, setDemorou] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setDemorou(true), 300);
+    return () => clearTimeout(id);
+  }, []);
+  return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.fundo }}>{demorou ? <Carregando /> : null}</View>;
 }

@@ -8,10 +8,10 @@ import { lerCabecalho, medirBlocos, WavInvalido } from '@/domain/wav';
 import { avancarPara } from '@/features/track';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { escolherAudio, useSoltarArquivo, type Audio } from '@/platform/escolherAudio';
-import { Botao, Cartao, Destaque, Fala, Grupo, Tela } from '@/ui/componentes';
+import { Aviso, Botao, Cartao, Destaque, Fala, Grupo, Tela } from '@/ui/componentes';
 import { EtiquetaFase, Separador, Topo } from '@/ui/estudio';
 import { Simbolo } from '@/ui/Simbolo';
-import { corDaFase, espaco, raio, tipo } from '@/ui/tokens';
+import { raio, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 import { voltarOuHoje } from '@/ui/voltar';
 
@@ -81,10 +81,10 @@ export default function DiagnosticoTela() {
 
       {pronto ? (
         <>
-          <Fala expressao="feliz" cor={corDaFase[pronto.fase]}>
+          <Fala>
             Pelo áudio, a track parece estar em <Destaque>{FASE[pronto.fase].nome}</Destaque>.
           </Fala>
-          <Cartao estilo={{ gap: 12, borderColor: corDaFase[pronto.fase] }}>
+          <Cartao estilo={{ gap: 14, alignItems: 'flex-start' }}>
             <EtiquetaFase fase={pronto.fase} />
             {pronto.motivos.map((m) => (
               <Text key={m} style={[tipo.subtitulo, { color: c.texto }]}>
@@ -103,9 +103,9 @@ export default function DiagnosticoTela() {
             ].map(([k, v], i) => (
               <View key={k}>
                 {i > 0 ? <Separador /> : null}
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, paddingHorizontal: espaco.l }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, gap: 12, paddingHorizontal: 20 }}>
                   <Text style={[tipo.subtitulo, { color: c.apoio }]}>{k}</Text>
-                  <Text style={[tipo.subtitulo, { color: c.texto, fontVariant: ['tabular-nums'] }]}>{v}</Text>
+                  <Text style={[tipo.mono, { color: c.texto }]}>{v}</Text>
                 </View>
               </View>
             ))}
@@ -114,14 +114,14 @@ export default function DiagnosticoTela() {
         </>
       ) : (
         <>
-          <Fala expressao="calmo">
+          <Fala>
             Não sabe em que etapa está? <Destaque>Me mostre o WAV</Destaque> e eu estimo pela duração, pelo volume e pela energia.
           </Fala>
           <View
             style={{
-              borderWidth: 2,
+              borderWidth: 1.5,
               borderStyle: 'dashed',
-              borderColor: c.linha,
+              borderColor: c.controle,
               borderRadius: raio.cartao,
               paddingVertical: 40,
               paddingHorizontal: 20,
@@ -135,7 +135,7 @@ export default function DiagnosticoTela() {
             </Text>
             <Text style={[tipo.nota, { color: c.apoio, textAlign: 'center' }]}>Exporte do Ableton em WAV (16 ou 24 bits). O arquivo não sai do seu aparelho.</Text>
           </View>
-          {estado.tipo === 'erro' ? <Text style={[tipo.subtitulo, { color: c.alerta }]}>{estado.mensagem}</Text> : null}
+          {estado.tipo === 'erro' ? <Aviso tom="erro">{estado.mensagem}</Aviso> : null}
         </>
       )}
     </Tela>

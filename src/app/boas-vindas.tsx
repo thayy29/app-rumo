@@ -11,8 +11,9 @@ import { consultaTracks, consultaUltimoBloco, existeTrack } from '@/features/tra
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { Botao, Tela } from '@/ui/componentes';
 import { EtiquetaFase } from '@/ui/estudio';
+import { LogoThAbertura } from '@/ui/LogoTh';
 import { Mascote } from '@/ui/Mascote';
-import { corDaFase, tipo } from '@/ui/tokens';
+import { tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 
 // Boas-vindas: a primeira tela ao abrir o app com uma track em andamento. Antes da tarefa,
@@ -31,7 +32,6 @@ export default function BoasVindas() {
   // 3 dias ou mais longe: acolhe e propõe voltar com 10 minutos, sem contar os dias perdidos.
   const retomada = !!proxima && precisaRetomada(ultimo[0]?.em ?? null, agora.getTime());
   const outras = tracks.filter((t) => t.id !== track.id && t.terminadaEm === null).length;
-  const cor = fase ? corDaFase[fase] : c.acao;
 
   function continuar() {
     router.replace('/hoje');
@@ -68,18 +68,17 @@ export default function BoasVindas() {
         </>
       }
     >
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 20 }}>
-        <Text style={[tipo.titulo2, { color: c.apoio, textAlign: 'center' }]}>{retomada ? 'Que bom te ver de volta.' : saudacao(agora.getHours())}</Text>
-        <Mascote tamanho={128} valor={progresso} cor={cor} expressao={retomada ? 'calmo' : 'feliz'} />
-        <View style={{ alignItems: 'center', gap: 8, maxWidth: '100%' }}>
+      <View style={{ alignItems: 'center' }}>
+        <LogoThAbertura />
+      </View>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 18 }}>
+        <Text style={[tipo.corpo, { color: c.apoio, textAlign: 'center' }]}>{retomada ? 'Que bom te ver de volta.' : saudacao(agora.getHours())}</Text>
+        <Mascote tamanho={168} valor={progresso} expressao={retomada ? 'calmo' : 'feliz'} />
+        <View style={{ alignItems: 'center', gap: 14, maxWidth: '100%' }}>
           <Text accessibilityRole="header" style={[tipo.tituloGrande, { color: c.texto, textAlign: 'center' }]} numberOfLines={2}>
             {track.nome}
           </Text>
-          {fase ? (
-            <View>
-              <EtiquetaFase fase={fase} />
-            </View>
-          ) : null}
+          {fase ? <EtiquetaFase fase={fase} /> : null}
         </View>
         {linha ? (
           <Text style={[tipo.corpo, { color: c.apoio, textAlign: 'center', maxWidth: 320 }]} numberOfLines={3}>

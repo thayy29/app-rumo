@@ -4,8 +4,8 @@ import { Pressable, Text, View } from 'react-native';
 
 import { FASE, FASES, REGRAS, SECAO, SECOES } from '@/base';
 import { Botao, Cartao, Grupo, Tela } from '@/ui/componentes';
-import { Chips, Separador, Topo } from '@/ui/estudio';
-import { corDaFase, espaco, tipo } from '@/ui/tokens';
+import { Chips, Numero, Separador, Topo } from '@/ui/estudio';
+import { espaco, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 import { voltarOuHoje } from '@/ui/voltar';
 
@@ -41,16 +41,14 @@ export default function Guia() {
             const expandida = aberta === f;
             return (
               <View key={f}>
-                {i > 0 ? <Separador /> : null}
+                {i > 0 ? <Separador recuo={64} /> : null}
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ expanded: expandida }}
                   onPress={() => setAberta(expandida ? null : f)}
-                  style={{ flexDirection: 'row', gap: espaco.m, paddingVertical: 14, paddingHorizontal: espaco.l }}
+                  style={{ flexDirection: 'row', gap: espaco.m, paddingVertical: 14, paddingHorizontal: 20 }}
                 >
-                  <View style={{ width: 26, height: 26, borderRadius: 7, backgroundColor: corDaFase[f], alignItems: 'center', justifyContent: 'center' }}>
-                    <Text style={[tipo.nota, { color: c.acaoTexto, fontWeight: '800' }]}>{info.numero}</Text>
-                  </View>
+                  <Numero aceso={expandida}>{info.numero}</Numero>
                   <View style={{ flex: 1, gap: 4 }}>
                     <Text style={[tipo.corpoForte, { color: c.texto }]}>
                       {info.nome} <Text style={[tipo.nota, { color: c.apoio }]}>{info.etapa}</Text>
@@ -59,7 +57,7 @@ export default function Guia() {
                     {expandida ? (
                       <View style={{ gap: 6, marginTop: 4 }}>
                         <Text style={[tipo.subtitulo, { color: c.texto }]}>{info.explicacao}</Text>
-                        <Text style={[tipo.nota, { color: corDaFase[f], fontWeight: '700' }]}>Limite: {info.limite}</Text>
+                        <Text style={[tipo.nota, { color: c.texto, fontWeight: '600' }]}>Limite: {info.limite}</Text>
                       </View>
                     ) : null}
                   </View>
@@ -77,8 +75,8 @@ export default function Guia() {
             {SECOES.map((s, i) => (
               <View key={s}>
                 {i > 0 ? <Separador /> : null}
-                <View style={{ paddingVertical: 14, paddingHorizontal: espaco.l, gap: 4 }}>
-                  <Text style={[tipo.corpoForte, { color: corDaFase.esqueleto }]}>{s}</Text>
+                <View style={{ paddingVertical: 14, paddingHorizontal: 20, gap: 4 }}>
+                  <Text style={[tipo.corpoForte, { color: c.texto }]}>{s}</Text>
                   <Text style={[tipo.subtitulo, { color: c.texto }]}>{SECAO[s].papel}</Text>
                   <Text style={[tipo.nota, { color: c.apoio }]}>Como reconhecer: {SECAO[s].comoReconhecer}</Text>
                 </View>
@@ -91,7 +89,7 @@ export default function Guia() {
           {REGRAS.map((r, i) => (
             <View key={r}>
               {i > 0 ? <Separador /> : null}
-              <Text style={[tipo.corpoForte, { color: c.texto, paddingVertical: 14, paddingHorizontal: espaco.l }]}>{r}</Text>
+              <Text style={[tipo.corpoForte, { color: c.texto, paddingVertical: 14, paddingHorizontal: 20 }]}>{r}</Text>
             </View>
           ))}
         </Grupo>
