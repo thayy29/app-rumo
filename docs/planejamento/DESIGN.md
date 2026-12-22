@@ -5,6 +5,8 @@
 
 > Documento de planejamento travado. A ferramenta de desenvolvimento lê, não edita. Mudanças entram no `decision-log.md`.
 
+> **Substituído em 22/12/2026** pela identidade th v2.0 no que trata de cor, tipografia, forma e movimento. Ver ADR-021 em `architecture.md` e `src/ui/tokens.ts`.
+
 ---
 
 ## 1. Design Tokens

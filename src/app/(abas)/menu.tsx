@@ -2,42 +2,44 @@ import { router, type Href } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { useTrackAtiva } from '@/features/useTrackAtiva';
-import { Grupo, Tela } from '@/ui/componentes';
-import { Separador, Topo } from '@/ui/estudio';
+import { Grupo, Secao, Tela } from '@/ui/componentes';
+import { Chips, Separador, Topo } from '@/ui/estudio';
+import { LogoTh } from '@/ui/LogoTh';
 import { Simbolo, type NomeSimbolo } from '@/ui/Simbolo';
 import { espaco, tipo } from '@/ui/tokens';
-import { useCores } from '@/ui/useCores';
+import { escolherTema, useCores, useTema } from '@/ui/useCores';
 
-type Item = { simbolo: NomeSimbolo; texto: string; apoio: string; href: Href; cor: string };
+type Item = { simbolo: NomeSimbolo; texto: string; apoio: string; href: Href };
 
 // Aba Mais: tudo o que não é a próxima entrega mora aqui, longe do botão de começar.
 // Agrupado por intenção, para não virar uma lista de decisões no Hoje.
 export default function Menu() {
   const c = useCores();
   const { track } = useTrackAtiva();
+  const { escolha } = useTema();
 
   const grupos: { titulo: string; itens: Item[] }[] = [
     {
-      titulo: 'ESTA TRACK',
+      titulo: 'Esta track',
       itens: [
-        { simbolo: 'list.bullet', texto: 'Trilha', apoio: 'As 10 entregas e as suas notas', href: '/trilha', cor: '#0A84FF' },
-        { simbolo: 'map', texto: 'Mapa de arranjo', apoio: 'Onde vai cada locator', href: '/mapa', cor: '#FF9F0A' },
-        { simbolo: 'slider.horizontal.3', texto: 'Automações', apoio: 'Cardápio para a entrega Movimento', href: '/automacao', cor: '#FF375F' },
+        { simbolo: 'list.bullet', texto: 'Trilha', apoio: 'As 10 entregas e as suas notas', href: '/trilha' },
+        { simbolo: 'map', texto: 'Mapa de arranjo', apoio: 'Onde vai cada locator', href: '/mapa' },
+        { simbolo: 'slider.horizontal.3', texto: 'Automações', apoio: 'Cardápio para a entrega Movimento', href: '/automacao' },
       ],
     },
     {
-      titulo: 'QUANDO TRAVAR',
+      titulo: 'Quando travar',
       itens: [
-        { simbolo: 'lifepreserver', texto: 'Travei', apoio: 'O sintoma e o que fazer agora', href: '/travei', cor: '#FF453A' },
-        { simbolo: 'questionmark.circle', texto: 'Método Rumo', apoio: 'Entregas, seções e regras', href: '/guia', cor: '#5E5CE6' },
-        { simbolo: 'waveform', texto: 'Onde estou?', apoio: 'Diagnóstico pelo WAV', href: '/diagnostico', cor: '#30D158' },
+        { simbolo: 'lifepreserver', texto: 'Travei', apoio: 'O sintoma e o que fazer agora', href: '/travei' },
+        { simbolo: 'questionmark.circle', texto: 'Método Rumo', apoio: 'Entregas, seções e regras', href: '/guia' },
+        { simbolo: 'waveform', texto: 'Onde estou?', apoio: 'Diagnóstico pelo WAV', href: '/diagnostico' },
       ],
     },
     {
-      titulo: 'VOCÊ',
+      titulo: 'Você',
       itens: [
-        { simbolo: 'wrench.and.screwdriver', texto: 'Estúdio pronto', apoio: 'Template, kits e progressões, uma vez só', href: '/estudio', cor: '#8E8E93' },
-        { simbolo: 'trophy', texto: 'Conquistas', apoio: 'Níveis do Knob e tracks no ar', href: '/conquistas', cor: '#FFD60A' },
+        { simbolo: 'wrench.and.screwdriver', texto: 'Estúdio pronto', apoio: 'Template, kits e progressões, uma vez só', href: '/estudio' },
+        { simbolo: 'trophy', texto: 'Conquistas', apoio: 'Níveis do Knob e tracks no ar', href: '/conquistas' },
       ],
     },
   ];
@@ -46,32 +48,43 @@ export default function Menu() {
     <Tela>
       <Topo titulo="Mais" apoio={track ? `Ferramentas para ${track.nome}` : undefined} />
       {grupos.map((g) => (
-        <View key={g.titulo} style={{ gap: 6 }}>
-          <Text style={[tipo.secao, { color: c.apoio, paddingHorizontal: espaco.l }]}>{g.titulo}</Text>
+        <Secao key={g.titulo} titulo={g.titulo}>
           <Grupo>
             {g.itens.map((it, i) => (
               <View key={it.texto}>
-                {i > 0 ? <Separador recuo={58} /> : null}
+                {i > 0 ? <Separador recuo={56} /> : null}
                 <Pressable
                   accessibilityRole="button"
                   accessibilityHint={it.apoio}
                   onPress={() => router.push(it.href)}
-                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: espaco.m, minHeight: 48, paddingHorizontal: espaco.l, backgroundColor: pressed ? c.celula2 : 'transparent' })}
+                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: espaco.m, minHeight: 54, paddingHorizontal: 20, backgroundColor: pressed ? c.linha : 'transparent' })}
                 >
-                  <View style={{ width: 30, height: 30, borderRadius: 7, backgroundColor: it.cor, alignItems: 'center', justifyContent: 'center' }}>
-                    <Simbolo name={it.simbolo} size={18} tintColor="#FFFFFF" weight="medium" />
-                  </View>
+                  <Simbolo name={it.simbolo} size={22} tintColor={c.texto} />
                   <Text style={[tipo.corpo, { color: c.texto, flex: 1 }]}>{it.texto}</Text>
-                  <Simbolo name="chevron.right" size={16} tintColor={c.terciario} weight="medium" />
+                  <Simbolo name="chevron.right" size={16} tintColor={c.controle} weight="medium" />
                 </Pressable>
               </View>
             ))}
           </Grupo>
-        </View>
+        </Secao>
       ))}
-      {process.env.EXPO_PUBLIC_VERSAO ? (
-        <Text style={[tipo.nota, { color: c.apoio, textAlign: 'center', opacity: 0.6 }]}>versão {process.env.EXPO_PUBLIC_VERSAO}</Text>
-      ) : null}
+      <Secao titulo="Aparência">
+        <Chips
+          rotulo="Aparência"
+          opcoes={[
+            { id: 'sistema', nome: 'Sistema' },
+            { id: 'light', nome: 'Claro' },
+            { id: 'dark', nome: 'Escuro' },
+          ]}
+          valor={escolha ?? 'sistema'}
+          aoEscolher={(t) => escolherTema(t === 'sistema' ? null : t)}
+        />
+      </Secao>
+      {/* A th assina o app; a versão confirma no celular que a atualização chegou. */}
+      <View style={{ alignItems: 'center', gap: espaco.m, paddingTop: espaco.l }}>
+        <LogoTh tamanho={32} />
+        {process.env.EXPO_PUBLIC_VERSAO ? <Text style={[tipo.nota, { color: c.apoio }]}>versão {process.env.EXPO_PUBLIC_VERSAO}</Text> : null}
+      </View>
     </Tela>
   );
 }

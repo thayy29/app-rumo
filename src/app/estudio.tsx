@@ -20,7 +20,7 @@ export default function Estudio() {
   return (
     <Tela>
       <Topo titulo="Estúdio pronto" apoio={`${prontos} de ${total} · feito uma vez só`} aoVoltar={voltarOuHoje} />
-      <Fala expressao={prontos === total ? 'feliz' : 'neutro'} valor={prontos / total}>
+      <Fala>
         {prontos === total ? (
           <>
             Estúdio pronto. <Destaque>Agora toda track começa tocando.</Destaque>
@@ -36,7 +36,7 @@ export default function Estudio() {
         {PREPARO.map((p, i) => (
           <View key={p.id}>
             {i > 0 ? <Separador /> : null}
-            <LinhaTarefa texto={p.texto} detalhe={p.detalhe} feita={feitos.some((f) => f.itemId === p.id)} cor={c.acao} aoMarcar={() => alternarPreparo(p.id)} />
+            <LinhaTarefa texto={p.texto} detalhe={p.detalhe} feita={feitos.some((f) => f.itemId === p.id)} aoMarcar={() => alternarPreparo(p.id)} />
           </View>
         ))}
       </Grupo>

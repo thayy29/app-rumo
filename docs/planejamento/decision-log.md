@@ -84,3 +84,11 @@ Registro só de acréscimo. Cada entrada: data, decisão, motivo, origem.
 - **LOOP2TRACK (Max for Live) analisado:** resolve a forma do arranjo em segundos, mas não copia automação, não tem garage nem deep house e para no arranjo. O Rumo cobre vida, automação, mix, master e a sessão. Origem: análise pedida pela dona.
 - **Importação de curso (ADR-014, ADR-015) sai.** O app volta a não fazer requisição de rede. Origem: PM.
 - **O teste de 14 dias com família e amigos cai;** a métrica passa a ser a dona terminar a primeira track em até 30 dias. Origem: dona.
+
+## 22/12/2026 — Rumo na identidade visual th
+
+- **O Rumo passa a usar a identidade th v2.0 (ADR-021):** cores, fontes, componentes Seixo, movimento, logo e ícones. Origem: dona.
+- **Meio-termo entre as duas identidades:** a th dá a forma; o Rumo dá o Knob, as 10 entregas em volta dele e a onda do arranjo da track. Motivo: parecer da família sem perder a personalidade. Origem: dona (pedido), design (solução).
+- **Sai a cor por fase e o tema sempre escuro.** Entram claro e escuro, com escolha em Mais > Aparência. Origem: documento da identidade.
+- **O ícone do app é o símbolo th.** Origem: documento da identidade.
+- **"Anel colorido com as 8 fases" vira "Anel colorido em volta":** o anel não representa mais as fases. Origem: design.

@@ -3,11 +3,11 @@ import { Text, View } from 'react-native';
 
 import { Botao, Tela } from '@/ui/componentes';
 import { Knob } from '@/ui/Knob';
-import { Marca } from '@/ui/Marca';
+import { LogoThAbertura } from '@/ui/LogoTh';
 import { tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 
-// Início: o Knob, a marca e a promessa. Sem cadastro (ADR-003).
+// Início: a th assina, o Knob recebe e o nome diz o produto. Sem cadastro (ADR-003).
 export default function Inicio() {
   const c = useCores();
 
@@ -26,11 +26,15 @@ export default function Inicio() {
         </>
       }
     >
-
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 28 }}>
-        <Knob tamanho={132} expressao="feliz" valor={0.8} />
-        <View style={{ alignItems: 'center', gap: 12 }}>
-          <Marca altura={56} />
+      <View style={{ alignItems: 'center' }}>
+        <LogoThAbertura />
+      </View>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
+        <Knob tamanho={176} expressao="feliz" valor={0.8} />
+        <View style={{ alignItems: 'center', gap: 8 }}>
+          <Text accessibilityRole="header" style={[tipo.capa, { color: c.texto }]}>
+            Rumo
+          </Text>
           <Text style={[tipo.corpo, { color: c.apoio, textAlign: 'center' }]}>
             Termine suas tracks em 10 entregas,{'\n'}uma sessão de 25 minutos por vez.
           </Text>

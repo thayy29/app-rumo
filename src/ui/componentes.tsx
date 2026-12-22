@@ -1,34 +1,21 @@
 import { BlurView } from 'expo-blur';
-import { type ComponentRef, type ReactNode, type Ref, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { type ComponentRef, type ReactNode, type Ref, useState } from 'react';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
 
 import { Simbolo, type NomeSimbolo } from '@/ui/Simbolo';
 
-import { useDentroDeAba } from './aba';
+import { ALTURA_MENU, useDentroDeAba } from './aba';
 import { somar, useMargens } from './margens';
-import { espaco, raio, tipo, type Cores } from './tokens';
-import { useCores } from './useCores';
+import { Toque, type BotaoRef } from './Toque';
+import { espaco, raio, RESPIRO, tipo } from './tokens';
+import { useCores, useTema } from './useCores';
 
-function useEstilos() {
-  const c = useCores();
-  return useMemo(() => ({ c, s: criar(c) }), [c]);
-}
+// Componentes Seixo da identidade th (ADR-021). Relevo para fora no que se toca ou se destaca;
+// para dentro em trilhos, campos e etiquetas.
 
 // ---------- estrutura da tela ----------
 
-// Material translúcido do iOS: desfoca o que passa por baixo (barras do topo e do rodapé).
-export function Vidro({ style }: { style: ViewStyle }) {
-  const { c } = useEstilos();
-  return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
-      <BlurView intensity={60} tint="dark" style={StyleSheet.absoluteFill} />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: c.vidro }]} />
-    </View>
-  );
-}
-
-// Tela padrão: o conteúdo rola por baixo de duas barras de vidro, a da área segura do topo
-// (status bar, notch, Dynamic Island) e a do rodapé com as ações. Nada fica colado no topo.
+// Tela padrão: o conteúdo rola por baixo da área segura do topo e das ações do rodapé.
 export function Tela({
   children,
   rodape,
@@ -40,15 +27,16 @@ export function Tela({
   rolar?: boolean;
   refRolagem?: Ref<ComponentRef<typeof ScrollView>>;
 }) {
-  const { c } = useEstilos();
+  const c = useCores();
+  const { escuro } = useTema();
   const margens = useMargens();
   const { topo } = margens;
-  // Dentro das abas, a barra de abas cuida da área segura de baixo.
-  const base = useDentroDeAba() ? 0 : margens.base;
+  // Nas abas, sobra espaço embaixo para o menu flutuante.
+  const base = useDentroDeAba() ? somar(margens.base, ALTURA_MENU + espaco.s) : margens.base;
   const [alturaRodape, setAlturaRodape] = useState(0);
-  const conteudo = { paddingHorizontal: espaco.l, gap: espaco.l } as const;
-  const respiroTopo = somar(topo, espaco.m);
-  const respiroBase = rodape ? alturaRodape + espaco.l : somar(base, espaco.xl);
+  const conteudo = { paddingHorizontal: espaco.l, gap: RESPIRO, width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
+  const respiroTopo = somar(topo, espaco.l);
+  const respiroBase = rodape ? alturaRodape + espaco.s : somar(base, espaco.xl);
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.fundo }}>
       {rolar ? (
@@ -65,26 +53,17 @@ export function Tela({
       ) : (
         <View style={[conteudo, { flex: 1, paddingTop: respiroTopo as number, paddingBottom: respiroBase as number }]}>{children}</View>
       )}
-      {/* Barra da área segura do topo: o conteúdo some sob o vidro, não sob a status bar. */}
-      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: topo as number }}>
-        <Vidro style={{}} />
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: topo as number, overflow: 'hidden' }}>
+        <BlurView intensity={40} tint={escuro ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: c.topo }]} />
       </View>
       {rodape ? (
         <View
+          pointerEvents="box-none"
           onLayout={(e) => setAlturaRodape(e.nativeEvent.layout.height)}
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            paddingHorizontal: espaco.l,
-            paddingTop: espaco.m,
-            paddingBottom: somar(base, espaco.s) as number,
-            gap: espaco.xs,
-          }}
+          style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: espaco.xl, paddingBottom: somar(base, espaco.m) as number, backgroundImage: c.rodape }}
         >
-          <Vidro style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.separador }} />
-          {rodape}
+          <View style={{ gap: espaco.s, paddingHorizontal: espaco.l, width: '100%', maxWidth: 560, alignSelf: 'center' }}>{rodape}</View>
         </View>
       ) : null}
     </KeyboardAvoidingView>
@@ -94,106 +73,179 @@ export function Tela({
 // ---------- texto ----------
 
 export function Destaque({ children }: { children: ReactNode }) {
-  const { c } = useEstilos();
+  const c = useCores();
   return <Text style={{ color: c.texto, fontWeight: '600' }}>{children}</Text>;
 }
 
-// Texto de apoio no topo das telas: uma frase curta e direta, sem balão nem mascote.
-export function Fala({ children }: { children: ReactNode; expressao?: string; tamanho?: number; valor?: number; cor?: string }) {
-  const { c } = useEstilos();
+// Texto de apoio no topo das telas: uma frase curta e direta.
+export function Fala({ children }: { children: ReactNode }) {
+  const c = useCores();
   return <Text style={[tipo.corpo, { color: c.apoio }]}>{children}</Text>;
 }
 
-// Cabeçalho de seção, como nas listas agrupadas do iOS.
+// Título de um grupo ou nome de um campo, sempre visível acima dele.
 export function Rotulo({ children }: { children: ReactNode }) {
-  const { c } = useEstilos();
-  return <Text style={[tipo.secao, { color: c.apoio, paddingHorizontal: espaco.l, marginBottom: -espaco.s }]}>{children}</Text>;
+  const c = useCores();
+  return <Text style={[tipo.secao, { color: c.apoio, paddingHorizontal: espaco.xs }]}>{children}</Text>;
+}
+
+export function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
+  return (
+    <View style={{ gap: espaco.s }}>
+      <Rotulo>{titulo}</Rotulo>
+      {children}
+    </View>
+  );
+}
+
+// Etiqueta (t-tag): informação curta, em baixo-relevo.
+export function Etiqueta({ children }: { children: ReactNode }) {
+  const c = useCores();
+  return (
+    <View style={{ minHeight: 30, justifyContent: 'center', paddingHorizontal: 13, borderRadius: raio.pilula, boxShadow: c.dentro }}>
+      <Text style={[tipo.nota, { color: c.texto }]}>{children}</Text>
+    </View>
+  );
 }
 
 // ---------- botões ----------
 
+type TipoBotao = 'principal' | 'secundario' | 'texto' | 'perigo';
+
+// Um principal por tela. Secundário para apoio; texto para ações leves; perigo para apagar.
 export function Botao({
   children,
   onPress,
   tipo: variante = 'principal',
+  simbolo,
+  expandido,
   desabilitado = false,
   rotuloAcessivel,
+  refBotao,
 }: {
   children: ReactNode;
   onPress: () => void;
-  tipo?: 'principal' | 'texto';
+  tipo?: TipoBotao;
+  simbolo?: NomeSimbolo;
+  expandido?: boolean;
   desabilitado?: boolean;
   rotuloAcessivel?: string;
+  refBotao?: Ref<BotaoRef>;
 }) {
-  const { c, s } = useEstilos();
-  const principal = variante === 'principal';
+  const c = useCores();
+  const cor = desabilitado ? c.apoio : { principal: c.acaoTexto, secundario: c.texto, texto: c.destaque, perigo: c.erro }[variante];
   return (
-    <Pressable
+    <Toque
+      ref={refBotao}
       accessibilityRole="button"
       accessibilityLabel={rotuloAcessivel}
-      accessibilityState={{ disabled: desabilitado }}
+      accessibilityState={{ disabled: desabilitado, expanded: expandido }}
       disabled={desabilitado}
       onPress={onPress}
-      style={({ pressed }) => [principal ? s.botaoPrincipal : s.botaoTexto, desabilitado && { opacity: 0.35 }, pressed && { opacity: principal ? 0.82 : 0.5 }]}
+      estilo={({ apertado, emCima }) => [
+        { minHeight: variante === 'texto' ? 44 : 52, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: variante === 'texto' ? 14 : 24, borderRadius: raio.pilula },
+        desabilitado
+          ? { borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.controle }
+          : variante === 'principal'
+            ? { backgroundColor: c.acaoPressionada, backgroundImage: apertado || emCima ? undefined : c.acaoFace, boxShadow: apertado ? c.acaoAperta : c.brilho }
+            : variante === 'texto'
+              ? { boxShadow: apertado ? c.dentro : undefined }
+              : { backgroundImage: c.face, boxShadow: apertado ? c.aperta : emCima ? c.sobeMais : c.sobe },
+      ]}
     >
-      <Text style={[tipo.corpoForte, { color: principal ? c.acaoTexto : c.link, fontWeight: principal ? '600' : '400' }]}>{children}</Text>
-    </Pressable>
+      {simbolo ? <Simbolo name={simbolo} size={20} tintColor={cor} weight="medium" /> : null}
+      <Text style={[tipo.botao, { color: cor, textAlign: 'center', flexShrink: 1 }]}>{children}</Text>
+    </Toque>
   );
 }
 
-// Botão redondo de vidro (voltar, menu), como os controles flutuantes do iOS.
-export function BotaoCircular({ simbolo, rotulo, onPress }: { simbolo: NomeSimbolo; rotulo: string; onPress: () => void }) {
-  const { c, s } = useEstilos();
+// Botão de ícone (voltar, somar), sempre com nome acessível.
+export function BotaoCircular({ simbolo, rotulo, onPress, tamanho = 52 }: { simbolo: NomeSimbolo; rotulo: string; onPress: () => void; tamanho?: number }) {
+  const c = useCores();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={rotulo} onPress={onPress} hitSlop={6} style={({ pressed }) => [s.circular, pressed && { opacity: 0.6 }]}>
-      <Simbolo name={simbolo} size={18} weight="semibold" tintColor={c.texto} />
-    </Pressable>
+    <Toque
+      accessibilityRole="button"
+      accessibilityLabel={rotulo}
+      onPress={onPress}
+      estilo={({ apertado, emCima }) => ({
+        width: tamanho,
+        height: tamanho,
+        borderRadius: raio.pilula,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundImage: c.face,
+        boxShadow: apertado ? c.aperta : emCima ? c.sobeMais : c.sobe,
+      })}
+    >
+      <Simbolo name={simbolo} size={22} weight="medium" tintColor={c.texto} />
+    </Toque>
   );
 }
 
 // ---------- blocos de conteúdo ----------
 
-// Lista agrupada (inset grouped): fundo cinza, cantos de 12 e separadores finos.
-export function Grupo({ children, estilo }: { children: ReactNode; estilo?: ViewStyle }) {
-  const { s } = useEstilos();
-  return <View style={[s.grupo, estilo]}>{children}</View>;
-}
-
-export function Cartao({ children, estilo }: { children: ReactNode; estilo?: ViewStyle }) {
-  const { s } = useEstilos();
-  return <View style={[s.cartao, estilo]}>{children}</View>;
-}
-
-export function Barra({ porcento, cor }: { porcento: number; cor?: string }) {
-  const { c } = useEstilos();
-  const p = Math.max(0, Math.min(100, porcento));
+// Lista numa peça só. A sombra fica na casca; o corte dos cantos, no miolo.
+export function Grupo({ children }: { children: ReactNode }) {
+  const c = useCores();
   return (
-    <View
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityValue={{ min: 0, max: 100, now: p }}
-      style={{ height: 4, borderRadius: 2, backgroundColor: c.linha, overflow: 'hidden' }}
-    >
-      <View style={{ width: `${p}%`, height: '100%', borderRadius: 2, backgroundColor: cor ?? c.acao }} />
+    <View style={{ borderRadius: raio.cartao, backgroundImage: c.face, boxShadow: c.sobe }}>
+      <View style={{ borderRadius: raio.cartao, overflow: 'hidden', paddingVertical: espaco.xs }}>{children}</View>
     </View>
   );
 }
 
-// ---------- estilos ----------
+export function Cartao({ children, estilo }: { children: ReactNode; estilo?: ViewStyle }) {
+  const c = useCores();
+  return <View style={[{ borderRadius: raio.cartao, padding: 20, backgroundImage: c.face, boxShadow: c.sobe }, estilo]}>{children}</View>;
+}
 
-function criar(c: Cores) {
-  return StyleSheet.create({
-    botaoPrincipal: { height: 50, borderRadius: raio.botao, backgroundColor: c.acao, alignItems: 'center', justifyContent: 'center', paddingHorizontal: espaco.xl },
-    botaoTexto: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: espaco.m },
-    circular: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-      backgroundColor: 'rgba(118,118,128,0.24)',
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    grupo: { backgroundColor: c.celula, borderRadius: raio.grupo, overflow: 'hidden' },
-    cartao: { backgroundColor: c.celula, borderRadius: raio.cartao, padding: espaco.l },
-  });
+export function Barra({ porcento }: { porcento: number }) {
+  const c = useCores();
+  const p = Math.max(0, Math.min(100, porcento));
+  return (
+    <View accessible accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: p }} style={{ height: 12, borderRadius: 99, overflow: 'hidden', boxShadow: c.dentro }}>
+      <View style={{ width: `${p}%`, height: '100%', borderRadius: 99, backgroundColor: c.ponto }} />
+    </View>
+  );
+}
+
+// Campo (t-field): contorno que se vê, cantos de 18 e texto de 16 px ou mais. Dentro de um cartão ou não.
+export function Campo({ multiline, style, ...props }: TextInputProps) {
+  const c = useCores();
+  return (
+    <TextInput
+      {...props}
+      multiline={multiline}
+      placeholderTextColor={c.apoio}
+      style={[
+        tipo.subtitulo,
+        { minHeight: multiline ? 88 : 54, borderRadius: raio.campo, borderWidth: 1.5, borderColor: c.controle, color: c.texto, paddingHorizontal: 18, boxShadow: c.dentro },
+        multiline ? { paddingVertical: 14, textAlignVertical: 'top' } : null,
+        style,
+      ]}
+    />
+  );
+}
+
+// Aviso (t-note): o que aconteceu e o que dá para fazer. O texto explica mesmo sem a cor.
+export function Aviso({ tom, titulo, children, acao }: { tom: 'alerta' | 'erro'; titulo?: string; children: ReactNode; acao?: { texto: string; onPress: () => void } }) {
+  const c = useCores();
+  const cor = tom === 'erro' ? c.erro : c.alerta;
+  return (
+    <View
+      accessibilityRole="alert"
+      style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, paddingVertical: 14, paddingLeft: 20, paddingRight: 12, borderRadius: raio.cartao, backgroundImage: c.face, boxShadow: c.sobe }}
+    >
+      <Simbolo name="alerta" size={22} tintColor={cor} weight="medium" />
+      <Text style={[tipo.subtitulo, { color: c.texto, flexGrow: 1, flexShrink: 1, flexBasis: 150 }]}>
+        {titulo ? <Text style={{ color: cor, fontWeight: '600' }}>{titulo} </Text> : null}
+        {children}
+      </Text>
+      {acao ? (
+        <Botao tipo="texto" onPress={acao.onPress}>
+          {acao.texto}
+        </Botao>
+      ) : null}
+    </View>
+  );
 }

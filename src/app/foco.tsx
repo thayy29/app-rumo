@@ -1,18 +1,21 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { FASE } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
 import { passoDoDiaDificil } from '@/domain/fechamento';
 import { acabou, formatar, fracaoCumprida, LIMITE_ONDE_PAREI, restanteMs } from '@/domain/timer';
 import { consultaBlocoAberto, descartarBloco, fecharBloco, pausarOuRetomar } from '@/features/bloco';
+import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { confirmar } from '@/platform/confirmar';
-import { Barra, Botao, BotaoCircular, Cartao, Destaque, Fala, Rotulo, Tela } from '@/ui/componentes';
+import { Botao, BotaoCircular, Campo, Cartao, Destaque, Fala, Secao, Tela } from '@/ui/componentes';
 import { EtiquetaFase } from '@/ui/estudio';
-import { corDaFase, raio, tipo } from '@/ui/tokens';
+import { ondaDaTrack } from '@/ui/ondaDaTrack';
+import { espaco, RESPIRO, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
+import { Onda, Visor } from '@/ui/Visor';
 
 type Fase = 'rodando' | 'fechando' | 'onde-parei';
 
@@ -22,6 +25,7 @@ export default function Foco() {
   const c = useCores();
   const { data } = useAoVivo(consultaBlocoAberto());
   const b = data[0];
+  const { track } = useTrackAtiva();
   const [agora, setAgora] = useState(() => Date.now());
   const [fase, setFase] = useState<Fase>('rodando');
   const [nota, setNota] = useState('');
@@ -56,7 +60,6 @@ export default function Foco() {
   // O que fazer neste bloco: o passo de volta (retomada), a versão feia ou a tarefa.
   const tarefa = b.texto ?? 'Sua tarefa';
   const passo = b.modo === 'retomada' && b.fase ? FASE[b.fase].retomada : b.modo === 'feia' ? passoDoDiaDificil({ texto: tarefa, versaoFeia: b.versaoFeia, ondeParei: b.ondeParei }) : tarefa;
-  const cor = b.fase ? corDaFase[b.fase] : c.acao;
 
   // Seta de voltar (R4): no timer, volta ao Hoje com o bloco rodando; no fechamento, volta uma etapa.
   function voltar() {
@@ -94,23 +97,25 @@ export default function Foco() {
     return (
       <Tela
         rodape={
-          <>
-            <Botao onPress={() => setFase('fechando')}>Terminei</Botao>
-            <Botao tipo="texto" onPress={pausarOuRetomar}>
+          <View style={{ flexDirection: 'row', gap: RESPIRO }}>
+            <Botao tipo="secundario" onPress={pausarOuRetomar}>
               {pausado ? 'Continuar' : 'Pausar'}
             </Botao>
-          </>
+            <View style={{ flex: 1 }}>
+              <Botao onPress={() => setFase('fechando')}>Terminei</Botao>
+            </View>
+          </View>
         }
       >
         {topo}
-        <View style={{ flex: 1, justifyContent: 'center', gap: 28 }}>
-          <View style={{ alignItems: 'center', gap: 10 }}>
+        <View style={{ flex: 1, justifyContent: 'center', gap: espaco.xl }}>
+          <View style={{ alignItems: 'center', gap: 14 }}>
             {b.fase ? <EtiquetaFase fase={b.fase} texto={b.modo === 'feia' ? 'Versão feia' : b.modo === 'retomada' ? 'Volta de 10 min' : undefined} /> : null}
             <Text style={[tipo.titulo2, { color: c.texto, textAlign: 'center' }]}>{passo}</Text>
             {b.modo === 'feia' ? <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>da tarefa: {tarefa}</Text> : null}
             {b.modo === 'completo' && b.prontoQuando ? (
               <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>
-                <Text style={{ color: cor, fontWeight: '700' }}>Pronto quando: </Text>
+                <Destaque>Pronto quando: </Destaque>
                 {b.prontoQuando}
               </Text>
             ) : null}
@@ -118,14 +123,17 @@ export default function Foco() {
           {b.ondeParei ? (
             <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>Você tinha parado em: {b.ondeParei}</Text>
           ) : null}
+          {/* O visor da sessão: o tempo e a onda do arranjo desta track, acesa até onde você chegou. */}
+          <Visor legenda={[pausado ? 'pausado' : `${Math.round(fracaoCumprida(b, agora) * 100)}%`, track ? `${track.bpm} BPM` : '']}>
           <Text
             accessibilityRole="timer"
             accessibilityLabel={`${Math.ceil(restante / 60000)} minutos restantes${pausado ? ', pausado' : ''}`}
-            style={{ fontSize: 76, lineHeight: 84, fontWeight: '700', fontVariant: ['tabular-nums'], color: pausado ? c.apoio : cor, textAlign: 'center' }}
+            style={[tipo.relogio, { color: pausado ? c.sobreVisorApoio : c.sobreVisor, textAlign: 'center', marginBottom: espaco.s }]}
           >
             {formatar(restante)}
           </Text>
-          <Barra porcento={Math.round(fracaoCumprida(b, agora) * 100)} />
+          <Onda trechos={track ? ondaDaTrack(track).trechos : []} fracao={fracaoCumprida(b, agora)} />
+          </Visor>
           <Text style={[tipo.nota, { color: c.apoio, textAlign: 'center' }]}>
             {pausado ? 'Pausado. O tempo espera por você.' : b.fase && b.modo === 'completo' ? `Limite: ${FASE[b.fase].limite}` : 'Pode ficar feio. Feito conta mais que perfeito.'}
           </Text>
@@ -138,12 +146,12 @@ export default function Foco() {
               onPress={() => setVerPassos((v) => !v)}
               style={{ minHeight: 44, justifyContent: 'center', alignItems: 'center' }}
             >
-              <Text style={[tipo.subtitulo, { color: c.apoio, fontWeight: '600' }]}>{verPassos ? 'Esconder os passos' : 'Ver os passos'}</Text>
+              <Text style={[tipo.botao, { color: c.destaque }]}>{verPassos ? 'Esconder os passos' : 'Ver os passos'}</Text>
             </Pressable>
             {verPassos
               ? FASE[b.fase].passos.map((p, i) => (
                   <Text key={p} style={[tipo.subtitulo, { color: c.texto }]}>
-                    <Text style={{ color: cor, fontWeight: '700' }}>{i + 1}. </Text>
+                    <Destaque>{i + 1}. </Destaque>
                     {p}
                   </Text>
                 ))
@@ -175,11 +183,11 @@ export default function Foco() {
         }
       >
         {topo}
-        <Fala expressao="feliz" cor={cor}>
+        <Fala>
           {terminouTempo ? 'Bloco feito.' : 'Boa.'} <Destaque>{b.modo === 'retomada' ? 'Você voltou.' : 'E a tarefa?'}</Destaque>
         </Fala>
         <Cartao estilo={{ gap: 6, paddingVertical: 18 }}>
-          <Text style={[tipo.nota, { color: cor, fontWeight: '700' }]}>{b.modo === 'retomada' ? 'Passo de volta' : 'Sua tarefa'}</Text>
+          <Text style={[tipo.secao, { color: c.apoio }]}>{b.modo === 'retomada' ? 'Passo de volta' : 'Sua tarefa'}</Text>
           <Text style={[tipo.corpoForte, { color: c.texto }]}>{passo}</Text>
           {b.modo === 'completo' && b.prontoQuando ? <Text style={[tipo.subtitulo, { color: c.apoio }]}>Pronto quando: {b.prontoQuando}</Text> : null}
         </Cartao>
@@ -197,12 +205,11 @@ export default function Foco() {
   return (
     <Tela rodape={<Botao onPress={salvarOndeParei}>Salvar e sair</Botao>}>
       {topo}
-      <Fala expressao="calmo">
+      <Fala>
         <Destaque>Onde você parou?</Destaque> Uma linha basta.
       </Fala>
-      <View style={{ gap: 12 }}>
-        <Rotulo>Onde parei</Rotulo>
-        <TextInput
+      <Secao titulo="Onde parei">
+        <Campo
           value={nota}
           onChangeText={setNota}
           autoFocus
@@ -210,12 +217,10 @@ export default function Foco() {
           returnKeyType="done"
           onSubmitEditing={salvarOndeParei}
           placeholder="Ex.: falta o fill antes do DROP 2"
-          placeholderTextColor={c.apoio}
           accessibilityLabel="Onde você parou"
-          style={[tipo.corpo, { height: 52, borderRadius: raio.celula, backgroundColor: c.celula, color: c.texto, paddingHorizontal: 16 }]}
         />
-        <Text style={[tipo.nota, { color: c.apoio }]}>Pode deixar em branco. Na volta, o app mostra isso primeiro.</Text>
-      </View>
+        <Text style={[tipo.nota, { color: c.apoio, paddingHorizontal: espaco.xs }]}>Pode deixar em branco. Na volta, o app mostra isso primeiro.</Text>
+      </Secao>
     </Tela>
   );
 }

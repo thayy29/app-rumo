@@ -1,16 +1,32 @@
-import { Alert } from 'react-native';
+import { useSyncExternalStore } from 'react';
 
-// Pergunta de confirmação com duas opções. No iPhone usa o alerta nativo; na web, confirmar.web.ts.
-export function confirmar(opcoes: { titulo: string; mensagem: string; confirmar: string; destrutivo?: boolean }): Promise<boolean> {
+type Pergunta = { titulo: string; mensagem: string; confirmar: string; destrutivo?: boolean };
+
+let aberta: { pergunta: Pergunta; resolver: (sim: boolean) => void } | null = null;
+const ouvintes = new Set<() => void>();
+const avisar = () => ouvintes.forEach((o) => o());
+
+// Pergunta de confirmação com duas opções. Quem desenha é o Dialogo (src/ui/Dialogo.tsx), igual
+// no iPhone e na web. Uma pergunta nova responde "não" à anterior.
+export function confirmar(pergunta: Pergunta): Promise<boolean> {
+  aberta?.resolver(false);
   return new Promise((resolver) => {
-    Alert.alert(
-      opcoes.titulo,
-      opcoes.mensagem,
-      [
-        { text: 'Cancelar', style: 'cancel', onPress: () => resolver(false) },
-        { text: opcoes.confirmar, style: opcoes.destrutivo ? 'destructive' : 'default', onPress: () => resolver(true) },
-      ],
-      { cancelable: true, onDismiss: () => resolver(false) },
-    );
+    aberta = { pergunta, resolver };
+    avisar();
   });
+}
+
+export function responder(sim: boolean): void {
+  const atual = aberta;
+  aberta = null;
+  avisar();
+  atual?.resolver(sim);
+}
+
+export function usePergunta(): Pergunta | null {
+  const ler = () => aberta?.pergunta ?? null;
+  return useSyncExternalStore((o) => {
+    ouvintes.add(o);
+    return () => ouvintes.delete(o);
+  }, ler, ler);
 }

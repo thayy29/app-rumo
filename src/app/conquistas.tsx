@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { ESTILO } from '@/base';
 import { NIVEIS, nivelPara, porMes, subiuDeNivel } from '@/domain/nivel';
 import { useNivel } from '@/features/useNivel';
-import { Barra, Cartao, Destaque, Grupo, Tela } from '@/ui/componentes';
+import { Barra, Cartao, Destaque, Grupo, Rotulo, Tela } from '@/ui/componentes';
 import { Separador, Topo } from '@/ui/estudio';
 import { Knob } from '@/ui/Knob';
 import { Simbolo } from '@/ui/Simbolo';
@@ -36,7 +36,7 @@ export default function Conquistas() {
       <Topo titulo="Conquistas" apoio={total === 1 ? '1 track terminada' : `${total} tracks terminadas`} aoVoltar={voltarOuHoje} />
 
       <Cartao estilo={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}>
-        <Knob tamanho={150} expressao={acabou ? 'feliz' : 'neutro'} valor={1} upgrade={nivel.upgrade} />
+        <Knob tamanho={184} expressao={acabou ? 'feliz' : 'neutro'} valor={1} gira={acabou} upgrade={nivel.upgrade} />
         {acabou ? (
           <Text style={[tipo.titulo2, { color: c.texto, textAlign: 'center' }]}>
             {subiu ? (
@@ -50,7 +50,7 @@ export default function Conquistas() {
             )}
           </Text>
         ) : null}
-        <Text style={[tipo.corpoForte, { color: c.acao }]}>{nivel.nome}</Text>
+        <Text style={[tipo.corpoForte, { color: c.destaque }]}>{nivel.nome}</Text>
         {proximo ? (
           <View style={{ alignSelf: 'stretch', gap: 6 }}>
             <Barra porcento={Math.round(((total - base) / (proximo.minimo - base)) * 100)} />
@@ -63,7 +63,7 @@ export default function Conquistas() {
         )}
       </Cartao>
 
-      <Text style={[tipo.nota, { color: c.apoio, fontWeight: '700', letterSpacing: 0.6, paddingHorizontal: 4 }]}>TRACKS POR MÊS</Text>
+      <Rotulo>Tracks por mês</Rotulo>
       <Cartao>
         <View
           accessible
@@ -72,30 +72,30 @@ export default function Conquistas() {
         >
           {meses.map((m) => (
             <View key={m.rotulo} style={{ flex: 1, alignItems: 'center', gap: 6, height: '100%', justifyContent: 'flex-end' }}>
-              <Text style={[tipo.nota, { color: m.total ? c.texto : c.apoio, fontVariant: ['tabular-nums'] }]}>{m.total}</Text>
-              <View style={{ alignSelf: 'stretch', height: `${Math.max(4, (m.total / maior) * 70)}%`, borderRadius: 5, backgroundColor: m.total ? c.acao : c.celula2 }} />
+              <Text style={[tipo.mono, { color: m.total ? c.texto : c.apoio }]}>{m.total}</Text>
+              <View style={{ alignSelf: 'stretch', height: `${Math.max(4, (m.total / maior) * 54)}%`, borderRadius: 8, backgroundColor: m.total ? c.ponto : c.linha }} />
               <Text style={[tipo.nota, { color: c.apoio }]}>{m.rotulo}</Text>
             </View>
           ))}
         </View>
       </Cartao>
 
-      <Text style={[tipo.nota, { color: c.apoio, fontWeight: '700', letterSpacing: 0.6, paddingHorizontal: 4 }]}>NÍVEIS DO KNOB</Text>
+      <Rotulo>Níveis do Knob</Rotulo>
       <Grupo>
         {NIVEIS.map((n, i) => {
           const ganho = total >= n.minimo;
           return (
             <View key={n.indice}>
               {i > 0 ? <Separador /> : null}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.m, paddingVertical: 10, paddingHorizontal: espaco.l, opacity: ganho ? 1 : 0.5 }}>
-                <Knob tamanho={44} valor={ganho ? 1 : 0} upgrade={n.upgrade} expressao={ganho ? 'feliz' : 'calmo'} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.m, paddingVertical: 10, paddingHorizontal: 20 }}>
+                <Knob tamanho={60} valor={ganho ? 1 : 0} upgrade={n.upgrade} expressao={ganho ? 'feliz' : 'calmo'} />
                 <View style={{ flex: 1 }}>
                   <Text style={[tipo.corpoForte, { color: c.texto }]}>{n.nome}</Text>
                   <Text style={[tipo.nota, { color: c.apoio }]}>
                     {n.minimo === 0 ? 'Começo' : n.minimo === 1 ? '1 track' : `${n.minimo} tracks`} · {n.ganho}
                   </Text>
                 </View>
-                <Simbolo name={ganho ? 'checkmark' : 'lock'} size={16} tintColor={ganho ? c.acao : c.apoio} weight={ganho ? 'semibold' : 'regular'} />
+                <Simbolo name={ganho ? 'checkmark' : 'lock'} size={16} tintColor={ganho ? c.destaque : c.apoio} weight={ganho ? 'semibold' : 'regular'} />
               </View>
             </View>
           );
@@ -104,12 +104,12 @@ export default function Conquistas() {
 
       {terminadas.length > 0 ? (
         <>
-          <Text style={[tipo.nota, { color: c.apoio, fontWeight: '700', letterSpacing: 0.6, paddingHorizontal: 4 }]}>NO AR</Text>
+          <Rotulo>No ar</Rotulo>
           <Grupo>
             {terminadas.map((t, i) => (
               <View key={t.id}>
                 {i > 0 ? <Separador /> : null}
-                <View style={{ paddingVertical: 12, paddingHorizontal: espaco.l }}>
+                <View style={{ paddingVertical: 12, paddingHorizontal: 20 }}>
                   <Text style={[tipo.corpoForte, { color: c.texto }]}>{t.nome}</Text>
                   <Text style={[tipo.nota, { color: c.apoio }]}>
                     {ESTILO[t.estilo].nome} · {t.terminadaEm ? new Date(t.terminadaEm).toLocaleDateString('pt-BR') : ''}

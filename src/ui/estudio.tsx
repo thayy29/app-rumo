@@ -1,73 +1,76 @@
-import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
 
 import { FASE, FASES, type Fase } from '@/base';
 
+import { BotaoCircular, Etiqueta } from './componentes';
 import { Simbolo } from './Simbolo';
-import { corDaFase, espaco, raio, tipo } from './tokens';
+import { Toque } from './Toque';
+import { curva, espaco, raio, tempo, tipo } from './tokens';
 import { useCores } from './useCores';
 
-// Componentes do estúdio (ADR-020): fases com cor, seletores e linhas de tarefa.
+// Componentes do estúdio: entregas, seletores e linhas de tarefa, sobre as peças Seixo (ADR-021).
 
-// As 8 fases como as faixas de uma DAW: feitas cheias, a atual acesa, as próximas apagadas.
-export function TiraDeFases({ atual, terminada = false }: { atual: Fase; terminada?: boolean }) {
-  const c = useCores();
-  const i = FASES.indexOf(atual);
-  return (
-    <View accessible accessibilityLabel={terminada ? 'Track terminada' : `Entrega ${i + 1} de ${FASES.length}: ${FASE[atual].nome}`} style={{ flexDirection: 'row', gap: 4 }}>
-      {FASES.map((f, j) => {
-        const feita = terminada || j < i;
-        const agora = !terminada && j === i;
-        return (
-          <View
-            key={f}
-            style={{
-              flex: agora ? 2.2 : 1,
-              height: 8,
-              borderRadius: 4,
-              backgroundColor: feita || agora ? corDaFase[f] : c.celula2,
-              opacity: feita ? 0.55 : 1,
-            }}
-          />
-        );
-      })}
-    </View>
-  );
-}
-
-// Rótulo da entrega: um ponto na cor dela e "Entrega 3 de 10 · Esqueleto", sem caixa alta.
+// Etiqueta da entrega: "Entrega 3 de 10 · Esqueleto". O número diz onde a track está.
 export function EtiquetaFase({ fase, texto }: { fase: Fase; texto?: string }) {
+  return <Etiqueta>{texto ?? `Entrega ${FASE[fase].numero} de ${FASES.length} · ${FASE[fase].nome}`}</Etiqueta>;
+}
+
+// Número de uma entrega ou de um passo, em baixo-relevo. Aceso quando é o de agora.
+export function Numero({ children, aceso = false }: { children: ReactNode; aceso?: boolean }) {
   const c = useCores();
-  const cor = corDaFase[fase];
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
-      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: cor }} />
-      <Text style={[tipo.subtitulo, { color: c.apoio, fontWeight: '500' }]}>
-        {texto ?? `Entrega ${FASE[fase].numero} de ${FASES.length} · ${FASE[fase].nome}`}
-      </Text>
+    <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: aceso ? c.acao : undefined, boxShadow: aceso ? undefined : c.dentro }}>
+      <Text style={[tipo.mono, { color: aceso ? c.acaoTexto : c.texto, fontWeight: '500' }]}>{children}</Text>
     </View>
   );
 }
 
-// Controle segmentado, como no iOS: as opções dividem a largura e a escolhida fica em relevo.
+const pousar = cubicBezier(...curva.pousar);
+
+// Filtro (t-seg): 2 a 4 opções no mesmo trilho; a seleção desliza até a escolhida.
 export function Chips<T extends string>({
   opcoes,
   valor,
   aoEscolher,
   rotulo,
 }: {
-  opcoes: readonly { id: T; nome: string; cor?: string }[];
+  opcoes: readonly { id: T; nome: string }[];
   valor: T;
   aoEscolher: (id: T) => void;
   rotulo: string;
 }) {
   const c = useCores();
+  const calmo = useReducedMotion();
+  const [largura, setLargura] = useState(0);
+  const cada = (largura - 10 - (opcoes.length - 1) * 4) / opcoes.length;
+  const i = opcoes.findIndex((o) => o.id === valor);
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={rotulo}
-      style={{ flexDirection: 'row', backgroundColor: 'rgba(118,118,128,0.24)', borderRadius: 10, padding: 2, gap: 2 }}
+      onLayout={(e) => setLargura(e.nativeEvent.layout.width)}
+      style={{ flexDirection: 'row', borderRadius: raio.pilula, padding: 5, gap: 4, boxShadow: c.dentro }}
     >
+      {largura > 0 && i >= 0 ? (
+        <Animated.View
+          style={{
+            position: 'absolute',
+            top: 5,
+            bottom: 5,
+            left: 5,
+            width: cada,
+            borderRadius: raio.pilula,
+            backgroundColor: c.superficie,
+            boxShadow: c.sobe,
+            transform: [{ translateX: i * (cada + 4) }],
+            transitionProperty: 'transform',
+            transitionDuration: calmo ? 0 : tempo.filtro,
+            transitionTimingFunction: pousar,
+          }}
+        />
+      ) : null}
       {opcoes.map((o) => {
         const ativo = o.id === valor;
         return (
@@ -76,18 +79,9 @@ export function Chips<T extends string>({
             accessibilityRole="radio"
             accessibilityState={{ checked: ativo }}
             onPress={() => aoEscolher(o.id)}
-            style={({ pressed }) => ({
-              flex: 1,
-              minHeight: 40,
-              borderRadius: 8,
-              alignItems: 'center',
-              justifyContent: 'center',
-              paddingHorizontal: 6,
-              backgroundColor: ativo ? '#636366' : 'transparent',
-              opacity: pressed && !ativo ? 0.6 : 1,
-            })}
+            style={{ flex: 1, minHeight: 44, borderRadius: raio.pilula, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}
           >
-            <Text numberOfLines={1} style={[tipo.subtitulo, { color: c.texto, fontWeight: ativo ? '600' : '400' }]}>
+            <Text numberOfLines={1} style={[tipo.botao, { color: ativo ? c.texto : c.apoio }]}>
               {o.nome}
             </Text>
           </Pressable>
@@ -101,19 +95,16 @@ export function Chips<T extends string>({
 export function Passos({ valor, aoMudar, min, max, rotulo, sufixo }: { valor: number; aoMudar: (v: number) => void; min: number; max: number; rotulo: string; sufixo?: string }) {
   const c = useCores();
   const botao = (sinal: -1 | 1) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={sinal < 0 ? `Diminuir ${rotulo}` : `Aumentar ${rotulo}`}
+    <BotaoCircular
+      simbolo={sinal < 0 ? 'minus' : 'plus'}
+      rotulo={sinal < 0 ? `Diminuir ${rotulo}` : `Aumentar ${rotulo}`}
       onPress={() => aoMudar(Math.max(min, Math.min(max, valor + sinal)))}
-      style={({ pressed }) => ({ width: 46, height: 46, borderRadius: 23, backgroundColor: c.celula2, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
-    >
-      <Simbolo name={sinal < 0 ? 'minus' : 'plus'} size={22} tintColor={c.texto} weight="medium" />
-    </Pressable>
+    />
   );
   return (
-    <View accessible accessibilityLabel={`${rotulo}: ${valor}`} style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.l }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.l }}>
       {botao(-1)}
-      <Text style={{ color: c.texto, fontSize: 30, fontWeight: '700', fontVariant: ['tabular-nums'], minWidth: 90, textAlign: 'center' }}>
+      <Text accessibilityLabel={`${rotulo}: ${valor}`} accessibilityLiveRegion="polite" style={[tipo.mono, { color: c.texto, fontSize: 34, lineHeight: 42, minWidth: 96, textAlign: 'center' }]}>
         {valor}
         {sufixo ? <Text style={[tipo.subtitulo, { color: c.apoio }]}> {sufixo}</Text> : null}
       </Text>
@@ -127,7 +118,6 @@ export function LinhaTarefa({
   texto,
   detalhe,
   feita,
-  cor,
   aoMarcar,
   marcador = 'check',
   direita,
@@ -136,7 +126,6 @@ export function LinhaTarefa({
   texto: string;
   detalhe?: string | null;
   feita: boolean;
-  cor: string;
   aoMarcar: () => void;
   marcador?: 'check' | 'escolha';
   direita?: ReactNode;
@@ -145,7 +134,7 @@ export function LinhaTarefa({
   const c = useCores();
   const rotulo = marcador === 'escolha' ? (feita ? 'Tirar da track' : 'Escolher para a track') : feita ? 'Desmarcar' : 'Marcar como feita';
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: espaco.m, paddingVertical: 12, paddingHorizontal: espaco.l }}>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: espaco.m, paddingVertical: 12, paddingHorizontal: 20 }}>
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked: feita, disabled: somenteLeitura }}
@@ -154,19 +143,18 @@ export function LinhaTarefa({
         disabled={somenteLeitura}
         onPress={aoMarcar}
         style={{
-          width: 26,
-          height: 26,
-          borderRadius: marcador === 'escolha' ? 7 : 13,
-          borderWidth: 2,
-          borderColor: feita ? cor : c.linha,
-          backgroundColor: feita ? cor : 'transparent',
+          width: 28,
+          height: 28,
+          borderRadius: marcador === 'escolha' ? 10 : 14,
+          borderWidth: 1.5,
+          borderColor: feita ? c.acao : c.controle,
+          backgroundColor: feita ? c.acao : 'transparent',
           opacity: somenteLeitura ? 0.6 : 1,
           alignItems: 'center',
           justifyContent: 'center',
-          marginTop: 1,
-        }}
+          }}
       >
-        {feita ? <Simbolo name="checkmark" size={13} weight="bold" tintColor={c.acaoTexto} /> : null}
+        {feita ? <Simbolo name="checkmark" size={15} weight="bold" tintColor={c.acaoTexto} /> : null}
       </Pressable>
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={[tipo.subtitulo, { color: feita && marcador === 'check' ? c.apoio : c.texto, textDecorationLine: feita && marcador === 'check' ? 'line-through' : 'none' }]}>{texto}</Text>
@@ -177,37 +165,32 @@ export function LinhaTarefa({
   );
 }
 
-// Separador fino, recuado como nas listas do iOS.
-export function Separador({ recuo = 52 }: { recuo?: number }) {
+// Divisória decorativa entre linhas de um grupo.
+export function Separador({ recuo = 20 }: { recuo?: number }) {
   const c = useCores();
-  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.separador, marginLeft: recuo }} />;
+  return <View style={{ height: 1, backgroundColor: c.linha, opacity: 0.6, marginLeft: recuo, marginRight: 20 }} />;
 }
 
-// Topo das telas secundárias, como a navegação do iOS: "‹ Voltar" e um título grande.
+// Topo das telas: voltar em botão de ícone e um título em Tilt Neon.
 export function Topo({ titulo, apoio, aoVoltar }: { titulo: string; apoio?: string; aoVoltar?: () => void }) {
   const c = useCores();
   return (
-    <View style={{ gap: 2, paddingTop: aoVoltar ? 0 : espaco.s }}>
+    <View style={{ gap: espaco.l }}>
       {aoVoltar ? (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Voltar"
-        hitSlop={8}
-        onPress={aoVoltar}
-        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', minHeight: 44, marginLeft: -6, opacity: pressed ? 0.5 : 1 })}
-      >
-        <Simbolo name="chevron.left" size={24} weight="medium" tintColor={c.link} />
-        <Text style={[tipo.corpo, { color: c.link }]}>Voltar</Text>
-      </Pressable>
+        <View style={{ flexDirection: 'row' }}>
+          <BotaoCircular simbolo="chevron.left" rotulo="Voltar" onPress={aoVoltar} />
+        </View>
       ) : null}
-      <Text accessibilityRole="header" style={[tipo.tituloGrande, { color: c.texto }]} numberOfLines={1}>
-        {titulo}
-      </Text>
-      {apoio ? (
-        <Text style={[tipo.subtitulo, { color: c.apoio }]} numberOfLines={1}>
-          {apoio}
+      <View style={{ gap: espaco.xs }}>
+        <Text accessibilityRole="header" style={[tipo.tituloGrande, { color: c.texto }]}>
+          {titulo}
         </Text>
-      ) : null}
+        {apoio ? (
+          <Text style={[tipo.subtitulo, { color: c.apoio }]} numberOfLines={1}>
+            {apoio}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -217,37 +200,38 @@ export function Topo({ titulo, apoio, aoVoltar }: { titulo: string; apoio?: stri
 export function GradeDeFases({ valor, aoEscolher }: { valor: Fase; aoEscolher: (f: Fase) => void }) {
   const c = useCores();
   return (
-    <View style={{ gap: espaco.s }}>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Entrega atual" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+    <View style={{ gap: espaco.m }}>
+      <View accessibilityRole="radiogroup" accessibilityLabel="Entrega atual" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {FASES.map((f) => {
           const ativo = f === valor;
           return (
-            <Pressable
+            <Toque
               key={f}
               accessibilityRole="radio"
               accessibilityState={{ checked: ativo }}
               accessibilityLabel={`${FASE[f].numero}, ${FASE[f].nome}`}
               onPress={() => aoEscolher(f)}
-              style={({ pressed }) => ({
-                flexBasis: '18%',
+              // Como um pad: o escolhido fica afundado, com o contorno aceso.
+              estilo={({ apertado }) => ({
+                flexBasis: '16%',
                 flexGrow: 1,
-                height: 44,
-                borderRadius: raio.celula,
+                height: 48,
+                borderRadius: raio.campo,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: ativo ? corDaFase[f] : c.celula,
-                borderWidth: 1,
-                borderColor: ativo ? corDaFase[f] : c.separador,
-                opacity: pressed ? 0.8 : 1,
+                borderWidth: 1.5,
+                borderColor: ativo ? c.ponto : 'transparent',
+                backgroundImage: ativo ? undefined : c.face,
+                boxShadow: ativo || apertado ? c.dentro : c.sobe,
               })}
             >
-              <Text style={[tipo.corpoForte, { color: ativo ? c.acaoTexto : c.texto, fontVariant: ['tabular-nums'] }]}>{FASE[f].numero}</Text>
-            </Pressable>
+              <Text style={[tipo.mono, { color: ativo ? c.destaque : c.texto, fontSize: 16, fontWeight: '500' }]}>{FASE[f].numero}</Text>
+            </Toque>
           );
         })}
       </View>
-      <Text style={[tipo.subtitulo, { color: corDaFase[valor], fontWeight: '700', paddingHorizontal: 4 }]}>
-        {FASE[valor].nome} <Text style={[tipo.nota, { color: c.apoio, fontWeight: '400' }]}>· {FASE[valor].etapa} · {FASE[valor].entrega}</Text>
+      <Text style={[tipo.nota, { color: c.apoio, paddingHorizontal: 4 }]}>
+        <Text style={{ color: c.texto, fontWeight: '600' }}>{FASE[valor].nome}</Text> · {FASE[valor].etapa} · {FASE[valor].entrega}
       </Text>
     </View>
   );

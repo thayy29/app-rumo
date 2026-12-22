@@ -8,15 +8,29 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Rumo" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="theme-color" content="#141518" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#E7E8EA" />
+    <link rel="icon" href="/app-rumo/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/app-rumo/apple-touch-icon.png" />
     <link rel="manifest" href="/app-rumo/manifest.json" />
+    <!-- Tema antes do primeiro desenho: a escolha guardada ou o tema do sistema (ADR-021). -->
+    <script>
+      (function () {
+        var tema;
+        try { tema = localStorage.getItem('tema'); } catch (e) {}
+        if (tema !== 'light' && tema !== 'dark') tema = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = tema;
+        if (tema === 'dark') document.querySelector('meta[name="theme-color"]').content = '#0F1423';
+      })();
+    </script>
     <style id="expo-reset">
-      html, body { height: 100%; background: #141518; }
+      :root { --t-bg: #E7E8EA; --t-accent: #1F45D6; color-scheme: light; }
+      [data-theme="dark"] { --t-bg: #0F1423; --t-accent: #8FA8FF; color-scheme: dark; }
+      html, body { height: 100%; background: var(--t-bg); }
       body { overflow: hidden; -webkit-tap-highlight-color: transparent; }
       #root { display: flex; height: 100%; flex: 1; }
-      input, textarea { outline: none; }
+      :focus { outline: none; }
+      :focus-visible { outline: 3px solid var(--t-accent) !important; outline-offset: 3px; }
     </style>
   </head>
   <body>

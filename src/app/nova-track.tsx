@@ -1,14 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { ESTILO, ESTILOS, FASE, FASES, type Estilo, type Fase } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
 import { consultaFasesComModelo, criarTrack } from '@/features/track';
-import { Botao, Rotulo, Tela } from '@/ui/componentes';
+import { Botao, Campo, Rotulo, Tela } from '@/ui/componentes';
 import { Chips, GradeDeFases, Passos, Topo } from '@/ui/estudio';
 import { voltarOuHoje } from '@/ui/voltar';
-import { raio, tipo } from '@/ui/tokens';
+import { tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 
 // Nova track (FR-022 e FR-024) numa tela só: nome, estilo, BPM, destino e onde ela está.
@@ -42,15 +42,13 @@ export default function NovaTrack() {
 
       <View style={{ gap: 8 }}>
         <Rotulo>Nome</Rotulo>
-        <TextInput
+        <Campo
           value={nome}
           onChangeText={setNome}
           maxLength={60}
           returnKeyType="done"
           placeholder="Ex.: Sunset Groove"
-          placeholderTextColor={c.apoio}
           accessibilityLabel="Nome da track"
-          style={[tipo.corpo, { height: 46, borderRadius: raio.celula, backgroundColor: c.celula, color: c.texto, paddingHorizontal: 16 }]}
         />
       </View>
 
@@ -91,7 +89,7 @@ export default function NovaTrack() {
           Não sabe? Descobrir pelo WAV
         </Botao>
         {comModelo.length > 0 ? (
-          <Text style={[tipo.nota, { color: c.acao, paddingHorizontal: 4 }]}>
+          <Text style={[tipo.nota, { color: c.destaque, paddingHorizontal: 4 }]}>
             Usando seus modelos em: {FASES.filter((f) => comModelo.some((m) => m.fase === f)).map((f) => FASE[f].nome).join(', ')}
           </Text>
         ) : null}

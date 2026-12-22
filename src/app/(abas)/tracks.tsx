@@ -4,10 +4,10 @@ import { Pressable, Text, View } from 'react-native';
 import { ESTILO, FASE } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
 import { consultaTracks, escolherTrack } from '@/features/track';
-import { Botao, Grupo, Tela } from '@/ui/componentes';
-import { Separador, Topo } from '@/ui/estudio';
+import { Botao, Grupo, Secao, Tela } from '@/ui/componentes';
+import { Numero, Separador, Topo } from '@/ui/estudio';
 import { Simbolo } from '@/ui/Simbolo';
-import { corDaFase, espaco, tipo } from '@/ui/tokens';
+import { espaco, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 
 type Linha = ReturnType<typeof consultaTracks>['_']['result'][number];
@@ -35,17 +35,15 @@ export default function Tracks() {
           const info = FASE[t.faseAtual];
           return (
             <View key={t.id}>
-              {i > 0 ? <Separador recuo={50} /> : null}
+              {i > 0 ? <Separador recuo={64} /> : null}
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ selected: atual }}
                 accessibilityLabel={`${t.nome}, ${terminada ? 'no ar' : `entrega ${info.numero} de 10, ${info.nome}`}${atual ? ', aberta no Hoje' : ''}`}
                 onPress={() => abrir(t.id)}
-                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: espaco.m, minHeight: 60, paddingVertical: 10, paddingHorizontal: espaco.l, backgroundColor: pressed ? c.celula2 : 'transparent' })}
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: espaco.m, minHeight: 68, paddingVertical: 10, paddingHorizontal: 20, backgroundColor: pressed ? c.linha : 'transparent' })}
               >
-                <View style={{ width: 22, height: 22, borderRadius: 6, backgroundColor: terminada ? c.celula2 : corDaFase[t.faseAtual], alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: terminada ? c.apoio : '#000' }}>{terminada ? '✓' : info.numero}</Text>
-                </View>
+                <Numero>{terminada ? <Simbolo name="checkmark" size={15} weight="semibold" tintColor={c.apoio} /> : info.numero}</Numero>
                 <View style={{ flex: 1 }}>
                   <Text style={[tipo.corpo, { color: c.texto, fontWeight: atual ? '600' : '400' }]} numberOfLines={1}>
                     {t.nome}
@@ -54,7 +52,7 @@ export default function Tracks() {
                     {terminada ? `${ESTILO[t.estilo].nome} · no ar` : `${info.nome} · ${ESTILO[t.estilo].nome} · ${t.bpm} BPM`}
                   </Text>
                 </View>
-                {atual ? <Simbolo name="checkmark" size={20} weight="semibold" tintColor={c.acao} /> : <Simbolo name="chevron.right" size={16} weight="medium" tintColor={c.terciario} />}
+                {atual ? <Simbolo name="checkmark" size={20} weight="semibold" tintColor={c.destaque} /> : <Simbolo name="chevron.right" size={16} weight="medium" tintColor={c.controle} />}
               </Pressable>
             </View>
           );
@@ -76,16 +74,10 @@ export default function Tracks() {
     >
       <Topo titulo="Tracks" apoio="A escolhida abre no Hoje." />
       {emAndamento.length > 0 ? (
-        <View style={{ gap: 6 }}>
-          <Text style={[tipo.secao, { color: c.apoio, paddingHorizontal: espaco.l }]}>EM ANDAMENTO</Text>
-          {lista(emAndamento)}
-        </View>
+        <Secao titulo="Em andamento">{lista(emAndamento)}</Secao>
       ) : null}
       {noAr.length > 0 ? (
-        <View style={{ gap: 6 }}>
-          <Text style={[tipo.secao, { color: c.apoio, paddingHorizontal: espaco.l }]}>NO AR</Text>
-          {lista(noAr)}
-        </View>
+        <Secao titulo="No ar">{lista(noAr)}</Secao>
       ) : null}
     </Tela>
   );

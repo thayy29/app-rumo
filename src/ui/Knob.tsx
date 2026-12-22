@@ -1,137 +1,123 @@
-import Svg, { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
+import { useId } from 'react';
+import { View } from 'react-native';
+import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import type { Upgrade } from '@/domain/nivel';
 
-import { corDaFase } from './tokens';
+import { useValorSuave } from './movimento';
 import { useCores } from './useCores';
 
 export type Expressao = 'neutro' | 'feliz' | 'calmo';
 
-const ABERTURA = 135; // o knob gira de -135° a +135°, como um potenciômetro de verdade
+const ABERTURA = 135; // gira de -135° a +135°, como um potenciômetro de verdade
+const MARCAS = 31; // as 31 marcas do botão giratório th: 10 entregas de 3 marcas cada
 const ORDEM: Upgrade[] = ['nenhum', 'anel', 'leds', 'ouro', 'fones', 'coroa'];
-const OURO = '#E9C25B';
-const CORES_FASE = Object.values(corDaFase);
+const CAIXA = 136;
 
 function ponto(angulo: number, raio: number) {
   const rad = (angulo * Math.PI) / 180;
-  return { x: 50 + Math.sin(rad) * raio, y: 52 - Math.cos(rad) * raio };
+  return { x: 60 + Math.sin(rad) * raio, y: 60 - Math.cos(rad) * raio };
 }
 
-// Arco do anel de valor, de um ângulo a outro (0° = para cima, sentido horário).
 function arco(de: number, ate: number, raio: number) {
   const a = ponto(de, raio);
   const b = ponto(ate, raio);
-  const grande = ate - de > 180 ? 1 : 0;
-  return `M${a.x} ${a.y}A${raio} ${raio} 0 ${grande} 1 ${b.x} ${b.y}`;
+  return `M${a.x} ${a.y}A${raio} ${raio} 0 ${ate - de > 180 ? 1 : 0} 1 ${b.x} ${b.y}`;
 }
 
-// Knob, o mascote (ADR-020): um potenciômetro com rosto. O ponteiro e o anel mostram
-// quanto da track já andou (valor de 0 a 1). O equipamento evolui com as tracks terminadas:
-// anel colorido, LEDs, tampa dourada, fones e coroa de VU meter.
+// Knob, o mascote: é o botão giratório da identidade th (t-dial) com rosto e pés (ADR-021).
+// O ponteiro aponta o rumo: as marcas acesas mostram quanto da track já andou (valor de 0 a 1).
+// O equipamento evolui com as tracks no ar: anel, luzes, tampa dourada, fones e coroa de VU meter.
 export function Knob({
   tamanho = 64,
   expressao = 'neutro',
   valor = 0,
-  cor,
   upgrade = 'nenhum',
+  gira = false,
 }: {
   tamanho?: number;
   expressao?: Expressao;
   valor?: number;
-  cor?: string;
   upgrade?: Upgrade;
+  /** O ponteiro sai do zero e pousa no valor ao aparecer. */
+  gira?: boolean;
 }) {
   const c = useCores();
-  const v = Math.max(0, Math.min(1, valor));
+  const alvo = Math.max(0, Math.min(1, valor));
+  const v = useValorSuave(alvo, gira ? 0 : alvo);
   const tem = (u: Upgrade) => ORDEM.indexOf(upgrade) >= ORDEM.indexOf(u);
-  const aceso = cor ?? c.acao;
   const angulo = -ABERTURA + 2 * ABERTURA * v;
-  const p1 = ponto(angulo, 20);
-  const p2 = ponto(angulo, 26.5);
-  const olho = c.mascoteOlho;
-  const tampa = tem('ouro') ? OURO : c.mascote2;
-  const passo = (2 * ABERTURA) / CORES_FASE.length;
+  const ouro = tem('ouro');
+  const olho = ouro ? c.ouroTinta : c.texto;
+  const escala = tamanho / CAIXA;
+  // Um id por Knob: com ids repetidos, o degradê some quando a outra tela está escondida.
+  const idTampa = `tampa${useId().replace(/\W/g, '')}`;
 
   return (
-    <Svg width={tamanho} height={tamanho} viewBox="-8 -16 116 116" accessibilityElementsHidden importantForAccessibility="no">
-      {tem('coroa') ? (
-        <G>
-          {[-14, -7, 0, 7, 14].map((dx, i) => {
-            const h = [8, 12, 16, 12, 8][i]!;
-            return <Rect key={dx} x={50 + dx - 2.6} y={-6 - h} width={5.2} height={h} rx={1.6} fill={i === 2 ? c.alerta : i % 2 ? c.acao : '#9BDB5C'} />;
-          })}
-          <Rect x={33} y={-6} width={34} height={3.5} rx={1.75} fill={OURO} />
-        </G>
-      ) : null}
-      {tem('fones') ? (
-        <G>
-          <Path d="M10 52C10 18 90 18 90 52" fill="none" stroke={c.mascote} strokeWidth={6} strokeLinecap="round" />
-          <Path d="M10 52C10 18 90 18 90 52" fill="none" stroke={c.linha} strokeWidth={1.5} strokeLinecap="round" />
-          <Rect x={2} y={42} width={13} height={24} rx={6} fill={c.mascote} stroke={aceso} strokeWidth={2} />
-          <Rect x={85} y={42} width={13} height={24} rx={6} fill={c.mascote} stroke={aceso} strokeWidth={2} />
-        </G>
-      ) : null}
+    <View style={{ width: tamanho, height: tamanho }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {/* Sombra da tampa: fica fora do SVG para ser a mesma sombra Seixo das outras peças. */}
+      <View
+        style={{
+          position: 'absolute',
+          left: (8 + 60 - 40) * escala,
+          top: (16 + 60 - 40) * escala,
+          width: 80 * escala,
+          height: 80 * escala,
+          borderRadius: 40 * escala,
+          boxShadow: c.knobSombra,
+        }}
+      />
+      <Svg width={tamanho} height={tamanho} viewBox={`-8 -16 ${CAIXA} ${CAIXA}`}>
+        <Defs>
+          <LinearGradient id={idTampa} x1="0.15" y1="0" x2="0.85" y2="1">
+            <Stop offset="0" stopColor={ouro ? c.ouro1 : c.knob1} />
+            <Stop offset="1" stopColor={ouro ? c.ouro2 : c.knob2} />
+          </LinearGradient>
+        </Defs>
+        {tem('coroa') ? (
+          <G>
+            {[8, 12, 16, 12, 8].map((h, i) => (
+              <Rect key={i} x={60 + (i - 2) * 8 - 3} y={-h} width={6} height={h} rx={2} fill={i === 2 ? c.ponto : c.ouro2} />
+            ))}
+          </G>
+        ) : null}
+        {/* Pés, no vão de baixo onde o botão não tem marcas. */}
+        <Rect x={43} y={97} width={13} height={10} rx={5} fill={c.controle} />
+        <Rect x={64} y={97} width={13} height={10} rx={5} fill={c.controle} />
+        {Array.from({ length: MARCAS }, (_, i) => {
+          const a = -ABERTURA + i * 9;
+          const acesa = v > 0 && i <= Math.round(v * (MARCAS - 1));
+          if (tem('leds') && i % 3 === 0) {
+            const p = ponto(a, 52);
+            return <Circle key={i} cx={p.x} cy={p.y} r={3} fill={acesa ? c.ponto : c.linha} />;
+          }
+          return <Path key={i} d="M60 5V11" transform={`rotate(${a} 60 60)`} stroke={acesa ? c.ponto : c.linha} strokeWidth={2.4} strokeLinecap="round" />;
+        })}
+        {tem('anel') ? <Path d={arco(-ABERTURA, Math.max(-ABERTURA + 1, angulo), 45)} fill="none" stroke={c.ponto} strokeWidth={2.4} strokeLinecap="round" /> : null}
+        <Circle cx={60} cy={60} r={41} fill={`url(#${idTampa})`} />
+        <Path d="M60 26V35" transform={`rotate(${angulo} 60 60)`} stroke={ouro ? c.ouroTinta : c.ponto} strokeWidth={5} strokeLinecap="round" />
+        {tem('fones') ? (
+          <G>
+            <Path d="M13 58C13 6 107 6 107 58" fill="none" stroke={c.controle} strokeWidth={5} strokeLinecap="round" />
+            <Rect x={5} y={48} width={14} height={27} rx={7} fill={c.controle} />
+            <Rect x={101} y={48} width={14} height={27} rx={7} fill={c.controle} />
+          </G>
+        ) : null}
+        <Rosto expressao={expressao} tinta={olho} />
+      </Svg>
+    </View>
+  );
+}
 
-      <Rect x={35} y={84} width={11} height={8} rx={4} fill={c.mascote} />
-      <Rect x={54} y={84} width={11} height={8} rx={4} fill={c.mascote} />
-
-      {tem('anel') ? (
-        // Anel colorido: um gomo por fase, aceso até onde a track chegou.
-        CORES_FASE.map((cf, i) => {
-          const de = -ABERTURA + i * passo;
-          return (
-            <Path
-              key={cf}
-              d={arco(de + 1.5, de + passo - 1.5, 42)}
-              fill="none"
-              stroke={cf}
-              strokeWidth={5}
-              strokeLinecap="round"
-              opacity={de + passo / 2 <= angulo ? 1 : 0.3}
-            />
-          );
-        })
-      ) : (
-        <>
-          <Path d={arco(-ABERTURA, ABERTURA, 42)} fill="none" stroke={c.celula2} strokeWidth={5} strokeLinecap="round" />
-          {v > 0 ? <Path d={arco(-ABERTURA, angulo, 42)} fill="none" stroke={aceso} strokeWidth={5} strokeLinecap="round" /> : null}
-        </>
-      )}
-
-      {tem('leds')
-        ? Array.from({ length: 9 }, (_, i) => {
-            const p = ponto(-120 + i * 30, 48.5);
-            return <Circle key={i} cx={p.x} cy={p.y} r={1.9} fill={i / 8 <= v ? aceso : c.acao} opacity={i / 8 <= v ? 1 : 0.45} />;
-          })
-        : null}
-
-      <Circle cx={50} cy={52} r={35} fill={c.mascote} stroke={c.linha} strokeWidth={1} />
-      <Circle cx={50} cy={52} r={28} fill={tampa} />
-      <Ellipse cx={50} cy={33} rx={13} ry={4.5} fill="#FFFFFF" opacity={tem('ouro') ? 0.6 : 0.45} />
-      <Line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke={tem('ouro') ? c.mascoteOlho : aceso} strokeWidth={4.2} strokeLinecap="round" />
-      <Circle cx={37.5} cy={58} r={3.4} fill={c.bochecha} />
-      <Circle cx={62.5} cy={58} r={3.4} fill={c.bochecha} />
-      <G>
-        {expressao === 'feliz' ? (
-          <>
-            <Path d="M39.5 52.5q3.5-5 7 0M53.5 52.5q3.5-5 7 0" fill="none" stroke={olho} strokeWidth={3} strokeLinecap="round" />
-            <Path d="M44 58.5q6 7.5 12 0z" fill={olho} stroke={olho} strokeWidth={1.5} strokeLinejoin="round" />
-          </>
-        ) : expressao === 'calmo' ? (
-          <>
-            <Path d="M39.5 51.5h7M53.5 51.5h7" stroke={olho} strokeWidth={3} strokeLinecap="round" />
-            <Path d="M46.5 59.5q3.5 3 7 0" fill="none" stroke={olho} strokeWidth={2.6} strokeLinecap="round" />
-          </>
-        ) : (
-          <>
-            <Ellipse cx={43} cy={51} rx={3.2} ry={4} fill={olho} />
-            <Ellipse cx={57} cy={51} rx={3.2} ry={4} fill={olho} />
-            <Circle cx={44.2} cy={49.6} r={1.1} fill="#FFFFFF" />
-            <Circle cx={58.2} cy={49.6} r={1.1} fill="#FFFFFF" />
-            <Path d="M45.5 59q4.5 4 9 0" fill="none" stroke={olho} strokeWidth={2.6} strokeLinecap="round" />
-          </>
-        )}
-      </G>
-    </Svg>
+function Rosto({ expressao, tinta }: { expressao: Expressao; tinta: string }) {
+  const traco = { fill: 'none', stroke: tinta, strokeWidth: 3.4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+  if (expressao === 'feliz') return <Path d="M45 60q4.5-6 9 0M66 60q4.5-6 9 0M52 68.5q8 8 16 0" {...traco} />;
+  if (expressao === 'calmo') return <Path d="M45 59h9M66 59h9M55 70q5 3 10 0" {...traco} />;
+  return (
+    <G>
+      <Ellipse cx={49.5} cy={58} rx={3.6} ry={4.6} fill={tinta} />
+      <Ellipse cx={70.5} cy={58} rx={3.6} ry={4.6} fill={tinta} />
+      <Path d="M54 69q6 5 12 0" {...traco} />
+    </G>
   );
 }
