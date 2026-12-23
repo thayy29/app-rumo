@@ -1,10 +1,11 @@
 import { and, eq, isNull } from 'drizzle-orm';
 
+import type { Fase } from '@/base';
 import { db, schema } from '@/data/db';
 import type { ModoBloco } from '@/data/schema';
 import { efeitoNaTarefa, reparoDiaDificil } from '@/domain/fechamento';
 import { limparOndeParei, pausar, restanteMs, retomar } from '@/domain/timer';
-import { atualizarFase } from '@/features/track';
+import { atualizarFase, faseDaTrack } from '@/features/track';
 import { novoId } from '@/platform/id';
 import { agendarFimDoBloco, cancelar } from '@/platform/notificacoes';
 
@@ -84,9 +85,10 @@ export async function pausarOuRetomar(): Promise<void> {
 // Fecha o bloco. "Terminei" no bloco completo conclui a tarefa. No dia difícil (versão feia),
 // o dia conta, mas a tarefa continua aberta com o pedaço feito anotado: o resto fica para a
 // próxima sessão. Na retomada, "terminei" é o passo de volta. "Continua" guarda onde parou.
-export async function fecharBloco(entrada: { resposta: 'terminei' | 'continua'; ondeParei?: string }): Promise<void> {
+// Devolve a entrega que este bloco completou, ou null se a track continua na mesma.
+export async function fecharBloco(entrada: { resposta: 'terminei' | 'continua'; ondeParei?: string }): Promise<Fase | null> {
   const b = blocoAberto();
-  if (!b) return;
+  if (!b) return null;
   const agora = Date.now();
   const nota = limparOndeParei(entrada.ondeParei ?? '');
   db.transaction((tx) => {
@@ -100,8 +102,15 @@ export async function fecharBloco(entrada: { resposta: 'terminei' | 'continua'; 
       tx.update(tarefa).set({ ondeParei: efeito.ondeParei }).where(eq(tarefa.id, b.tarefaId)).run();
     }
   });
+  const daTarefa = faseDaTarefa(b.tarefaId);
   if (b.trackId) atualizarFase(b.trackId);
   await cancelar(b.notificacaoId).catch(() => undefined);
+  return daTarefa && b.trackId && faseDaTrack(b.trackId) !== daTarefa ? daTarefa : null;
+}
+
+function faseDaTarefa(tarefaId: string | null): Fase | null {
+  if (!tarefaId) return null;
+  return db.select({ fase: tarefa.fase }).from(tarefa).where(eq(tarefa.id, tarefaId)).get()?.fase ?? null;
 }
 
 // Começou sem querer: sai do bloco sem contar nada.

@@ -82,7 +82,7 @@ export function atualizarFase(trackId: string): void {
 
 // Só a fase em que a track está pode ser editada; as outras são para ver o progresso.
 // A fase só anda para a frente: parte da fase gravada na track (criar já adiantada pula as anteriores).
-function faseDaTrack(trackId: string): Fase | null {
+export function faseDaTrack(trackId: string): Fase | null {
   const t = db.select({ faseAtual: track.faseAtual }).from(track).where(eq(track.id, trackId)).get();
   if (!t) return null;
   const tarefas = db.select().from(tarefa).where(eq(tarefa.trackId, trackId)).all();

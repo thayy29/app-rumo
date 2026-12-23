@@ -3,20 +3,22 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { FASE } from '@/base';
+import { FASE, type Fase as Entrega } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
 import { passoDoDiaDificil } from '@/domain/fechamento';
 import { acabou, formatar, fracaoCumprida, LIMITE_ONDE_PAREI, restanteMs } from '@/domain/timer';
 import { consultaBlocoAberto, descartarBloco, fecharBloco, pausarOuRetomar } from '@/features/bloco';
-import { escolherTrack } from '@/features/track';
+import { escolherTrack, faseDaTrack } from '@/features/track';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { confirmar } from '@/platform/confirmar';
 import { Botao, BotaoCircular, Campo, Cartao, Destaque, Fala, Secao, Tela } from '@/ui/componentes';
 import { EtiquetaFase } from '@/ui/estudio';
 import { ondaDaTrack } from '@/ui/ondaDaTrack';
+import { PassosDaEntrega } from '@/ui/PassosDaEntrega';
 import { espaco, RESPIRO, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 import { Onda, Visor } from '@/ui/Visor';
+import { voltarOuHoje } from '@/ui/voltar';
 
 type Fase = 'rodando' | 'fechando' | 'onde-parei';
 
@@ -30,8 +32,9 @@ export default function Foco() {
   const [agora, setAgora] = useState(() => Date.now());
   const [fase, setFase] = useState<Fase>('rodando');
   const [nota, setNota] = useState('');
-  const [verPassos, setVerPassos] = useState(false);
+  const [verPassos, setVerPassos] = useState(true);
   const avisou = useRef(false);
+  const fechou = useRef(false); // quem fechou por aqui já decidiu a próxima tela
 
   const pausado = b?.pausadoEm != null;
   const terminouTempo = b ? acabou(b, agora) : false;
@@ -53,7 +56,7 @@ export default function Foco() {
 
   // Sem bloco aberto (fechado ou descartado), volta para o Hoje.
   useEffect(() => {
-    if (!b) router.replace('/hoje');
+    if (!b && !fechou.current) voltarOuHoje();
   }, [b]);
 
   // O bloco é de uma track: abrir o Foco traz essa track para o Hoje, para o tempo, o BPM e a
@@ -74,8 +77,7 @@ export default function Foco() {
   function voltar() {
     if (faseAtual === 'onde-parei') return setFase('fechando');
     if (faseAtual === 'fechando' && !terminouTempo) return setFase('rodando');
-    if (router.canGoBack()) router.back();
-    else router.replace('/hoje');
+    voltarOuHoje();
   }
 
   const topo = (
@@ -85,7 +87,12 @@ export default function Foco() {
   );
 
   async function terminei() {
-    await fecharBloco({ resposta: 'terminei' });
+    const trackId = b?.trackId;
+    fechou.current = true;
+    const entrega: Entrega | null = await fecharBloco({ resposta: 'terminei' });
+    // Completou uma entrega: mostra o avanço e o que vem. Depois da última, quem conclui é o Hoje.
+    if (entrega && trackId && faseDaTrack(trackId) !== null) router.replace({ pathname: '/entrega-feita', params: { fase: entrega } });
+    else voltarOuHoje();
   }
 
   async function salvarOndeParei() {
@@ -119,7 +126,7 @@ export default function Foco() {
         {topo}
         <View style={{ flex: 1, justifyContent: 'center', gap: espaco.xl }}>
           <View style={{ alignItems: 'center', gap: 14 }}>
-            {b.fase ? <EtiquetaFase fase={b.fase} texto={b.modo === 'feia' ? 'Versão feia' : b.modo === 'retomada' ? 'Volta de 10 min' : undefined} /> : null}
+            {b.fase ? <EtiquetaFase fase={b.fase} texto={b.modo === 'feia' ? 'Dia difícil · 10 min' : b.modo === 'retomada' ? 'Volta de 10 min' : undefined} /> : null}
             <Text style={[tipo.titulo2, { color: c.texto, textAlign: 'center' }]}>{passo}</Text>
             {b.modo === 'feia' ? <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>da tarefa: {tarefa}</Text> : null}
             {b.modo === 'completo' && b.prontoQuando ? (
@@ -157,14 +164,7 @@ export default function Foco() {
             >
               <Text style={[tipo.botao, { color: c.destaque }]}>{verPassos ? 'Esconder os passos' : 'Ver os passos'}</Text>
             </Pressable>
-            {verPassos
-              ? FASE[b.fase].passos.map((p, i) => (
-                  <Text key={p} style={[tipo.subtitulo, { color: c.texto }]}>
-                    <Destaque>{i + 1}. </Destaque>
-                    {p}
-                  </Text>
-                ))
-              : null}
+            {verPassos ? <PassosDaEntrega fase={b.fase} /> : null}
           </View>
         ) : null}
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 24 }}>
@@ -184,19 +184,19 @@ export default function Foco() {
       <Tela
         rodape={
           <>
-            <Botao onPress={terminei}>{b.modo === 'retomada' ? 'Fiz o passo de volta' : b.modo === 'feia' ? 'Fiz o dia difícil' : 'Terminei a tarefa'}</Botao>
+            <Botao onPress={terminei}>{b.modo === 'retomada' ? 'Fiz o passo de volta' : b.modo === 'feia' ? 'Fiz o dia difícil' : 'Sim, está pronto'}</Botao>
             <Botao tipo="texto" onPress={() => setFase('onde-parei')}>
-              Ainda não terminei
+              {b.modo === 'completo' ? 'Ainda não: anotar onde parei' : 'Ainda não terminei'}
             </Botao>
           </>
         }
       >
         {topo}
         <Fala>
-          {terminouTempo ? 'Bloco feito.' : 'Boa.'} <Destaque>{b.modo === 'retomada' ? 'Você voltou.' : 'E a tarefa?'}</Destaque>
+          {terminouTempo ? 'Bloco feito.' : 'Boa.'} <Destaque>{b.modo === 'retomada' ? 'Você voltou.' : 'Está pronto?'}</Destaque>
         </Fala>
         <Cartao estilo={{ gap: 6, paddingVertical: 18 }}>
-          <Text style={[tipo.secao, { color: c.apoio }]}>{b.modo === 'retomada' ? 'Passo de volta' : 'Sua tarefa'}</Text>
+          <Text style={[tipo.secao, { color: c.apoio }]}>{b.modo === 'retomada' ? 'Passo de volta' : 'O que você ia fazer'}</Text>
           <Text style={[tipo.corpoForte, { color: c.texto }]}>{passo}</Text>
           {b.modo === 'completo' && b.prontoQuando ? <Text style={[tipo.subtitulo, { color: c.apoio }]}>Pronto quando: {b.prontoQuando}</Text> : null}
         </Cartao>
