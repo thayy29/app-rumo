@@ -1,45 +1,64 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { ETAPAS, FASE, FASES, type Fase } from '@/base';
+import { FASE, FASES, type Fase } from '@/base';
 
-import { Grupo, Secao } from './componentes';
-import { Numero, Separador } from './estudio';
-import { espaco, tipo } from './tokens';
+import { Cartao, Rotulo } from './componentes';
+import { Numero } from './estudio';
+import { Toque } from './Toque';
+import { espaco, raio, tipo } from './tokens';
 import { useCores } from './useCores';
 
-// As 10 entregas por extenso: quem nunca viu o método escolhe pelo que já tem pronto,
-// não por um número.
+const COLUNAS: { titulo: string; fases: readonly Fase[] }[] = [
+  { titulo: 'Produção', fases: FASES.slice(0, 5) },
+  { titulo: 'Mix e final', fases: FASES.slice(5) },
+];
+
+// As 10 entregas numa tela só: produção à esquerda, mix e final à direita. O que a escolhida
+// entrega aparece embaixo, para quem nunca viu o método reconhecer onde a música está.
 export function EscolhaDeEntrega({ valor, aoEscolher }: { valor: Fase; aoEscolher: (f: Fase) => void }) {
   const c = useCores();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel="Primeira entrega que falta" style={{ gap: espaco.xl }}>
-      {ETAPAS.map((e) => (
-        <Secao key={e} titulo={e}>
-          <Grupo>
-            {FASES.filter((f) => FASE[f].etapa === e).map((f, i) => {
+    <View style={{ gap: espaco.l }}>
+      <View accessibilityRole="radiogroup" accessibilityLabel="Primeira entrega que falta" style={{ flexDirection: 'row', gap: espaco.m }}>
+        {COLUNAS.map((col) => (
+          <View key={col.titulo} style={{ flex: 1, gap: 10 }}>
+            <Rotulo>{col.titulo}</Rotulo>
+            {col.fases.map((f) => {
               const ativa = f === valor;
               return (
-                <View key={f}>
-                  {i > 0 ? <Separador recuo={64} /> : null}
-                  <Pressable
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: ativa }}
-                    accessibilityLabel={`${FASE[f].numero}, ${FASE[f].nome}: ${FASE[f].entrega}`}
-                    onPress={() => aoEscolher(f)}
-                    style={({ pressed }) => ({ flexDirection: 'row', gap: espaco.m, paddingVertical: 12, paddingHorizontal: 20, backgroundColor: pressed || ativa ? c.linha : 'transparent' })}
-                  >
-                    <Numero aceso={ativa}>{FASE[f].numero}</Numero>
-                    <View style={{ flex: 1 }}>
-                      <Text style={[tipo.corpoForte, { color: c.texto }]}>{FASE[f].nome}</Text>
-                      <Text style={[tipo.nota, { color: ativa ? c.texto : c.apoio }]}>{FASE[f].entrega}</Text>
-                    </View>
-                  </Pressable>
-                </View>
+                <Toque
+                  key={f}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: ativa }}
+                  accessibilityLabel={`${FASE[f].numero}, ${FASE[f].nome}: ${FASE[f].entrega}`}
+                  onPress={() => aoEscolher(f)}
+                  estilo={({ apertado }) => ({
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: espaco.s,
+                    minHeight: 48,
+                    paddingHorizontal: 8,
+                    borderRadius: raio.campo,
+                    borderWidth: 1.5,
+                    borderColor: ativa ? c.ponto : 'transparent',
+                    backgroundImage: ativa ? undefined : c.face,
+                    boxShadow: ativa || apertado ? c.dentro : c.sobe,
+                  })}
+                >
+                  <Numero aceso={ativa}>{FASE[f].numero}</Numero>
+                  <Text numberOfLines={1} style={[tipo.subtitulo, { color: c.texto, flex: 1, fontWeight: ativa ? '600' : '400' }]}>
+                    {FASE[f].nome}
+                  </Text>
+                </Toque>
               );
             })}
-          </Grupo>
-        </Secao>
-      ))}
+          </View>
+        ))}
+      </View>
+      <Cartao estilo={{ gap: 2, paddingVertical: 14 }}>
+        <Text style={[tipo.nota, { color: c.apoio }]}>O que falta em {FASE[valor].nome}</Text>
+        <Text style={[tipo.subtitulo, { color: c.texto }]}>{FASE[valor].entrega}</Text>
+      </Cartao>
     </View>
   );
 }

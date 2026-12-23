@@ -7,6 +7,7 @@ import { Simbolo, type NomeSimbolo } from '@/ui/Simbolo';
 import { ALTURA_MENU, useDentroDeAba } from './aba';
 import { somar, useMargens } from './margens';
 import { Toque, type BotaoRef } from './Toque';
+import { useTelaBaixa } from './telaBaixa';
 import { espaco, raio, RESPIRO, tipo } from './tokens';
 import { useCores, useTema } from './useCores';
 
@@ -34,8 +35,9 @@ export function Tela({
   // Nas abas, sobra espaço embaixo para o menu flutuante.
   const base = useDentroDeAba() ? somar(margens.base, ALTURA_MENU + espaco.s) : margens.base;
   const [alturaRodape, setAlturaRodape] = useState(0);
-  const conteudo = { paddingHorizontal: espaco.l, gap: RESPIRO, width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
-  const respiroTopo = somar(topo, espaco.l);
+  const baixa = useTelaBaixa();
+  const conteudo = { paddingHorizontal: espaco.l, gap: baixa ? espaco.m : RESPIRO, width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
+  const respiroTopo = somar(topo, baixa ? espaco.s : espaco.l);
   const respiroBase = rodape ? alturaRodape + espaco.s : somar(base, espaco.xl);
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.fundo }}>
@@ -160,12 +162,14 @@ export function Botao({
 }
 
 // Botão de ícone (voltar, somar), sempre com nome acessível.
-export function BotaoCircular({ simbolo, rotulo, onPress, tamanho = 52 }: { simbolo: NomeSimbolo; rotulo: string; onPress: () => void; tamanho?: number }) {
+export function BotaoCircular({ simbolo, rotulo, onPress, tamanho = 52, desabilitado = false }: { simbolo: NomeSimbolo; rotulo: string; onPress: () => void; tamanho?: number; desabilitado?: boolean }) {
   const c = useCores();
   return (
     <Toque
       accessibilityRole="button"
       accessibilityLabel={rotulo}
+      accessibilityState={{ disabled: desabilitado }}
+      disabled={desabilitado}
       onPress={onPress}
       estilo={({ apertado, emCima }) => ({
         width: tamanho,
@@ -174,6 +178,7 @@ export function BotaoCircular({ simbolo, rotulo, onPress, tamanho = 52 }: { simb
         alignItems: 'center',
         justifyContent: 'center',
         backgroundImage: c.face,
+        opacity: desabilitado ? 0.35 : 1,
         boxShadow: apertado ? c.aperta : emCima ? c.sobeMais : c.sobe,
       })}
     >

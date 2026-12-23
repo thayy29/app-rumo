@@ -80,12 +80,7 @@ export default function Tracks() {
   return (
     <Tela
       rodape={
-        <>
-          <Botao onPress={() => router.push('/nova-track')}>Nova track</Botao>
-          <Botao tipo="texto" onPress={() => router.push({ pathname: '/diagnostico', params: { para: 'nova' } })}>
-            Já tenho uma track: onde estou?
-          </Botao>
-        </>
+        <Botao onPress={() => router.push('/nova-track')}>Nova track</Botao>
       }
     >
       <Topo titulo="Tracks" apoio="Alterne pela etapa que quer fazer hoje." />

@@ -112,51 +112,32 @@ export function Passos({ valor, aoMudar, min, max, rotulo, sufixo }: { valor: nu
   );
 }
 
-// Uma tarefa na trilha: o círculo marca feita; o resto mostra o que é.
-export function LinhaTarefa({
-  texto,
-  detalhe,
-  feita,
-  aoMarcar,
-  marcador = 'check',
-  direita,
-  somenteLeitura = false,
-}: {
-  texto: string;
-  detalhe?: string | null;
-  feita: boolean;
-  aoMarcar: () => void;
-  marcador?: 'check' | 'escolha';
-  direita?: ReactNode;
-  somenteLeitura?: boolean;
-}) {
+// O círculo que marca algo como feito.
+export function Marca({ feita, rotulo, aoMarcar, somenteLeitura = false }: { feita: boolean; rotulo: string; aoMarcar: () => void; somenteLeitura?: boolean }) {
   const c = useCores();
-  const rotulo = marcador === 'escolha' ? (feita ? 'Tirar da track' : 'Escolher para a track') : feita ? 'Desmarcar' : 'Marcar como feita';
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: espaco.m, paddingVertical: 12, paddingHorizontal: 20 }}>
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: feita, disabled: somenteLeitura }}
-        accessibilityLabel={somenteLeitura ? `${feita ? 'Feita' : 'Pendente'}: ${texto}` : `${rotulo}: ${texto}`}
-        hitSlop={10}
-        disabled={somenteLeitura}
-        onPress={aoMarcar}
-        style={{
-          width: 28,
-          height: 28,
-          borderRadius: marcador === 'escolha' ? 10 : 14,
-          borderWidth: 1.5,
-          borderColor: feita ? c.acao : c.controle,
-          backgroundColor: feita ? c.acao : 'transparent',
-          opacity: somenteLeitura ? 0.6 : 1,
-          alignItems: 'center',
-          justifyContent: 'center',
-          }}
-      >
-        {feita ? <Simbolo name="checkmark" size={15} weight="bold" tintColor={c.acaoTexto} /> : null}
-      </Pressable>
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: feita, disabled: somenteLeitura }}
+      accessibilityLabel={rotulo}
+      hitSlop={10}
+      disabled={somenteLeitura}
+      onPress={aoMarcar}
+      style={{ width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, borderColor: feita ? c.acao : c.controle, backgroundColor: feita ? c.acao : 'transparent', opacity: somenteLeitura ? 0.6 : 1, alignItems: 'center', justifyContent: 'center' }}
+    >
+      {feita ? <Simbolo name="checkmark" size={15} weight="bold" tintColor={c.acaoTexto} /> : null}
+    </Pressable>
+  );
+}
+
+// Uma tarefa da entrega: o círculo marca feita; o resto mostra o que é.
+export function LinhaTarefa({ texto, detalhe, feita, aoMarcar, direita, somenteLeitura }: { texto: string; detalhe?: string | null; feita: boolean; aoMarcar: () => void; direita?: ReactNode; somenteLeitura?: boolean }) {
+  const c = useCores();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.m, paddingVertical: 10, paddingHorizontal: 20 }}>
+      <Marca feita={feita} rotulo={texto} aoMarcar={aoMarcar} somenteLeitura={somenteLeitura} />
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[tipo.subtitulo, { color: feita && marcador === 'check' ? c.apoio : c.texto, textDecorationLine: feita && marcador === 'check' ? 'line-through' : 'none' }]}>{texto}</Text>
+        <Text style={[tipo.subtitulo, { color: feita ? c.apoio : c.texto, textDecorationLine: feita ? 'line-through' : 'none' }]}>{texto}</Text>
         {detalhe ? <Text style={[tipo.nota, { color: c.apoio }]}>{detalhe}</Text> : null}
       </View>
       {direita}
@@ -170,27 +151,23 @@ export function Separador({ recuo = 20 }: { recuo?: number }) {
   return <View style={{ height: 1, backgroundColor: c.linha, opacity: 0.6, marginLeft: recuo, marginRight: 20 }} />;
 }
 
-// Topo das telas: voltar em botão de ícone e um título em Tilt Neon.
+// Topo das telas: voltar, título e etapa na mesma linha, para sobrar tela para o conteúdo.
 export function Topo({ titulo, apoio, aoVoltar, passo }: { titulo: string; apoio?: string; aoVoltar?: () => void; passo?: string }) {
   const c = useCores();
   return (
-    <View style={{ gap: espaco.l }}>
-      {aoVoltar ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <BotaoCircular simbolo="chevron.left" rotulo="Voltar" onPress={aoVoltar} />
-          {passo ? <Etiqueta>{passo}</Etiqueta> : null}
-        </View>
-      ) : null}
-      <View style={{ gap: espaco.xs }}>
-        <Text accessibilityRole="header" style={[tipo.tituloGrande, { color: c.texto }]}>
+    <View style={{ gap: espaco.s }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.m }}>
+        {aoVoltar ? <BotaoCircular simbolo="chevron.left" rotulo="Voltar" tamanho={44} onPress={aoVoltar} /> : null}
+        <Text accessibilityRole="header" numberOfLines={1} style={[aoVoltar ? tipo.titulo1 : tipo.tituloGrande, { color: c.texto, flex: 1 }]}>
           {titulo}
         </Text>
-        {apoio ? (
-          <Text style={[tipo.subtitulo, { color: c.apoio }]} numberOfLines={1}>
-            {apoio}
-          </Text>
-        ) : null}
+        {passo ? <Etiqueta>{passo}</Etiqueta> : null}
       </View>
+      {apoio ? (
+        <Text style={[tipo.subtitulo, { color: c.apoio }]} numberOfLines={2}>
+          {apoio}
+        </Text>
+      ) : null}
     </View>
   );
 }

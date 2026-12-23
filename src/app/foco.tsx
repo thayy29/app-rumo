@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { FASE, type Fase as Entrega } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
@@ -14,7 +14,7 @@ import { confirmar } from '@/platform/confirmar';
 import { Botao, BotaoCircular, Campo, Cartao, Destaque, Fala, Secao, Tela } from '@/ui/componentes';
 import { EtiquetaFase } from '@/ui/estudio';
 import { ondaDaTrack } from '@/ui/ondaDaTrack';
-import { PassosDaEntrega } from '@/ui/PassosDaEntrega';
+import { PassoAPasso } from '@/ui/PassosDaEntrega';
 import { espaco, RESPIRO, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 import { Onda, Visor } from '@/ui/Visor';
@@ -32,7 +32,7 @@ export default function Foco() {
   const [agora, setAgora] = useState(() => Date.now());
   const [fase, setFase] = useState<Fase>('rodando');
   const [nota, setNota] = useState('');
-  const [verPassos, setVerPassos] = useState(true);
+  const [indice, setIndice] = useState(0); // passo que está na tela
   const avisou = useRef(false);
   const fechou = useRef(false); // quem fechou por aqui já decidiu a próxima tela
 
@@ -82,7 +82,7 @@ export default function Foco() {
 
   const topo = (
     <View style={{ flexDirection: 'row' }}>
-      <BotaoCircular simbolo="chevron.left" rotulo={faseAtual === 'rodando' || terminouTempo ? 'Voltar ao Hoje' : 'Voltar'} onPress={voltar} />
+      <BotaoCircular simbolo="chevron.left" rotulo={terminouTempo ? 'Voltar ao Hoje' : 'Voltar'} onPress={voltar} />
     </View>
   );
 
@@ -123,50 +123,35 @@ export default function Foco() {
           </View>
         }
       >
-        {topo}
-        <View style={{ flex: 1, justifyContent: 'center', gap: espaco.xl }}>
-          <View style={{ alignItems: 'center', gap: 14 }}>
-            {b.fase ? <EtiquetaFase fase={b.fase} texto={b.modo === 'feia' ? 'Dia difícil · 10 min' : b.modo === 'retomada' ? 'Volta de 10 min' : undefined} /> : null}
-            <Text style={[tipo.titulo2, { color: c.texto, textAlign: 'center' }]}>{passo}</Text>
-            {b.modo === 'feia' ? <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>da tarefa: {tarefa}</Text> : null}
-            {b.modo === 'completo' && b.prontoQuando ? (
-              <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>
-                <Destaque>Pronto quando: </Destaque>
-                {b.prontoQuando}
-              </Text>
-            ) : null}
-          </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <BotaoCircular simbolo="chevron.left" rotulo="Voltar ao Hoje" tamanho={44} onPress={voltar} />
+          {b.fase ? <EtiquetaFase fase={b.fase} texto={b.modo === 'feia' ? 'Dia difícil · 10 min' : b.modo === 'retomada' ? 'Volta de 10 min' : undefined} /> : null}
+        </View>
+        <View style={{ flex: 1, justifyContent: 'center', gap: espaco.l }}>
+          <Text style={[tipo.titulo2, { color: c.texto, textAlign: 'center' }]}>{passo}</Text>
+          {b.modo === 'feia' ? <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>da tarefa: {tarefa}</Text> : null}
           {b.ondeParei ? (
-            <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>Você tinha parado em: {b.ondeParei}</Text>
+            <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]} numberOfLines={2}>
+              Você tinha parado em: {b.ondeParei}
+            </Text>
           ) : null}
           {/* O visor da sessão: o tempo e a onda do arranjo desta track, acesa até onde você chegou. */}
           <Visor legenda={[pausado ? 'pausado' : `${Math.round(fracaoCumprida(b, agora) * 100)}%`, track ? `${track.bpm} BPM` : '']}>
-          <Text
-            accessibilityRole="timer"
-            accessibilityLabel={`${Math.ceil(restante / 60000)} minutos restantes${pausado ? ', pausado' : ''}`}
-            style={[tipo.relogio, { color: pausado ? c.sobreVisorApoio : c.sobreVisor, textAlign: 'center', marginBottom: espaco.s }]}
-          >
-            {formatar(restante)}
-          </Text>
-          <Onda trechos={track ? ondaDaTrack(track).trechos : []} fracao={fracaoCumprida(b, agora)} />
-          </Visor>
-          <Text style={[tipo.nota, { color: c.apoio, textAlign: 'center' }]}>
-            {pausado ? 'Pausado. O tempo espera por você.' : b.fase && b.modo === 'completo' ? `Limite: ${FASE[b.fase].limite}` : 'Pode ficar feio. Feito conta mais que perfeito.'}
-          </Text>
-        </View>
-        {b.fase && b.modo === 'completo' ? (
-          <View style={{ gap: 8 }}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: verPassos }}
-              onPress={() => setVerPassos((v) => !v)}
-              style={{ minHeight: 44, justifyContent: 'center', alignItems: 'center' }}
+            <Text
+              accessibilityRole="timer"
+              accessibilityLabel={`${Math.ceil(restante / 60000)} minutos restantes${pausado ? ', pausado' : ''}`}
+              style={[tipo.relogio, { color: pausado ? c.sobreVisorApoio : c.sobreVisor, textAlign: 'center' }]}
             >
-              <Text style={[tipo.botao, { color: c.destaque }]}>{verPassos ? 'Esconder os passos' : 'Ver os passos'}</Text>
-            </Pressable>
-            {verPassos ? <PassosDaEntrega fase={b.fase} /> : null}
-          </View>
-        ) : null}
+              {formatar(restante)}
+            </Text>
+            <Onda trechos={track ? ondaDaTrack(track).trechos : []} fracao={fracaoCumprida(b, agora)} />
+          </Visor>
+          {b.fase && b.modo === 'completo' ? (
+            <PassoAPasso fase={b.fase} prontoQuando={b.prontoQuando} indice={indice} aoMudar={setIndice} />
+          ) : (
+            <Text style={[tipo.nota, { color: c.apoio, textAlign: 'center' }]}>Pode ficar feio. Feito conta mais que perfeito.</Text>
+          )}
+        </View>
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 24 }}>
           <Botao tipo="texto" onPress={() => router.push('/travei')}>
             Travei

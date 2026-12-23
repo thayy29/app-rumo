@@ -1,4 +1,5 @@
 import { AUTOMACOES } from './automacoes';
+import { COMO_FUNCIONA } from './comoFunciona';
 import { ESTILO } from './estilos';
 import { FASE } from './fases';
 import { PREPARO } from './preparo';
@@ -8,7 +9,7 @@ import { TAREFAS_BASE } from './tarefas';
 import { REGRAS, SINTOMAS } from './travei';
 
 export * from './tipos';
-export { AUTOMACOES, ESTILO, FASE, PREPARO, RECURSO, REGRAS, SECAO, SINTOMAS };
+export { AUTOMACOES, COMO_FUNCIONA, ESTILO, FASE, PREPARO, RECURSO, REGRAS, SECAO, SINTOMAS };
 
 // A base inteira, já na ordem das entregas.
 export const TAREFAS = TAREFAS_BASE;
