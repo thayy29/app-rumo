@@ -39,8 +39,17 @@ export function consultaTrackAtiva() {
   return db.select().from(track).where(isNull(track.arquivadaEm)).orderBy(desc(track.escolhidaEm)).limit(1);
 }
 
+export function trackAberta() {
+  return consultaTrackAtiva().get();
+}
+
 export function consultaTracks() {
   return db.select().from(track).where(isNull(track.arquivadaEm)).orderBy(desc(track.escolhidaEm));
+}
+
+// Todas, com as guardadas: a aba Tracks e a troca de vaga.
+export function consultaTodasAsTracks() {
+  return db.select().from(track).orderBy(desc(track.escolhidaEm));
 }
 
 export function existeTrack(): boolean {
@@ -61,10 +70,6 @@ export function consultaUltimoBloco(trackId: string) {
 
 export function escolherTrack(trackId: string): void {
   db.update(track).set({ escolhidaEm: Date.now() }).where(eq(track.id, trackId)).run();
-}
-
-export function arquivarTrack(trackId: string): void {
-  db.update(track).set({ arquivadaEm: Date.now() }).where(eq(track.id, trackId)).run();
 }
 
 // Recalcula a fase da track depois de qualquer mudança nas tarefas. Fim da fase 8: terminada.

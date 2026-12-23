@@ -3,26 +3,33 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ESTILO, FASE } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
-import { consultaTracks, escolherTrack } from '@/features/track';
+import { LIMITE_EM_ANDAMENTO, separarTracks, temVaga } from '@/domain/tracks';
+import { retomarTrack } from '@/features/guardar';
+import { consultaTodasAsTracks, escolherTrack } from '@/features/track';
 import { Botao, Grupo, Secao, Tela } from '@/ui/componentes';
 import { Numero, Separador, Topo } from '@/ui/estudio';
 import { Simbolo } from '@/ui/Simbolo';
 import { espaco, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 
-type Linha = ReturnType<typeof consultaTracks>['_']['result'][number];
+type Linha = ReturnType<typeof consultaTodasAsTracks>['_']['result'][number];
 
 // Aba Tracks (FR-030): a pessoa escolhe em qual track trabalhar agora. A escolhida abre no Hoje;
 // as outras ficam paradas onde estavam, sem perder nada.
 export default function Tracks() {
   const c = useCores();
-  const { data: tracks } = useAoVivo(consultaTracks());
-  const aberta = tracks[0]?.id;
-  const emAndamento = tracks.filter((t) => t.terminadaEm === null);
-  const noAr = tracks.filter((t) => t.terminadaEm !== null);
+  const { data: tracks } = useAoVivo(consultaTodasAsTracks());
+  const { emAndamento, guardadas, noAr } = separarTracks(tracks);
+  const aberta = tracks.find((t) => t.arquivadaEm === null)?.id;
 
   function abrir(id: string) {
-    escolherTrack(id);
+    if (guardadas.some((t) => t.id === id)) {
+      if (!temVaga(emAndamento.length)) {
+        router.push({ pathname: '/guardar', params: { retomar: id } });
+        return;
+      }
+      retomarTrack(id);
+    } else escolherTrack(id);
     router.navigate('/hoje');
   }
 
@@ -49,7 +56,7 @@ export default function Tracks() {
                     {t.nome}
                   </Text>
                   <Text style={[tipo.nota, { color: c.apoio }]} numberOfLines={1}>
-                    {terminada ? `${ESTILO[t.estilo].nome} · no ar` : `${info.nome} · ${ESTILO[t.estilo].nome} · ${t.bpm} BPM`}
+                    {terminada ? `${ESTILO[t.estilo].nome} · no ar` : `Entrega ${info.numero} de 10 · ${info.nome}`}
                   </Text>
                 </View>
                 {atual ? <Simbolo name="checkmark" size={20} weight="semibold" tintColor={c.destaque} /> : <Simbolo name="chevron.right" size={16} weight="medium" tintColor={c.controle} />}
@@ -72,9 +79,12 @@ export default function Tracks() {
         </>
       }
     >
-      <Topo titulo="Tracks" apoio="A escolhida abre no Hoje." />
+      <Topo titulo="Tracks" apoio="Alterne pela etapa que quer fazer hoje." />
       {emAndamento.length > 0 ? (
-        <Secao titulo="Em andamento">{lista(emAndamento)}</Secao>
+        <Secao titulo={`Em andamento · ${emAndamento.length} de ${LIMITE_EM_ANDAMENTO}`}>{lista(emAndamento)}</Secao>
+      ) : null}
+      {guardadas.length > 0 ? (
+        <Secao titulo="Guardadas · toque para retomar">{lista(guardadas)}</Secao>
       ) : null}
       {noAr.length > 0 ? (
         <Secao titulo="No ar">{lista(noAr)}</Secao>

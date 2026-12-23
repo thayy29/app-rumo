@@ -20,5 +20,5 @@ export const REGRAS: readonly string[] = [
   'Uma entrega por vez: cerca de 1 hora, ou 2 blocos de 25 minutos.',
   'Prazo: 10 dias. No fim do prazo, exporte como estiver.',
   'Depois do pré-mix, o arranjo está congelado.',
-  'Uma música por vez. Ideias novas vão para a próxima.',
+  'Até 3 tracks em andamento. Alterne à vontade; para abrir outra, guarde uma.',
 ];
