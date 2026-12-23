@@ -1,9 +1,10 @@
 import { useRef, type ReactNode } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
-import { tipo } from './tokens';
+import { Toque } from './Toque';
+import { raio, tipo } from './tokens';
 import { useCores } from './useCores';
 
 const LARGURA = 96;
@@ -49,10 +50,15 @@ function Acao({ nome, deslocamento, onPress }: { nome: string; deslocamento: Sha
   // Entra junto com o dedo, encostada na linha, sem aparecer por baixo dela.
   const estilo = useAnimatedStyle(() => ({ transform: [{ translateX: LARGURA + deslocamento.value }] }));
   return (
-    <Animated.View style={[{ width: LARGURA }, estilo]}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Apagar ${nome}`} onPress={onPress} style={({ pressed }) => ({ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.erro, opacity: pressed ? 0.8 : 1 })}>
+    <Animated.View style={[{ width: LARGURA, justifyContent: 'center' }, estilo]}>
+      <Toque
+        accessibilityRole="button"
+        accessibilityLabel={`Apagar ${nome}`}
+        onPress={onPress}
+        estilo={({ apertado }) => ({ height: 44, width: LARGURA - 16, borderRadius: raio.pilula, alignItems: 'center', justifyContent: 'center', backgroundColor: c.texto, opacity: apertado ? 0.8 : 1 })}
+      >
         <Text style={[tipo.botao, { color: c.fundo }]}>Apagar</Text>
-      </Pressable>
+      </Toque>
     </Animated.View>
   );
 }

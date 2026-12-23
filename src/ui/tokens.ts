@@ -15,7 +15,6 @@ const claro = {
   acaoTexto: '#FFFFFF',
   destaque: '#1F45D6', // link e texto em destaque
   ponto: '#2B55F5', // luz, ponteiro, marcador
-  erro: '#B3261E',
   sucesso: '#1B6E3C',
   alerta: '#7A5200',
   // Visor: vidro escuro nos dois temas, só onde há música ou tempo.
@@ -61,7 +60,6 @@ const escuro: Cores = {
   acaoTexto: '#111829',
   destaque: '#8FA8FF',
   ponto: '#8FA8FF',
-  erro: '#FF8A80',
   sucesso: '#6FD195',
   alerta: '#E8B84A',
   visorFace: 'linear-gradient(165deg, #141B31, #070A14 70%)',

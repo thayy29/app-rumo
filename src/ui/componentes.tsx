@@ -114,7 +114,8 @@ export function Etiqueta({ children }: { children: ReactNode }) {
 
 type TipoBotao = 'principal' | 'secundario' | 'texto' | 'perigo';
 
-// Um principal por tela. Secundário para apoio; texto para ações leves; perigo para apagar.
+// Um principal por tela. Secundário para apoio; texto para ações leves; perigo para apagar: a tinta da
+// marca, que não se confunde com o azul de seguir (a identidade não tem vermelho).
 export function Botao({
   children,
   onPress,
@@ -135,7 +136,7 @@ export function Botao({
   refBotao?: Ref<BotaoRef>;
 }) {
   const c = useCores();
-  const cor = desabilitado ? c.apoio : { principal: c.acaoTexto, secundario: c.texto, texto: c.destaque, perigo: c.erro }[variante];
+  const cor = desabilitado ? c.apoio : { principal: c.acaoTexto, secundario: c.texto, texto: c.destaque, perigo: c.fundo }[variante];
   return (
     <Toque
       ref={refBotao}
@@ -150,6 +151,8 @@ export function Botao({
           ? { borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.controle }
           : variante === 'principal'
             ? { backgroundColor: c.acaoPressionada, backgroundImage: apertado || emCima ? undefined : c.acaoFace, boxShadow: apertado ? c.acaoAperta : c.brilho }
+            : variante === 'perigo'
+              ? { backgroundColor: c.texto, opacity: apertado ? 0.8 : 1 }
             : variante === 'texto'
               ? { boxShadow: apertado ? c.dentro : undefined }
               : { backgroundImage: c.face, boxShadow: apertado ? c.aperta : emCima ? c.sobeMais : c.sobe },
@@ -235,7 +238,7 @@ export function Campo({ multiline, style, ...props }: TextInputProps) {
 // Aviso (t-note): o que aconteceu e o que dá para fazer. O texto explica mesmo sem a cor.
 export function Aviso({ tom, titulo, children, acao }: { tom: 'alerta' | 'erro'; titulo?: string; children: ReactNode; acao?: { texto: string; onPress: () => void } }) {
   const c = useCores();
-  const cor = tom === 'erro' ? c.erro : c.alerta;
+  const cor = tom === 'erro' ? c.texto : c.alerta;
   return (
     <View
       accessibilityRole="alert"
