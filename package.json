@@ -33,6 +33,7 @@
   "devDependencies": {
     "@react-native/jest-preset": "0.88.1",
     "@types/jest": "^29.5.14",
+    "@types/node": "^22.20.8",
     "@types/react": "~19.2.2",
     "@types/sql.js": "^1.16.1",
     "babel-plugin-inline-import": "^3.0.0",

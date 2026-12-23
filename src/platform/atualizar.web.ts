@@ -16,6 +16,7 @@ async function verificar() {
     if (!resposta.ok) return;
     const { versao } = (await resposta.json()) as { versao?: string };
     if (!versao || versao === VERSAO) return;
+    if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName ?? '')) return; // escrevendo: fica para a próxima vez
     if (sessionStorage.getItem(CHAVE) === versao) return; // já tentou nesta sessão: não entra em loop
     sessionStorage.setItem(CHAVE, versao);
     window.location.replace(`${base}/?v=${encodeURIComponent(versao)}`);

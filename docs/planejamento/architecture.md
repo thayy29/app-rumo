@@ -111,6 +111,7 @@ Regra de dependência (TRAVADO): `app → features → (domain, data, platform)`
 | ADR-019 | Ler o projeto do Ableton (.als) no aparelho, só leitura (integração nível B) | Proposed (v2) | FR-028, NFR-005 |
 | ADR-020 | Tema de estúdio, cor por fase e mascote Knob | Substituída em parte pela ADR-021 | NFR-006 |
 | ADR-021 | Identidade th como base, Knob como personalidade | Accepted | NFR-006 |
+| ADR-022 | Atualizações nunca apagam o progresso de quem usa | Accepted | NFR-004 |
 
 ### ADR-001: Expo + React Native + TypeScript estrito, só bibliotecas do Expo Go
 
@@ -451,6 +452,19 @@ O produto deixou de ser "retomar curso" e passou a ser "terminar tracks de house
 - **Visor só no Foco e no Mapa**, onde há tempo ou música.
 - **Sem a entrada animada dos cartões:** o Rumo é feito de listas de texto, que o documento manda mostrar direto.
 - **Fontes embutidas.** A Google Sans Flex foi gerada com ROND 100 fixo, porque o iPhone não lê esse eixo pelo estilo.
+
+### ADR-022: Atualizações nunca apagam o progresso de quem usa
+
+**Status:** Accepted (23/12/2026)
+
+**Context:** O link de teste passou a ter outras pessoas usando enquanto o app muda. O progresso mora no navegador de cada uma (`localStorage`, chave `rumo.db`), separado do código, mas uma migração pode apagá-lo: a 0004 e a 0007 apagaram dados quando só havia testes.
+
+**Decision:**
+- **Mudança de banco só acrescenta** a partir da 0009. Testes travam migração publicada editada, migração que apaga e id gravado que some, e levam um banco em uso até a versão atual conferindo linha a linha.
+- **A publicação passa pelas travas:** `publicar-web.sh` roda tipos e testes e recusa uma branch sem as migrações que já estão no ar (`versao.json` guarda a lista).
+- **No navegador:** cópia do banco antes de migrar (`rumo.db.antes`), pedido de armazenamento persistente, aviso quando não dá para salvar e recarga da aba que ficou para trás.
+
+**Consequences:** Não cobre perder o aparelho, limpar os dados do navegador ou trocar de celular: isso pede exportar e importar uma cópia (FR-016), ainda por fazer. O endereço do link também não pode mudar, porque os dados pertencem a ele.
 
 ---
 

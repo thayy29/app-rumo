@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-type Pergunta = { titulo: string; mensagem: string; confirmar: string; destrutivo?: boolean };
+type Pergunta = { titulo: string; mensagem: string; confirmar: string; destrutivo?: boolean; soAviso?: boolean };
 
 let aberta: { pergunta: Pergunta; resolver: (sim: boolean) => void } | null = null;
 const ouvintes = new Set<() => void>();

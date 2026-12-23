@@ -40,9 +40,11 @@ export function Dialogo() {
             <Botao tipo={ultima?.destrutivo ? 'perigo' : 'principal'} onPress={() => responder(true)}>
               {ultima?.confirmar}
             </Botao>
-            <Botao refBotao={manter} tipo="secundario" onPress={() => responder(false)}>
-              Cancelar
-            </Botao>
+            {ultima?.soAviso ? null : (
+              <Botao refBotao={manter} tipo="secundario" onPress={() => responder(false)}>
+                Cancelar
+              </Botao>
+            )}
           </View>
         </View>
       </View>

@@ -7,10 +7,13 @@ import initSqlJs from 'sql.js';
 
 import * as schema from './schema';
 
-const CHAVE = 'rumo.db';
+export const CHAVE = 'rumo.db';
+// A cópia de antes da última mudança de estrutura, para poder voltar se algo sair errado.
+const CHAVE_ANTES = 'rumo.db.antes';
 const ouvintes = new Set<() => void>();
 let salvarAgendado = false;
 let versao = 0;
+let falhouAoSalvar: (() => void) | null = null;
 
 // Preenchido por abrirBanco(), que roda antes de qualquer tela (preparar.web.ts).
 export let db: SQLJsDatabase<typeof schema>;
@@ -38,6 +41,22 @@ export function aoMudar(ouvinte: () => void): () => void {
   return () => ouvintes.delete(ouvinte);
 }
 
+// Quem usa precisa saber na hora que o progresso não está sendo guardado.
+export function aoFalharAoSalvar(avisar: (() => void) | null): void {
+  falhouAoSalvar = avisar;
+}
+
+// Chamada antes de mudar a estrutura do banco. Sem espaço para a cópia, segue sem ela: o banco
+// salvo só é trocado na primeira gravação depois de a mudança dar certo.
+export function guardarCopia(): void {
+  try {
+    const salvo = globalThis.localStorage?.getItem(CHAVE);
+    if (salvo) globalThis.localStorage.setItem(CHAVE_ANTES, salvo);
+  } catch {
+    // ver acima
+  }
+}
+
 export async function abrirBanco(): Promise<import('sql.js').Database> {
   // O app pode estar num subcaminho (ex.: /app-rumo no GitHub Pages): usa o mesmo prefixo dos scripts.
   const script = [...document.querySelectorAll('script[src]')].map((s) => s.getAttribute('src') ?? '').find((s) => s.includes('/_expo/'));
@@ -52,7 +71,7 @@ export async function abrirBanco(): Promise<import('sql.js').Database> {
     try {
       globalThis.localStorage?.setItem(CHAVE, paraBase64(sqlite.export()));
     } catch {
-      // armazenamento cheio ou bloqueado: segue em memória
+      falhouAoSalvar?.(); // armazenamento cheio ou bloqueado: segue em memória, mas avisa
     }
     // export() desliga as chaves estrangeiras; religa.
     sqlite.run('PRAGMA foreign_keys = ON;');

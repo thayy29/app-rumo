@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 
 import migrations from '../../drizzle/migrations';
-import { abrirBanco } from './db.web';
+import { abrirBanco, guardarCopia } from './db.web';
 
 // Na web: carrega o SQLite em WebAssembly e aplica as migrações que ainda não rodaram.
 async function preparar() {
   const sqlite = await abrirBanco();
   sqlite.run('CREATE TABLE IF NOT EXISTS __migracoes (tag TEXT PRIMARY KEY, em INTEGER NOT NULL)');
   const feitas = new Set((sqlite.exec('SELECT tag FROM __migracoes')[0]?.values ?? []).map((v) => String(v[0])));
+  if (migrations.journal.entries.some((e) => !feitas.has(e.tag))) guardarCopia();
   migrations.journal.entries.forEach((entrada, i) => {
     if (feitas.has(entrada.tag)) return;
     const sql = (migrations.migrations as Record<string, string>)[`m${String(i).padStart(4, '0')}`] ?? '';
