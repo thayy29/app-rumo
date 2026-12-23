@@ -5,10 +5,10 @@ import { View } from 'react-native';
 import { ESTILO, FASE } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
 import type { Track } from '@/data/schema';
-import { apagarTrack, guardarTrack } from '@/features/guardar';
+import { guardarTrack } from '@/features/guardar';
 import { consultaTodasAsTracks, editarTrack, rotaSemTrackAberta } from '@/features/track';
-import { confirmar } from '@/platform/confirmar';
 import { Botao, Campo, Rotulo, Tela } from '@/ui/componentes';
+import { confirmarApagar } from '@/ui/confirmarApagar';
 import { Passos, Topo } from '@/ui/estudio';
 import { espaco } from '@/ui/tokens';
 import { voltarOuHoje } from '@/ui/voltar';
@@ -40,14 +40,7 @@ function Opcoes({ track }: { track: Track }) {
   }
 
   async function apagar() {
-    const sim = await confirmar({
-      titulo: `Apagar ${track.nome}?`,
-      mensagem: noAr ? 'Ela sai do Rumo e das suas conquistas. Não dá para desfazer.' : 'As entregas, as notas e o que você anotou nela somem do Rumo. O projeto no Ableton não muda. Não dá para desfazer.',
-      confirmar: 'Apagar track',
-      destrutivo: true,
-    });
-    if (!sim) return;
-    await apagarTrack(track.id);
+    if (!(await confirmarApagar(track))) return;
     if (router.canDismiss()) router.dismissAll();
     router.replace(rotaSemTrackAberta() === '/inicio' ? '/inicio' : '/tracks');
   }

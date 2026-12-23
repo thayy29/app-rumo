@@ -123,3 +123,7 @@ Registro só de acréscimo. Cada entrada: data, decisão, motivo, origem.
 - **Durante o bloco aparece um passo por vez,** com "pronto quando" no fim. Motivo: faltava guia e a lista inteira não cabia. Origem: dona (problema), PM (solução).
 - **A aba Mais cai de 8 itens para 3.** Mapa e Automações ficam dentro da entrega que os usa; Trilha, pela jornada do Hoje; Travei, na entrega e no bloco; o diagnóstico, na Trilha e na track nova. Origem: dona.
 - **Uma tela só para cada entrega** (Passos, Dicas, Sua lista), no lugar do "Como fazer" do Hoje, da edição na Trilha e da lista do Guia. Origem: PM.
+
+## 23/12/2026 — Apagar deslizando e telas em todo iPhone
+
+- **Deslizar a track para a esquerda mostra Apagar,** como nos apps da Apple. Continua pedindo confirmação, porque não tem volta. As opções da track também apagam, para quem usa VoiceOver. Origem: dona.

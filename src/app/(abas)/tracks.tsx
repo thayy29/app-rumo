@@ -5,8 +5,10 @@ import { ESTILO, FASE } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
 import { LIMITE_EM_ANDAMENTO, separarTracks, temVaga } from '@/domain/tracks';
 import { retomarTrack } from '@/features/guardar';
-import { consultaTodasAsTracks, escolherTrack } from '@/features/track';
+import { consultaTodasAsTracks, escolherTrack, rotaSemTrackAberta } from '@/features/track';
 import { Botao, Grupo, Secao, Tela } from '@/ui/componentes';
+import { confirmarApagar } from '@/ui/confirmarApagar';
+import { DeslizarParaApagar } from '@/ui/DeslizarParaApagar';
 import { Numero, Separador, Topo } from '@/ui/estudio';
 import { Simbolo } from '@/ui/Simbolo';
 import { espaco, tipo } from '@/ui/tokens';
@@ -33,6 +35,10 @@ export default function Tracks() {
     router.navigate('/hoje');
   }
 
+  async function apagar(t: Linha) {
+    if ((await confirmarApagar(t)) && rotaSemTrackAberta() === '/inicio') router.replace('/inicio');
+  }
+
   function lista(itens: Linha[]) {
     return (
       <Grupo>
@@ -43,6 +49,7 @@ export default function Tracks() {
           return (
             <View key={t.id}>
               {i > 0 ? <Separador recuo={64} /> : null}
+              <DeslizarParaApagar nome={t.nome} aoApagar={() => apagar(t)}>
               <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: atual ? c.linha : 'transparent' }}>
                 <Pressable
                   accessibilityRole="button"
@@ -70,6 +77,7 @@ export default function Tracks() {
                   <Simbolo name="ellipsis" size={20} weight="medium" tintColor={c.apoio} />
                 </Pressable>
               </View>
+              </DeslizarParaApagar>
             </View>
           );
         })}
@@ -93,6 +101,7 @@ export default function Tracks() {
       {noAr.length > 0 ? (
         <Secao titulo="No ar">{lista(noAr)}</Secao>
       ) : null}
+      {tracks.length > 0 ? <Text style={[tipo.nota, { color: c.apoio, paddingHorizontal: espaco.xs }]}>Deslize uma track para a esquerda para apagar.</Text> : null}
     </Tela>
   );
 }
