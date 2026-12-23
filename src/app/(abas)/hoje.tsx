@@ -1,6 +1,6 @@
 import { Redirect, router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { AppState, Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { ESTILO, FASE, RECURSO } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
@@ -13,16 +13,19 @@ import { avancarPara, concluirTrack, consultaNotas, consultaUltimoBloco, existeT
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { confirmar } from '@/platform/confirmar';
 import { Aviso, Botao, Campo, Destaque, Grupo, Secao, Tela } from '@/ui/componentes';
-import { EtiquetaFase, Numero, Separador } from '@/ui/estudio';
+import { EtiquetaFase, Separador } from '@/ui/estudio';
+import { Jornada } from '@/ui/Jornada';
 import { Mascote } from '@/ui/Mascote';
+import { PassosDaEntrega } from '@/ui/PassosDaEntrega';
 import { Simbolo } from '@/ui/Simbolo';
 import { espaco, RESPIRO, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 
-// Hoje (FR-006), enxuto para TDAH: uma entrega e um botão. Passos, limite e consulta ficam
-// atrás de "Como fazer"; trilha, mapa, guia e conquistas, na aba Mais. Nada compete com o começar.
+// Hoje (FR-006), enxuto para TDAH: onde você está (a jornada), uma entrega e um botão. Passos,
+// limite e consulta ficam atrás de "Como fazer". Nada compete com o começar.
 export default function Hoje() {
   const c = useCores();
+  const baixa = useWindowDimensions().height < 740; // iPhone SE: o Knob encolhe para o texto caber
   const { track, fase, proxima, progresso } = useTrackAtiva();
   const { data: abertos } = useAoVivo(consultaBlocoAberto());
   const emAndamento = abertos[0];
@@ -32,10 +35,18 @@ export default function Hoje() {
   const { data: ultimo } = useAoVivo(consultaUltimoBloco(trackId), [trackId]);
   const { data: notas } = useAoVivo(consultaNotas(trackId), [trackId]);
   const [pularRetomada, setPularRetomada] = useState(false);
-  const [detalhes, setDetalhes] = useState(false);
+  // Guarda de qual tarefa são os detalhes abertos: a próxima entrega começa fechada.
+  const [abertosDe, setAbertosDe] = useState<string | null>(null);
+  const detalhes = !!proxima && abertosDe === proxima.id;
   const [aprendizado, setAprendizado] = useState('');
-  // Hora da abertura da tela: basta para retomada e prazo, que contam em dias.
-  const [abertoEm] = useState(() => Date.now());
+  // Hora em que o app veio para a frente: basta para retomada e prazo, que contam em dias.
+  const [abertoEm, setAbertoEm] = useState(() => Date.now());
+  useEffect(() => {
+    const escuta = AppState.addEventListener('change', (e) => {
+      if (e === 'active') setAbertoEm(Date.now());
+    });
+    return () => escuta.remove();
+  }, []);
 
   // A consulta ao vivo pode chegar vazia no primeiro desenho: só manda ao Início se não há track mesmo.
   if (!track) return existeTrack() ? null : <Redirect href="/inicio" />;
@@ -89,11 +100,14 @@ export default function Hoje() {
     </View>
   );
 
-  // O centro: o Knob mostra o progresso, a etiqueta diz a entrega e o título diz o que fazer.
+  const jornada = <Jornada fase={fase} aoTocar={() => router.push('/trilha')} />;
+
+  // O centro: o Knob mostra o progresso e o título diz o que fazer agora.
   const centro = (titulo: string, etiqueta?: string, extra?: ReactNode) => (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16, paddingVertical: espaco.s }}>
-      <Mascote tamanho={156} valor={progresso} gira expressao={fase === null ? 'feliz' : retomada ? 'calmo' : 'neutro'} />
-      {fase ? <EtiquetaFase fase={fase} texto={etiqueta} /> : null}
+    <View style={{ flexGrow: detalhes ? 0 : 1, justifyContent: 'center', alignItems: 'center', gap: 16, paddingVertical: espaco.s }}>
+      {/* Com o passo a passo aberto, o Knob dá lugar: os passos aparecem sem rolar. */}
+      {detalhes ? null : <Mascote tamanho={baixa ? 84 : 128} valor={progresso} gira expressao={fase === null ? 'feliz' : retomada ? 'calmo' : 'neutro'} />}
+      {fase && etiqueta ? <EtiquetaFase fase={fase} texto={etiqueta} /> : null}
       <Text accessibilityRole="header" style={[tipo.titulo1, { color: c.texto, textAlign: 'center' }]}>
         {titulo}
       </Text>
@@ -107,6 +121,7 @@ export default function Hoje() {
     return (
       <Tela rodape={terminada ? <Botao onPress={() => router.push('/nova-track')}>Começar outra track</Botao> : <Botao onPress={concluir}>A track está no ar</Botao>}>
         {topo}
+        {jornada}
         {centro(
           terminada ? 'Track no ar.' : 'Tudo feito.',
           undefined,
@@ -151,14 +166,18 @@ export default function Hoje() {
     <>
       <Botao onPress={() => comecar('completo')}>Começar {MINUTOS.completo} min</Botao>
       <Botao tipo="texto" onPress={() => comecar('feia')} rotuloAcessivel={`Dia difícil em ${MINUTOS.feia} minutos: ${passoDoDiaDificil(proxima)}`}>
-        Dia difícil? {proxima.ondeParei ? 'Mais um pedaço' : 'Versão feia'} · {MINUTOS.feia} min
+        Dia difícil? {proxima.ondeParei ? 'Mais um pedaço' : 'Versão curta'} · {MINUTOS.feia} min
       </Botao>
     </>
   );
 
+  // Primeira vez nesta track: diz onde o trabalho acontece e o que o botão faz.
+  const primeiraVez = !emAndamento && !proxima.ondeParei && ultimo.length > 0 && ultimo[0]?.em === null;
+
   return (
     <Tela rodape={rodape}>
       {topo}
+      {jornada}
       {forcarFim && !emAndamento ? (
         <Aviso tom="alerta" acao={{ texto: 'Exportar assim mesmo?', onPress: exportarAssimMesmo }}>
           O prazo de {DIAS_PRAZO} dias passou.
@@ -168,6 +187,11 @@ export default function Hoje() {
         retomada ? info.retomada : proxima.texto,
         retomada ? 'Volta de 10 minutos' : undefined,
         <>
+          {primeiraVez && !detalhes ? (
+            <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>
+              Você faz no Ableton, o Rumo guia. Toque em Começar: os passos aparecem junto com o tempo.
+            </Text>
+          ) : null}
           {/* Onde parou é o único detalhe sempre visível: é o que destrava a volta. */}
           {proxima.ondeParei ? (
             <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>
@@ -177,7 +201,7 @@ export default function Hoje() {
           ) : null}
           {emAndamento ? <Text style={[tipo.subtitulo, { color: c.destaque, fontWeight: '600' }]}>{deOutra ? `Bloco aberto em ${deOutra}. Termine ele antes.` : 'Bloco em andamento'}</Text> : null}
           <View style={{ flexDirection: 'row', gap: RESPIRO, marginTop: 4 }}>
-            <Botao tipo="secundario" simbolo={detalhes ? 'chevron.up' : 'chevron.down'} expandido={detalhes} onPress={() => setDetalhes((d) => !d)}>
+            <Botao tipo="secundario" simbolo={detalhes ? 'chevron.up' : 'chevron.down'} expandido={detalhes} onPress={() => setAbertosDe(detalhes ? null : proxima.id)}>
               {detalhes ? 'Menos' : 'Como fazer'}
             </Botao>
             <Botao tipo="secundario" simbolo="lifepreserver" onPress={() => router.push('/travei')}>
@@ -188,19 +212,7 @@ export default function Hoje() {
       )}
       {detalhes ? (
         <View style={{ gap: espaco.xl }}>
-          <Secao titulo="Passos">
-            <Grupo>
-            {info.passos.map((p, i) => (
-              <View key={p}>
-                {i > 0 ? <Separador recuo={64} /> : null}
-                <View style={{ flexDirection: 'row', gap: 12, paddingVertical: 11, paddingHorizontal: 20, alignItems: 'flex-start' }}>
-                  <Numero>{i + 1}</Numero>
-                  <Text style={[tipo.corpo, { color: c.texto, flex: 1, paddingTop: 3 }]}>{p}</Text>
-                </View>
-              </View>
-            ))}
-            </Grupo>
-          </Secao>
+          <PassosDaEntrega fase={fase} />
           <Secao titulo="Regras desta entrega">
             <Grupo>
             <Item rotulo="Pronto quando" texto={proxima.prontoQuando ?? info.entrega} />
