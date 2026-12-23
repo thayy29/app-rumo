@@ -7,7 +7,7 @@ import { useAoVivo } from '@/data/aoVivo';
 import { saudacao } from '@/domain/saudacao';
 import { precisaRetomada } from '@/domain/trilha';
 import { iniciarBloco, MINUTOS } from '@/features/bloco';
-import { consultaTracks, consultaUltimoBloco, existeTrack } from '@/features/track';
+import { consultaTracks, consultaUltimoBloco, existeTrack, rotaSemTrackAberta } from '@/features/track';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { Botao, Tela } from '@/ui/componentes';
 import { EtiquetaFase } from '@/ui/estudio';
@@ -27,7 +27,7 @@ export default function BoasVindas() {
   const { data: tracks } = useAoVivo(consultaTracks());
   const [agora] = useState(() => new Date());
 
-  if (!track) return existeTrack() ? null : <Redirect href="/inicio" />;
+  if (!track) return existeTrack() ? null : <Redirect href={rotaSemTrackAberta()} />;
 
   // 3 dias ou mais longe: acolhe e propõe voltar com 10 minutos, sem contar os dias perdidos.
   const retomada = !!proxima && precisaRetomada(ultimo[0]?.em ?? null, agora.getTime());

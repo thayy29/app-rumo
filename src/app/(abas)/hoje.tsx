@@ -9,7 +9,7 @@ import { passoDoDiaDificil } from '@/domain/fechamento';
 import { DIAS_PRAZO, diaDaTrack, prazoPassou } from '@/domain/prazo';
 import { precisaRetomada } from '@/domain/trilha';
 import { consultaBlocoAberto, iniciarBloco, MINUTOS } from '@/features/bloco';
-import { avancarPara, concluirTrack, consultaDiasDeBloco, consultaNotas, consultaUltimoBloco, existeTrack } from '@/features/track';
+import { avancarPara, concluirTrack, consultaDiasDeBloco, consultaNotas, consultaUltimoBloco, existeTrack, rotaSemTrackAberta } from '@/features/track';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { confirmar } from '@/platform/confirmar';
 import { Aviso, Botao, Campo, Destaque, Grupo, Secao, Tela } from '@/ui/componentes';
@@ -51,7 +51,7 @@ export default function Hoje() {
   }, []);
 
   // A consulta ao vivo pode chegar vazia no primeiro desenho: só manda ao Início se não há track mesmo.
-  if (!track) return existeTrack() ? null : <Redirect href="/inicio" />;
+  if (!track) return existeTrack() ? null : <Redirect href={rotaSemTrackAberta()} />;
 
   const retomada = !pularRetomada && !!proxima && precisaRetomada(ultimo[0]?.em ?? null, abertoEm);
   const blocosEm = blocos.map((x) => x.em ?? 0);

@@ -56,6 +56,11 @@ export function existeTrack(): boolean {
   return db.select({ id: track.id }).from(track).where(isNull(track.arquivadaEm)).get() !== undefined;
 }
 
+// Sem track aberta: se só restaram guardadas, a lista delas; sem nenhuma, o Início.
+export function rotaSemTrackAberta(): '/tracks' | '/inicio' {
+  return db.select({ id: track.id }).from(track).get() ? '/tracks' : '/inicio';
+}
+
 export function consultaTarefas(trackId: string) {
   return db.select().from(tarefa).where(eq(tarefa.trackId, trackId)).orderBy(asc(tarefa.ordem));
 }
