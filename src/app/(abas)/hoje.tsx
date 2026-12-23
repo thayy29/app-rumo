@@ -9,7 +9,7 @@ import { passoDoDiaDificil } from '@/domain/fechamento';
 import { DIAS_PRAZO, diaDaTrack, prazoPassou } from '@/domain/prazo';
 import { precisaRetomada } from '@/domain/trilha';
 import { consultaBlocoAberto, iniciarBloco, MINUTOS } from '@/features/bloco';
-import { avancarPara, concluirTrack, consultaNotas, consultaUltimoBloco, existeTrack } from '@/features/track';
+import { avancarPara, concluirTrack, consultaDiasDeBloco, consultaNotas, consultaUltimoBloco, existeTrack } from '@/features/track';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { confirmar } from '@/platform/confirmar';
 import { Aviso, Botao, Campo, Destaque, Grupo, Secao, Tela } from '@/ui/componentes';
@@ -34,6 +34,7 @@ export default function Hoje() {
   const deOutra = aberto && !emAndamento ? (aberto.trackNome ?? 'outra track') : null;
   const trackId = track?.id ?? '';
   const { data: ultimo } = useAoVivo(consultaUltimoBloco(trackId), [trackId]);
+  const { data: blocos } = useAoVivo(consultaDiasDeBloco(trackId), [trackId]);
   const { data: notas } = useAoVivo(consultaNotas(trackId), [trackId]);
   const [pularRetomada, setPularRetomada] = useState(false);
   // Guarda de qual tarefa são os detalhes abertos: a próxima entrega começa fechada.
@@ -53,9 +54,10 @@ export default function Hoje() {
   if (!track) return existeTrack() ? null : <Redirect href="/inicio" />;
 
   const retomada = !pularRetomada && !!proxima && precisaRetomada(ultimo[0]?.em ?? null, abertoEm);
-  const dia = diaDaTrack(track.criadaEm, abertoEm);
+  const blocosEm = blocos.map((x) => x.em ?? 0);
+  const dia = diaDaTrack(blocosEm, abertoEm);
   // Fim do prazo: se ainda não chegou à master, oferece pular para ela e publicar como estiver.
-  const forcarFim = prazoPassou(track.criadaEm, abertoEm) && fase !== null && fase !== 'master' && fase !== 'lancamento';
+  const forcarFim = prazoPassou(blocosEm, abertoEm) && fase !== null && fase !== 'master' && fase !== 'lancamento';
 
   async function comecar(modo: ModoBloco) {
     if (!proxima || !track) return;
@@ -192,7 +194,7 @@ export default function Hoje() {
       {jornada}
       {forcarFim && !emAndamento ? (
         <Aviso tom="alerta" acao={{ texto: 'Exportar assim mesmo?', onPress: exportarAssimMesmo }}>
-          O prazo de {DIAS_PRAZO} dias passou.
+          Você já trabalhou {DIAS_PRAZO} dias nesta track.
         </Aviso>
       ) : null}
       {centro(

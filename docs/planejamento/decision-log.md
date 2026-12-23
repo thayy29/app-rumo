@@ -111,3 +111,4 @@ Registro só de acréscimo. Cada entrada: data, decisão, motivo, origem.
 - **Um bloco aberto não prende mais a pessoa na track.** Dá para escolher a música pela etapa que se quer fazer no dia; começar um bloco em outra encerra o primeiro, sem concluir a entrega. Motivo: o que importa é progredir, não ficar numa track só. Origem: dona.
 - **No máximo 3 tracks em andamento.** Para abrir a quarta, uma fica guardada e volta de onde parou. Quem já tinha mais não perde nenhuma. Origem: PM (limite), aceito pela dona. Usa a coluna `arquivada_em`, sem migração.
 - **A regra "uma música por vez" sai do método.** Origem: consequência da decisão acima.
+- **O prazo de 10 dias conta só os dias trabalhados na track,** não os corridos. Motivo: quem alterna entre três músicas via prazo vencido nas que estavam paradas. Origem: dona (aceitou a proposta).

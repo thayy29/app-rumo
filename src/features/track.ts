@@ -68,6 +68,11 @@ export function consultaUltimoBloco(trackId: string) {
     .where(and(eq(bloco.trackId, trackId), isNotNull(bloco.encerradoEm)));
 }
 
+// Quando houve bloco nesta track: o prazo conta os dias trabalhados.
+export function consultaDiasDeBloco(trackId: string) {
+  return db.select({ em: bloco.encerradoEm }).from(bloco).where(and(eq(bloco.trackId, trackId), isNotNull(bloco.encerradoEm)));
+}
+
 export function escolherTrack(trackId: string): void {
   db.update(track).set({ escolhidaEm: Date.now() }).where(eq(track.id, trackId)).run();
 }
