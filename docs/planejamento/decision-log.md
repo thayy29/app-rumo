@@ -116,3 +116,10 @@ Registro só de acréscimo. Cada entrada: data, decisão, motivo, origem.
 ## 23/12/2026 — Opções da track
 
 - **Dá para apagar, guardar, renomear e mudar o BPM de uma track,** pelo botão de três pontos na aba Tracks. Apagar pede confirmação e não tem volta. Origem: dona (apagar); PM (o resto, que não tinha tela).
+
+## 23/12/2026 — Uma tela, um assunto, sem rolar
+
+- **Cada tela cabe inteira no iPhone 17,** no Safari e pelo ícone. Rolar fica só para o que cresce sem limite (muitas tracks ou tarefas próprias) ou texto muito grande. Listas longas abrem uma linha por vez. Origem: dona.
+- **Durante o bloco aparece um passo por vez,** com "pronto quando" no fim. Motivo: faltava guia e a lista inteira não cabia. Origem: dona (problema), PM (solução).
+- **A aba Mais cai de 8 itens para 3.** Mapa e Automações ficam dentro da entrega que os usa; Trilha, pela jornada do Hoje; Travei, na entrega e no bloco; o diagnóstico, na Trilha e na track nova. Origem: dona.
+- **Uma tela só para cada entrega** (Passos, Dicas, Sua lista), no lugar do "Como fazer" do Hoje, da edição na Trilha e da lista do Guia. Origem: PM.
