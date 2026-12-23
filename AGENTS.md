@@ -39,3 +39,12 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Dados de quem usa (ADR-022)
+
+O link de teste está em uso. Nenhuma mudança pode apagar o progresso salvo no aparelho.
+
+- Migração publicada não se edita. Mudança de banco é sempre uma migração nova, que só acrescenta: tabela nova ou coluna opcional (ou com valor padrão).
+- Não renomeie ids gravados no banco (`FASES`, `ESTILOS`, `base_id`) nem a chave `rumo.db`.
+- Ao criar uma migração, acrescente a linha dela em `src/data/__tests__/migracoes.test.ts`.
+- Publique só com `./scripts/publicar-web.sh`: ele roda os testes e recusa uma branch que esteja atrás do que já está no ar.

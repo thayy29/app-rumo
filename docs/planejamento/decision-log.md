@@ -101,3 +101,7 @@ Registro só de acréscimo. Cada entrada: data, decisão, motivo, origem.
 - **Uma entrega concluída pode ser reaberta** (na tela "Entrega feita" ou na Trilha), até a track ir ao ar. Muda a regra de que as entregas passadas são só para ver. Motivo: um toque errado não tinha volta. Origem: PM, a confirmar com a dona.
 - **O bloco aberto pertence à track dele** e o diagnóstico de um WAV novo não mexe mais na track aberta. Motivo: os dois casos alteravam a track errada. Origem: revisão funcional.
 - **Vocabulário:** entrega (não fase) e bloco (não sessão). O nível "Finalizadora" vira "Primeira no ar". Origem: PM.
+
+## 23/12/2026 — O progresso de quem usa não se perde nas atualizações
+
+- **Nenhuma mudança apaga o que está salvo no aparelho (ADR-022).** Mudança de banco só acrescenta, com testes e travas na publicação. Motivo: o Lucas e outras pessoas usam o link enquanto o app muda. Origem: dona.
