@@ -9,8 +9,9 @@ import { lerCabecalho, medirBlocos, WavInvalido } from '@/domain/wav';
 import { avancarPara } from '@/features/track';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { escolherAudio, useSoltarArquivo, type Audio } from '@/platform/escolherAudio';
-import { Aviso, Botao, Cartao, Destaque, Fala, Grupo, Tela } from '@/ui/componentes';
-import { EtiquetaFase, Separador, Topo } from '@/ui/estudio';
+import { Aviso, Botao, Cartao, Destaque, Fala, Tela } from '@/ui/componentes';
+import { EtiquetaFase, Topo } from '@/ui/estudio';
+import { Sanfona } from '@/ui/Sanfona';
 import { Simbolo } from '@/ui/Simbolo';
 import { raio, tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
@@ -108,23 +109,26 @@ export default function DiagnosticoTela() {
             ))}
             <Text style={[tipo.nota, { color: c.apoio }]}>É uma estimativa pelo som. Automação e detalhes de mix não dá para medir: confira com o seu ouvido.</Text>
           </Cartao>
-          <Grupo>
-            {[
+          <Sanfona
+            linhas={[
+              {
+                id: 'numeros',
+                titulo: 'Ver os números',
+                corpo: [
               ['Duração', `${Math.floor(pronto.metricas.duracaoSeg / 60)}:${String(Math.round(pronto.metricas.duracaoSeg % 60)).padStart(2, '0')}`],
               ['Volume aproximado', `${pronto.metricas.volumeLufs} LUFS`],
               ['Pico', `${pronto.metricas.picoDb} dBFS${pronto.metricas.pontosClipando ? ' · clipa' : ''}`],
               ['Variação de energia', `${pronto.metricas.variacaoDb} dB`],
               ['Viradas de energia', String(pronto.metricas.mudancas)],
-            ].map(([k, v], i) => (
-              <View key={k}>
-                {i > 0 ? <Separador /> : null}
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, gap: 12, paddingHorizontal: 20 }}>
-                  <Text style={[tipo.subtitulo, { color: c.apoio }]}>{k}</Text>
-                  <Text style={[tipo.mono, { color: c.texto }]}>{v}</Text>
-                </View>
-              </View>
-            ))}
-          </Grupo>
+            ].map(([k, v]) => (
+                  <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                    <Text style={[tipo.nota, { color: c.apoio }]}>{k}</Text>
+                    <Text style={[tipo.mono, { color: c.texto }]}>{v}</Text>
+                  </View>
+                )),
+              },
+            ]}
+          />
           <Text style={[tipo.nota, { color: c.apoio, paddingHorizontal: 4 }]}>{estado.tipo === 'pronto' ? estado.nome : ''}</Text>
         </>
       ) : (
@@ -138,7 +142,7 @@ export default function DiagnosticoTela() {
               borderStyle: 'dashed',
               borderColor: c.controle,
               borderRadius: raio.cartao,
-              paddingVertical: 40,
+              paddingVertical: 28,
               paddingHorizontal: 20,
               alignItems: 'center',
               gap: 8,

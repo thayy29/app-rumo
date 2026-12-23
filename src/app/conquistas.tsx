@@ -6,7 +6,7 @@ import { ESTILO } from '@/base';
 import { NIVEIS, nivelPara, porMes, subiuDeNivel } from '@/domain/nivel';
 import { useNivel } from '@/features/useNivel';
 import { Barra, Cartao, Destaque, Grupo, Rotulo, Tela } from '@/ui/componentes';
-import { Separador, Topo } from '@/ui/estudio';
+import { Chips, Separador, Topo } from '@/ui/estudio';
 import { Knob } from '@/ui/Knob';
 import { Simbolo } from '@/ui/Simbolo';
 import { espaco, tipo } from '@/ui/tokens';
@@ -30,11 +30,24 @@ export default function Conquistas() {
   const subiu = acabou && subiuDeNivel(Number(antes), Number(depois));
   const faltam = proximo ? proximo.minimo - total : 0;
   const base = nivelPara(total).minimo;
+  const [aba, setAba] = useState<'nivel' | 'todos' | 'noar'>('nivel');
 
   return (
     <Tela>
       <Topo titulo="Conquistas" apoio={total === 1 ? '1 track terminada' : `${total} tracks terminadas`} aoVoltar={voltarOuHoje} />
 
+      <Chips
+        rotulo="Assunto"
+        opcoes={[
+          { id: 'nivel', nome: 'Seu nível' },
+          { id: 'todos', nome: 'Níveis' },
+          { id: 'noar', nome: 'No ar' },
+        ]}
+        valor={aba}
+        aoEscolher={setAba}
+      />
+
+      {aba === 'nivel' ? (
       <Cartao estilo={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}>
         <Knob tamanho={184} expressao={acabou ? 'feliz' : 'neutro'} valor={1} gira={acabou} upgrade={nivel.upgrade} />
         {acabou ? (
@@ -62,7 +75,29 @@ export default function Conquistas() {
           <Text style={[tipo.nota, { color: c.apoio }]}>Nível máximo. O Knob está completo.</Text>
         )}
       </Cartao>
-
+      ) : aba === 'todos' ? (
+      <Grupo>
+        {NIVEIS.map((n, i) => {
+          const ganho = total >= n.minimo;
+          return (
+            <View key={n.indice}>
+              {i > 0 ? <Separador /> : null}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.m, paddingVertical: 10, paddingHorizontal: 20 }}>
+                <Knob tamanho={48} valor={ganho ? 1 : 0} upgrade={n.upgrade} expressao={ganho ? 'feliz' : 'calmo'} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[tipo.corpoForte, { color: c.texto }]}>{n.nome}</Text>
+                  <Text style={[tipo.nota, { color: c.apoio }]}>
+                    {n.minimo === 0 ? 'Começo' : n.minimo === 1 ? '1 track' : `${n.minimo} tracks`} · {n.ganho}
+                  </Text>
+                </View>
+                <Simbolo name={ganho ? 'checkmark' : 'lock'} size={16} tintColor={ganho ? c.destaque : c.apoio} weight={ganho ? 'semibold' : 'regular'} />
+              </View>
+            </View>
+          );
+        })}
+      </Grupo>
+      ) : (
+      <>
       <Rotulo>Tracks por mês</Rotulo>
       <Cartao>
         <View
@@ -79,32 +114,8 @@ export default function Conquistas() {
           ))}
         </View>
       </Cartao>
-
-      <Rotulo>Níveis do Knob</Rotulo>
-      <Grupo>
-        {NIVEIS.map((n, i) => {
-          const ganho = total >= n.minimo;
-          return (
-            <View key={n.indice}>
-              {i > 0 ? <Separador /> : null}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.m, paddingVertical: 10, paddingHorizontal: 20 }}>
-                <Knob tamanho={60} valor={ganho ? 1 : 0} upgrade={n.upgrade} expressao={ganho ? 'feliz' : 'calmo'} />
-                <View style={{ flex: 1 }}>
-                  <Text style={[tipo.corpoForte, { color: c.texto }]}>{n.nome}</Text>
-                  <Text style={[tipo.nota, { color: c.apoio }]}>
-                    {n.minimo === 0 ? 'Começo' : n.minimo === 1 ? '1 track' : `${n.minimo} tracks`} · {n.ganho}
-                  </Text>
-                </View>
-                <Simbolo name={ganho ? 'checkmark' : 'lock'} size={16} tintColor={ganho ? c.destaque : c.apoio} weight={ganho ? 'semibold' : 'regular'} />
-              </View>
-            </View>
-          );
-        })}
-      </Grupo>
-
       {terminadas.length > 0 ? (
         <>
-          <Rotulo>No ar</Rotulo>
           <Grupo>
             {terminadas.map((t, i) => (
               <View key={t.id}>
@@ -121,6 +132,8 @@ export default function Conquistas() {
           </Grupo>
         </>
       ) : null}
+      </>
+      )}
     </Tela>
   );
 }
