@@ -44,6 +44,7 @@ export default function Entrega() {
 
   const dicas: LinhaDaSanfona[] = [
     { id: 'estou', titulo: 'Como saber se estou aqui', corpo: corpo(info.explicacao) },
+    { id: 'limite', titulo: 'Limite desta entrega', corpo: corpo(info.limite) },
     ...(dica ? [{ id: 'estilo', titulo: `No ${ESTILO[track.estilo].nome}`, corpo: corpo(dica) }] : []),
     ...(info.passos.some((p) => p.includes('Cmd')) ? [{ id: 'windows', titulo: 'No Windows', corpo: corpo('Use Ctrl no lugar de Cmd.') }] : []),
     ...info.recursos.map((r) => ({
@@ -101,7 +102,6 @@ export default function Entrega() {
           <AtalhoDaEntrega fase={fase} />
           <View style={{ gap: espaco.s, paddingHorizontal: espaco.xs }}>
             <Frase rotulo="Pronto quando:" texto={daFase[0]?.prontoQuando ?? info.entrega} />
-            <Frase rotulo="Limite:" texto={info.limite} />
           </View>
         </>
       ) : aba === 'dicas' ? (

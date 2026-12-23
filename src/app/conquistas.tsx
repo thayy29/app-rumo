@@ -10,6 +10,7 @@ import { Chips, Separador, Topo } from '@/ui/estudio';
 import { Knob } from '@/ui/Knob';
 import { Simbolo } from '@/ui/Simbolo';
 import { espaco, tipo } from '@/ui/tokens';
+import { useTelaBaixa } from '@/ui/telaBaixa';
 import { useCores } from '@/ui/useCores';
 import { voltarOuHoje } from '@/ui/voltar';
 
@@ -17,6 +18,7 @@ import { voltarOuHoje } from '@/ui/voltar';
 // Aberta logo depois de concluir uma track, comemora (e mostra o upgrade, se subiu).
 export default function Conquistas() {
   const c = useCores();
+  const baixa = useTelaBaixa();
   const { antes, depois } = useLocalSearchParams<{ antes?: string; depois?: string }>();
   const { terminadas, nivel, proximo } = useNivel();
   const [agora] = useState(() => Date.now());
@@ -49,7 +51,7 @@ export default function Conquistas() {
 
       {aba === 'nivel' ? (
       <Cartao estilo={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}>
-        <Knob tamanho={184} expressao={acabou ? 'feliz' : 'neutro'} valor={1} gira={acabou} upgrade={nivel.upgrade} />
+        <Knob tamanho={baixa ? 128 : 184} expressao={acabou ? 'feliz' : 'neutro'} valor={1} gira={acabou} upgrade={nivel.upgrade} />
         {acabou ? (
           <Text style={[tipo.titulo2, { color: c.texto, textAlign: 'center' }]}>
             {subiu ? (

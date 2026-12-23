@@ -23,6 +23,10 @@
         if (tema === 'dark') document.querySelector('meta[name="theme-color"]').content = '#0F1423';
       })();
     </script>
+    <!-- O iPhone às vezes deixa a página deslocada quando o teclado fecha: volta para o lugar. -->
+    <script>
+      addEventListener('focusout', function () { setTimeout(function () { if (!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) scrollTo(0, 0); }, 50); });
+    </script>
     <style id="expo-reset">
       :root { --t-bg: #E7E8EA; --t-accent: #1F45D6; color-scheme: light; }
       [data-theme="dark"] { --t-bg: #0F1423; --t-accent: #8FA8FF; color-scheme: dark; }

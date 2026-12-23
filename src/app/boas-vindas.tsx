@@ -12,7 +12,7 @@ import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { Botao, Tela } from '@/ui/componentes';
 import { EtiquetaFase } from '@/ui/estudio';
 import { LogoThAbertura } from '@/ui/LogoTh';
-import { Mascote } from '@/ui/Mascote';
+import { KnobElastico } from '@/ui/KnobElastico';
 import { tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 
@@ -76,7 +76,7 @@ export default function BoasVindas() {
       </View>
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 18 }}>
         <Text style={[tipo.corpo, { color: c.apoio, textAlign: 'center' }]}>{retomada ? 'Que bom te ver de volta.' : saudacao(agora.getHours())}</Text>
-        <Mascote tamanho={168} valor={progresso} expressao={retomada ? 'calmo' : 'feliz'} />
+        <KnobElastico maximo={168} valor={progresso} expressao={retomada ? 'calmo' : 'feliz'} />
         <View style={{ alignItems: 'center', gap: 14, maxWidth: '100%' }}>
           <Text accessibilityRole="header" style={[tipo.tituloGrande, { color: c.texto, textAlign: 'center' }]} numberOfLines={2}>
             {track.nome}

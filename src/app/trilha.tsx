@@ -7,12 +7,14 @@ import { Botao, Grupo, Tela } from '@/ui/componentes';
 import { Numero, Separador, Topo } from '@/ui/estudio';
 import { Simbolo } from '@/ui/Simbolo';
 import { espaco, tipo } from '@/ui/tokens';
+import { useTelaBaixa } from '@/ui/telaBaixa';
 import { useCores } from '@/ui/useCores';
 import { voltarOuHoje } from '@/ui/voltar';
 
 // Trilha (FR-023): as 10 entregas numa tela só. Tocar abre a entrega por dentro.
 export default function Trilha() {
   const c = useCores();
+  const baixa = useTelaBaixa();
   const { track, fase } = useTrackAtiva();
   if (!track) return null;
   const atual = fase === null ? FASES.length : FASES.indexOf(fase);
@@ -22,7 +24,7 @@ export default function Trilha() {
       rodape={
         fase ? (
           <Botao tipo="texto" simbolo="waveform" onPress={() => router.push('/diagnostico')}>
-            Não sabe onde está? Descobrir pelo WAV
+            Não sabe onde está? Use o WAV
           </Botao>
         ) : undefined
       }
@@ -39,7 +41,7 @@ export default function Trilha() {
                 accessibilityRole="button"
                 accessibilityLabel={`${FASE[f].numero}, ${FASE[f].nome}, ${agora ? 'agora' : feita ? 'feita' : 'depois'}`}
                 onPress={() => router.push({ pathname: '/entrega', params: { fase: f } })}
-                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: espaco.m, minHeight: 48, paddingHorizontal: 20, backgroundColor: pressed || agora ? c.linha : 'transparent' })}
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: espaco.m, minHeight: baixa ? 42 : 48, paddingHorizontal: 20, backgroundColor: pressed || agora ? c.linha : 'transparent' })}
               >
                 <Numero aceso={agora}>{feita ? <Simbolo name="checkmark" size={15} tintColor={c.destaque} weight="semibold" /> : FASE[f].numero}</Numero>
                 <Text style={[agora ? tipo.corpoForte : tipo.corpo, { color: agora || feita ? c.texto : c.apoio, flex: 1 }]}>{FASE[f].nome}</Text>

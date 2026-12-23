@@ -3,16 +3,18 @@ import { Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { tipo } from './tokens';
+import { useTelaBaixa } from './telaBaixa';
 import { useCores } from './useCores';
 
 // Visor (t-visor): vidro escuro nos dois temas, só para som e tempo. Um por tela.
 export function Visor({ children, legenda }: { children: ReactNode; legenda?: [string, string] }) {
   const c = useCores();
+  const baixa = useTelaBaixa();
   return (
-    <View style={{ borderRadius: 24, paddingVertical: 16, paddingHorizontal: 18, backgroundImage: c.visorFace, boxShadow: c.visorSombra }}>
+    <View style={{ borderRadius: 24, paddingVertical: baixa ? 10 : 16, paddingHorizontal: 18, backgroundImage: c.visorFace, boxShadow: c.visorSombra }}>
       {children}
       {legenda ? (
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: baixa ? 6 : 12 }}>
           <Text style={[tipo.mono, { color: c.sobreVisorApoio }]}>{legenda[0]}</Text>
           <Text style={[tipo.mono, { color: c.sobreVisorApoio }]}>{legenda[1]}</Text>
         </View>
@@ -22,7 +24,7 @@ export function Visor({ children, legenda }: { children: ReactNode; legenda?: [s
 }
 
 const LARGURA = 300;
-const ALTURA = 72;
+const ALTURA = 72; // do desenho; na tela baixa ele é achatado
 const PASSO = 5;
 
 type Trecho = { tamanho: number; energia: number };
@@ -51,10 +53,11 @@ function barras(trechos: readonly Trecho[], x: number) {
 // A parte acesa é o que já passou; o cursor mostra onde você está.
 export function Onda({ trechos, fracao, cursor = true }: { trechos: readonly Trecho[]; fracao: number; cursor?: boolean }) {
   const c = useCores();
+  const baixa = useTelaBaixa();
   const x = 4 + Math.max(0, Math.min(1, fracao)) * (LARGURA - 8);
   const { acesas, apagadas } = barras(trechos, x);
   return (
-    <Svg width="100%" height={ALTURA} viewBox={`0 0 ${LARGURA} ${ALTURA}`} preserveAspectRatio="none" accessibilityElementsHidden importantForAccessibility="no">
+    <Svg width="100%" height={baixa ? 40 : ALTURA} viewBox={`0 0 ${LARGURA} ${ALTURA}`} preserveAspectRatio="none" accessibilityElementsHidden importantForAccessibility="no">
       {apagadas ? <Path d={apagadas} stroke={c.luzApagada} strokeWidth={2} strokeLinecap="round" /> : null}
       {acesas ? <Path d={acesas} stroke={c.luz} strokeWidth={2} strokeLinecap="round" /> : null}
       {cursor ? (

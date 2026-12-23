@@ -16,6 +16,7 @@ import { EtiquetaFase } from '@/ui/estudio';
 import { ondaDaTrack } from '@/ui/ondaDaTrack';
 import { PassoAPasso } from '@/ui/PassosDaEntrega';
 import { espaco, RESPIRO, tipo } from '@/ui/tokens';
+import { useTelaBaixa } from '@/ui/telaBaixa';
 import { useCores } from '@/ui/useCores';
 import { Onda, Visor } from '@/ui/Visor';
 import { voltarOuHoje } from '@/ui/voltar';
@@ -26,6 +27,7 @@ type Fase = 'rodando' | 'fechando' | 'onde-parei';
 // toca em "Terminei", a mesma tela pergunta como foi. O tempo vem de carimbos (ADR-008).
 export default function Foco() {
   const c = useCores();
+  const baixa = useTelaBaixa();
   const { data } = useAoVivo(consultaBlocoAberto());
   const b = data[0];
   const { track } = useTrackAtiva();
@@ -127,8 +129,8 @@ export default function Foco() {
           <BotaoCircular simbolo="chevron.left" rotulo="Voltar ao Hoje" tamanho={44} onPress={voltar} />
           {b.fase ? <EtiquetaFase fase={b.fase} texto={b.modo === 'feia' ? 'Dia difícil · 10 min' : b.modo === 'retomada' ? 'Volta de 10 min' : undefined} /> : null}
         </View>
-        <View style={{ flex: 1, justifyContent: 'center', gap: espaco.l }}>
-          <Text style={[tipo.titulo2, { color: c.texto, textAlign: 'center' }]}>{passo}</Text>
+        <View style={{ flex: 1, justifyContent: 'center', gap: baixa ? 10 : espaco.l }}>
+          <Text numberOfLines={4} style={[baixa ? tipo.corpoForte : tipo.titulo2, { color: c.texto, textAlign: 'center' }]}>{passo}</Text>
           {b.modo === 'feia' ? <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>da tarefa: {tarefa}</Text> : null}
           {b.ondeParei ? (
             <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]} numberOfLines={2}>
@@ -140,7 +142,7 @@ export default function Foco() {
             <Text
               accessibilityRole="timer"
               accessibilityLabel={`${Math.ceil(restante / 60000)} minutos restantes${pausado ? ', pausado' : ''}`}
-              style={[tipo.relogio, { color: pausado ? c.sobreVisorApoio : c.sobreVisor, textAlign: 'center' }]}
+              style={[tipo.relogio, baixa ? { fontSize: 52, lineHeight: 58 } : null, { color: pausado ? c.sobreVisorApoio : c.sobreVisor, textAlign: 'center' }]}
             >
               {formatar(restante)}
             </Text>
