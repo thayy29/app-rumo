@@ -6,7 +6,6 @@ import { FASE, FASES, type Fase } from '@/base';
 
 import { BotaoCircular, Etiqueta } from './componentes';
 import { Simbolo } from './Simbolo';
-import { Toque } from './Toque';
 import { curva, espaco, raio, tempo, tipo } from './tokens';
 import { useCores } from './useCores';
 
@@ -172,13 +171,14 @@ export function Separador({ recuo = 20 }: { recuo?: number }) {
 }
 
 // Topo das telas: voltar em botão de ícone e um título em Tilt Neon.
-export function Topo({ titulo, apoio, aoVoltar }: { titulo: string; apoio?: string; aoVoltar?: () => void }) {
+export function Topo({ titulo, apoio, aoVoltar, passo }: { titulo: string; apoio?: string; aoVoltar?: () => void; passo?: string }) {
   const c = useCores();
   return (
     <View style={{ gap: espaco.l }}>
       {aoVoltar ? (
-        <View style={{ flexDirection: 'row' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <BotaoCircular simbolo="chevron.left" rotulo="Voltar" onPress={aoVoltar} />
+          {passo ? <Etiqueta>{passo}</Etiqueta> : null}
         </View>
       ) : null}
       <View style={{ gap: espaco.xs }}>
@@ -191,48 +191,6 @@ export function Topo({ titulo, apoio, aoVoltar }: { titulo: string; apoio?: stri
           </Text>
         ) : null}
       </View>
-    </View>
-  );
-}
-
-// Seletor das 10 entregas em grade 5 × 2: cabe na largura de qualquer iPhone sem rolar,
-// com alvos de 44 pt. O nome da entrega escolhida aparece embaixo.
-export function GradeDeFases({ valor, aoEscolher }: { valor: Fase; aoEscolher: (f: Fase) => void }) {
-  const c = useCores();
-  return (
-    <View style={{ gap: espaco.m }}>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Entrega atual" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-        {FASES.map((f) => {
-          const ativo = f === valor;
-          return (
-            <Toque
-              key={f}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: ativo }}
-              accessibilityLabel={`${FASE[f].numero}, ${FASE[f].nome}`}
-              onPress={() => aoEscolher(f)}
-              // Como um pad: o escolhido fica afundado, com o contorno aceso.
-              estilo={({ apertado }) => ({
-                flexBasis: '16%',
-                flexGrow: 1,
-                height: 48,
-                borderRadius: raio.campo,
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderWidth: 1.5,
-                borderColor: ativo ? c.ponto : 'transparent',
-                backgroundImage: ativo ? undefined : c.face,
-                boxShadow: ativo || apertado ? c.dentro : c.sobe,
-              })}
-            >
-              <Text style={[tipo.mono, { color: ativo ? c.destaque : c.texto, fontSize: 16, fontWeight: '500' }]}>{FASE[f].numero}</Text>
-            </Toque>
-          );
-        })}
-      </View>
-      <Text style={[tipo.nota, { color: c.apoio, paddingHorizontal: 4 }]}>
-        <Text style={{ color: c.texto, fontWeight: '600' }}>{FASE[valor].nome}</Text> · {FASE[valor].etapa} · {FASE[valor].entrega}
-      </Text>
     </View>
   );
 }

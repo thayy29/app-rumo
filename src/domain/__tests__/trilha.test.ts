@@ -1,5 +1,5 @@
 import { FASES, TAREFAS } from '@/base';
-import { faseVigente, montarTrilha, precisaRetomada, progresso, proximaTarefa, trilhaComModelos } from '@/domain/trilha';
+import { faseVigente, montarTrilha, podeReabrir, precisaRetomada, progresso, proximaTarefa, trilhaComModelos } from '@/domain/trilha';
 
 const comoEstado = (estilo: 'house' | 'deep' | 'garage') => montarTrilha(estilo).map((t) => ({ ...t, feita: false }));
 
@@ -35,6 +35,24 @@ describe('andamento da trilha', () => {
     expect(progresso(t, 'groove')).toBe(0);
     t[0]!.feita = true;
     expect(progresso(t, 'groove')).toBeCloseTo(0.1);
+  });
+});
+
+describe('reabrir uma entrega', () => {
+  it('só vale para as que já passaram', () => {
+    expect(podeReabrir('groove', 'drop')).toBe(true);
+    expect(podeReabrir('drop', 'drop')).toBe(false);
+    expect(podeReabrir('master', 'drop')).toBe(false);
+    expect(podeReabrir('lancamento', null)).toBe(true);
+  });
+
+  it('refeita, a track volta para onde estava', () => {
+    const t = comoEstado('house').map((x, i) => ({ ...x, feita: i < 3 }));
+    expect(faseVigente(t, 'groove')).toBe('movimento');
+    t[0]!.feita = false;
+    expect(faseVigente(t, 'groove')).toBe('groove');
+    t[0]!.feita = true;
+    expect(faseVigente(t, 'groove')).toBe('movimento');
   });
 });
 

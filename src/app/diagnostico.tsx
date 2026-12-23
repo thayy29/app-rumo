@@ -1,9 +1,10 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 
-import { FASE, FASES } from '@/base';
+import { FASE } from '@/base';
 import { diagnosticar, medir, type Diagnostico } from '@/domain/diagnostico';
+import { acaoDoDiagnostico } from '@/domain/rumoDoDiagnostico';
 import { lerCabecalho, medirBlocos, WavInvalido } from '@/domain/wav';
 import { avancarPara } from '@/features/track';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
@@ -22,6 +23,9 @@ type Estado = { tipo: 'vazio' } | { tipo: 'analisando'; nome: string } | { tipo:
 export default function DiagnosticoTela() {
   const c = useCores();
   const { track, fase: faseDaTrack } = useTrackAtiva();
+  // para=nova: o WAV é de uma track que ainda não está no app, então a track aberta não muda.
+  const { para } = useLocalSearchParams<{ para?: string }>();
+  const paraTrackNova = para === 'nova' || !track;
   const [estado, setEstado] = useState<Estado>({ tipo: 'vazio' });
 
   async function analisar(audio: Audio | null) {
@@ -48,11 +52,16 @@ export default function DiagnosticoTela() {
   }
 
   const pronto = estado.tipo === 'pronto' ? estado.d : null;
-  const podeAvancar = pronto && track && faseDaTrack && FASES.indexOf(pronto.fase) > FASES.indexOf(faseDaTrack);
+  const acao = pronto ? acaoDoDiagnostico({ paraTrackNova, faseDaTrack, faseDoAudio: pronto.fase }) : null;
+
+  // Volta ao formulário que abriu esta tela (sem perder o que já foi preenchido) ou abre um.
+  function usarNaNova() {
+    if (pronto) router.dismissTo({ pathname: '/nova-track', params: { fase: pronto.fase } });
+  }
 
   const rodape = pronto ? (
     <>
-      {podeAvancar ? (
+      {acao === 'avancar' && track ? (
         <Botao
           onPress={() => {
             avancarPara(track.id, pronto.fase);
@@ -63,8 +72,13 @@ export default function DiagnosticoTela() {
           Levar {track.nome} para {FASE[pronto.fase].nome}
         </Botao>
       ) : (
-        <Botao onPress={() => router.push({ pathname: '/nova-track', params: { fase: pronto.fase } })}>Criar track nesta fase</Botao>
+        <Botao onPress={acao === 'ficar' ? voltarOuHoje : usarNaNova}>{acao === 'ficar' ? 'Seguir de onde estou' : `Começar em ${FASE[pronto.fase].nome}`}</Botao>
       )}
+      {acao !== 'usar' ? (
+        <Botao tipo="texto" onPress={usarNaNova}>
+          É de outra track? Criar uma nova
+        </Botao>
+      ) : null}
       <Botao tipo="texto" onPress={escolher}>
         Analisar outro arquivo
       </Botao>
@@ -77,12 +91,13 @@ export default function DiagnosticoTela() {
 
   return (
     <Tela rodape={rodape}>
-      <Topo titulo="Onde estou?" apoio="Diagnóstico pelo WAV" aoVoltar={voltarOuHoje} />
+      <Topo titulo="Onde estou?" apoio={paraTrackNova ? 'Diagnóstico pelo WAV' : `Diagnóstico pelo WAV de ${track.nome}`} aoVoltar={voltarOuHoje} />
 
       {pronto ? (
         <>
           <Fala>
             Pelo áudio, a track parece estar em <Destaque>{FASE[pronto.fase].nome}</Destaque>.
+            {acao === 'ficar' && track && faseDaTrack ? ` No Rumo, ${track.nome} está em ${FASE[faseDaTrack].nome}: nada muda.` : ''}
           </Fala>
           <Cartao estilo={{ gap: 14, alignItems: 'flex-start' }}>
             <EtiquetaFase fase={pronto.fase} />
@@ -115,7 +130,7 @@ export default function DiagnosticoTela() {
       ) : (
         <>
           <Fala>
-            Não sabe em que etapa está? <Destaque>Me mostre o WAV</Destaque> e eu estimo pela duração, pelo volume e pela energia.
+            Não sabe em que entrega está? <Destaque>Me mostre o WAV</Destaque> e eu estimo pela duração, pelo volume e pela energia.
           </Fala>
           <View
             style={{

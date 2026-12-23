@@ -31,14 +31,14 @@ export default function Menu() {
       titulo: 'Quando travar',
       itens: [
         { simbolo: 'lifepreserver', texto: 'Travei', apoio: 'O sintoma e o que fazer agora', href: '/travei' },
-        { simbolo: 'questionmark.circle', texto: 'Método Rumo', apoio: 'Entregas, seções e regras', href: '/guia' },
-        { simbolo: 'waveform', texto: 'Onde estou?', apoio: 'Diagnóstico pelo WAV', href: '/diagnostico' },
+        { simbolo: 'questionmark.circle', texto: 'Método Rumo', apoio: 'As 10 entregas explicadas', href: '/guia' },
+        { simbolo: 'waveform', texto: 'Onde estou?', apoio: 'Descubra a entrega pelo WAV', href: '/diagnostico' },
       ],
     },
     {
       titulo: 'Você',
       itens: [
-        { simbolo: 'wrench.and.screwdriver', texto: 'Estúdio pronto', apoio: 'Template, kits e progressões, uma vez só', href: '/estudio' },
+        { simbolo: 'wrench.and.screwdriver', texto: 'Estúdio pronto', apoio: 'Template e kits, uma vez só', href: '/estudio' },
         { simbolo: 'trophy', texto: 'Conquistas', apoio: 'Níveis do Knob e tracks no ar', href: '/conquistas' },
       ],
     },
@@ -55,12 +55,15 @@ export default function Menu() {
                 {i > 0 ? <Separador recuo={56} /> : null}
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityHint={it.apoio}
+                  accessibilityLabel={`${it.texto}. ${it.apoio}`}
                   onPress={() => router.push(it.href)}
-                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: espaco.m, minHeight: 54, paddingHorizontal: 20, backgroundColor: pressed ? c.linha : 'transparent' })}
+                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: espaco.m, minHeight: 54, paddingVertical: 10, paddingHorizontal: 20, backgroundColor: pressed ? c.linha : 'transparent' })}
                 >
                   <Simbolo name={it.simbolo} size={22} tintColor={c.texto} />
-                  <Text style={[tipo.corpo, { color: c.texto, flex: 1 }]}>{it.texto}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[tipo.corpo, { color: c.texto }]}>{it.texto}</Text>
+                    <Text style={[tipo.nota, { color: c.apoio }]}>{it.apoio}</Text>
+                  </View>
                   <Simbolo name="chevron.right" size={16} tintColor={c.controle} weight="medium" />
                 </Pressable>
               </View>

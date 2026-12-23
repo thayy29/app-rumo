@@ -173,7 +173,7 @@ export const FASE: Record<Fase, InfoFase> = {
     passos: [
       'No master: saturação leve, EQ suave, compressor de cola (até 4 dB)',
       'Limiter com ceiling em -1 dB',
-      'Ajuste o volume ao destino: SoundCloud e pista -8 a -10 LUFS',
+      'Ajuste o volume ao destino: SoundCloud e pista -8 a -10 LUFS, streaming -14',
       'Compare 30 segundos com a referência',
     ],
     limite: 'Só a cadeia simples. Master de estúdio fica para depois.',

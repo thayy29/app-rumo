@@ -55,7 +55,7 @@ export default function Conquistas() {
           <View style={{ alignSelf: 'stretch', gap: 6 }}>
             <Barra porcento={Math.round(((total - base) / (proximo.minimo - base)) * 100)} />
             <Text style={[tipo.nota, { color: c.apoio, textAlign: 'center' }]}>
-              {faltam === 1 ? 'Falta 1 track' : `Faltam ${faltam} tracks`} para {proximo.nome}: {proximo.ganho.toLowerCase()}
+              {faltam === 1 ? 'Falta 1 track' : `Faltam ${faltam} tracks`} para {proximo.nome}: {proximo.ganho}
             </Text>
           </View>
         ) : (

@@ -48,6 +48,7 @@ export default function RootLayout() {
         <Stack.Screen name="nova-track" />
         <Stack.Screen name="(abas)" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="foco" options={{ animation: 'fade', gestureEnabled: false }} />
+        <Stack.Screen name="entrega-feita" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="trilha" />
         <Stack.Screen name="automacao" />
         <Stack.Screen name="mapa" />

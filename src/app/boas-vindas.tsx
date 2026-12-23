@@ -33,6 +33,9 @@ export default function BoasVindas() {
   const retomada = !!proxima && precisaRetomada(ultimo[0]?.em ?? null, agora.getTime());
   const outras = tracks.filter((t) => t.id !== track.id && t.terminadaEm === null).length;
 
+  // Já no ar: não há de onde continuar, o próximo passo é outra música.
+  const noAr = track.terminadaEm !== null;
+
   function continuar() {
     router.replace('/hoje');
   }
@@ -43,7 +46,7 @@ export default function BoasVindas() {
     router.replace('/foco');
   }
 
-  const linha = fase === null ? 'Todas as entregas feitas. Falta só confirmar que está no ar.' : retomada ? FASE[fase].retomada : proxima?.ondeParei ? `Você parou em: ${proxima.ondeParei}` : proxima?.texto;
+  const linha = noAr ? 'Esta track está no ar. Qual é a próxima?' : fase === null ? 'Todas as entregas feitas. Falta só confirmar que está no ar.' : retomada ? FASE[fase].retomada : proxima?.ondeParei ? `Você parou em: ${proxima.ondeParei}` : proxima?.texto;
 
   return (
     <Tela
@@ -58,7 +61,7 @@ export default function BoasVindas() {
               </Botao>
             </>
           ) : (
-            <Botao onPress={continuar}>Continuar de onde parei</Botao>
+            <Botao onPress={noAr ? () => router.push('/nova-track') : continuar}>{noAr ? 'Começar outra track' : 'Continuar de onde parei'}</Botao>
           )}
           {outras > 0 ? (
             <Botao tipo="texto" onPress={() => router.replace('/tracks')}>

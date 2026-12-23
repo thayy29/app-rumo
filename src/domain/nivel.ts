@@ -6,7 +6,7 @@ export type Nivel = { indice: number; minimo: number; nome: string; upgrade: Upg
 
 export const NIVEIS: readonly Nivel[] = [
   { indice: 0, minimo: 0, nome: 'Aprendiz de estúdio', upgrade: 'nenhum', ganho: 'O Knob de fábrica' },
-  { indice: 1, minimo: 1, nome: 'Finalizadora', upgrade: 'anel', ganho: 'Anel colorido em volta' },
+  { indice: 1, minimo: 1, nome: 'Primeira no ar', upgrade: 'anel', ganho: 'Anel colorido em volta' },
   { indice: 2, minimo: 3, nome: 'Em série', upgrade: 'leds', ganho: 'LEDs acesos em volta' },
   { indice: 3, minimo: 5, nome: 'Disco de ouro', upgrade: 'ouro', ganho: 'Tampa dourada' },
   { indice: 4, minimo: 10, nome: 'Headliner', upgrade: 'fones', ganho: 'Fones de estúdio' },
