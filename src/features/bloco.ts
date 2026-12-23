@@ -20,6 +20,7 @@ export function consultaBlocoAberto() {
     .select({
       id: bloco.id,
       trackId: bloco.trackId,
+      trackNome: track.nome,
       tarefaId: bloco.tarefaId,
       modo: bloco.modo,
       iniciadoEm: bloco.iniciadoEm,
@@ -37,6 +38,7 @@ export function consultaBlocoAberto() {
     })
     .from(bloco)
     .leftJoin(tarefa, eq(tarefa.id, bloco.tarefaId))
+    .leftJoin(track, eq(track.id, bloco.trackId))
     .where(isNull(bloco.encerradoEm))
     .limit(1);
 }

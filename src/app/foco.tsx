@@ -8,6 +8,7 @@ import { useAoVivo } from '@/data/aoVivo';
 import { passoDoDiaDificil } from '@/domain/fechamento';
 import { acabou, formatar, fracaoCumprida, LIMITE_ONDE_PAREI, restanteMs } from '@/domain/timer';
 import { consultaBlocoAberto, descartarBloco, fecharBloco, pausarOuRetomar } from '@/features/bloco';
+import { escolherTrack } from '@/features/track';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { confirmar } from '@/platform/confirmar';
 import { Botao, BotaoCircular, Campo, Cartao, Destaque, Fala, Secao, Tela } from '@/ui/componentes';
@@ -54,6 +55,14 @@ export default function Foco() {
   useEffect(() => {
     if (!b) router.replace('/hoje');
   }, [b]);
+
+  // O bloco é de uma track: abrir o Foco traz essa track para o Hoje, para o tempo, o BPM e a
+  // conclusão falarem da mesma música.
+  const trackDoBloco = b?.trackId;
+  const trackAberta = track?.id;
+  useEffect(() => {
+    if (trackDoBloco && trackAberta && trackDoBloco !== trackAberta) escolherTrack(trackDoBloco);
+  }, [trackDoBloco, trackAberta]);
 
   if (!b) return null;
 

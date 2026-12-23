@@ -26,6 +26,8 @@ export default function Hoje() {
   const { track, fase, proxima, progresso } = useTrackAtiva();
   const { data: abertos } = useAoVivo(consultaBlocoAberto());
   const emAndamento = abertos[0];
+  // Um bloco por vez, mesmo com várias tracks: o que está aberto pode ser de outra.
+  const deOutra = emAndamento && track && emAndamento.trackId !== track.id ? (emAndamento.trackNome ?? 'outra track') : null;
   const trackId = track?.id ?? '';
   const { data: ultimo } = useAoVivo(consultaUltimoBloco(trackId), [trackId]);
   const { data: notas } = useAoVivo(consultaNotas(trackId), [trackId]);
@@ -137,7 +139,7 @@ export default function Hoje() {
   const dica = info.dicas[track.estilo];
 
   const rodape = emAndamento ? (
-    <Botao onPress={() => router.push('/foco')}>Voltar ao bloco</Botao>
+    <Botao onPress={() => router.push('/foco')}>{deOutra ? `Voltar ao bloco de ${deOutra}` : 'Voltar ao bloco'}</Botao>
   ) : retomada ? (
     <>
       <Botao onPress={() => comecar('retomada')}>Voltar com {MINUTOS.retomada} min</Botao>
@@ -173,7 +175,7 @@ export default function Hoje() {
               {proxima.ondeParei}
             </Text>
           ) : null}
-          {emAndamento ? <Text style={[tipo.subtitulo, { color: c.destaque, fontWeight: '600' }]}>Bloco em andamento</Text> : null}
+          {emAndamento ? <Text style={[tipo.subtitulo, { color: c.destaque, fontWeight: '600' }]}>{deOutra ? `Bloco aberto em ${deOutra}. Termine ele antes.` : 'Bloco em andamento'}</Text> : null}
           <View style={{ flexDirection: 'row', gap: RESPIRO, marginTop: 4 }}>
             <Botao tipo="secundario" simbolo={detalhes ? 'chevron.up' : 'chevron.down'} expandido={detalhes} onPress={() => setDetalhes((d) => !d)}>
               {detalhes ? 'Menos' : 'Como fazer'}
