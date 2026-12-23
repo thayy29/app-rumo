@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useBancoPronto } from '@/data/preparar';
 import { repararDiasDificeis } from '@/features/bloco';
@@ -41,7 +42,7 @@ export default function RootLayout() {
 
   // Pilha na raiz; as abas (Hoje, Tracks, Mais) moram em (abas). Detalhes abrem por cima delas.
   return (
-    <>
+    <GestureHandlerRootView style={{ flex: 1 }}>
       <StatusBar style={escuro ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.fundo } }}>
         <Stack.Screen name="index" options={{ animation: 'none' }} />
@@ -64,7 +65,7 @@ export default function RootLayout() {
         <Stack.Screen name="estudio" />
       </Stack>
       <Dialogo />
-    </>
+    </GestureHandlerRootView>
   );
 }
 
