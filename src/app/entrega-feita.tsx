@@ -6,7 +6,7 @@ import { reabrirEntrega } from '@/features/track';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { Botao, Cartao, Tela } from '@/ui/componentes';
 import { Jornada } from '@/ui/Jornada';
-import { Mascote } from '@/ui/Mascote';
+import { KnobElastico } from '@/ui/KnobElastico';
 import { espaco, tipo } from '@/ui/tokens';
 import { useTelaBaixa } from '@/ui/telaBaixa';
 import { useCores } from '@/ui/useCores';
@@ -42,8 +42,8 @@ export default function EntregaFeita() {
       }
     >
       <View style={{ flex: 1, justifyContent: 'center', gap: baixa ? espaco.l : espaco.xxl }}>
-        <View style={{ alignItems: 'center', gap: 14 }}>
-          <Mascote tamanho={baixa ? 96 : 156} valor={progresso} expressao="feliz" />
+        <KnobElastico maximo={156} valor={progresso} expressao="feliz" />
+        <View style={{ alignItems: 'center', gap: baixa ? 6 : 14 }}>
           <Text accessibilityRole="header" style={[tipo.tituloGrande, { color: c.texto, textAlign: 'center' }]}>
             Entrega {FASE[feita].numero} feita
           </Text>

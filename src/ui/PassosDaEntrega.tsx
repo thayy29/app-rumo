@@ -6,6 +6,7 @@ import { FASE, type Fase } from '@/base';
 import { Botao, BotaoCircular, Cartao, Destaque, Grupo } from './componentes';
 import { Numero, Separador } from './estudio';
 import type { NomeSimbolo } from './Simbolo';
+import { useTelaBaixa } from './telaBaixa';
 import { espaco, tipo } from './tokens';
 import { useCores } from './useCores';
 
@@ -29,12 +30,13 @@ export function AtalhoDaEntrega({ fase }: { fase: Fase }) {
 // Todos os passos de uma entrega, para ler antes de começar.
 export function PassosDaEntrega({ fase }: { fase: Fase }) {
   const c = useCores();
+  const baixa = useTelaBaixa();
   return (
     <Grupo>
       {FASE[fase].passos.map((p, i) => (
         <View key={p}>
           {i > 0 ? <Separador recuo={64} /> : null}
-          <View style={{ flexDirection: 'row', gap: 12, paddingVertical: 6, paddingHorizontal: 20, alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', gap: 12, paddingVertical: baixa ? 3 : 6, paddingHorizontal: 20, alignItems: 'center' }}>
             <Numero>{i + 1}</Numero>
             <Text style={[tipo.subtitulo, { color: c.texto, flex: 1 }]}>{p}</Text>
           </View>
@@ -48,12 +50,13 @@ export function PassosDaEntrega({ fase }: { fase: Fase }) {
 // Depois do último passo vem o "pronto quando", para conferir antes de terminar.
 export function PassoAPasso({ fase, prontoQuando, indice, aoMudar }: { fase: Fase; prontoQuando: string | null; indice: number; aoMudar: (i: number) => void }) {
   const c = useCores();
+  const baixa = useTelaBaixa();
   const { passos } = FASE[fase];
   const total = passos.length;
   const conferindo = indice >= total;
   const temAtalho = ATALHO[fase] !== undefined && !conferindo;
   return (
-    <Cartao estilo={{ gap: espaco.s, paddingVertical: 12 }}>
+    <Cartao estilo={{ gap: baixa ? 2 : espaco.s, paddingVertical: baixa ? 8 : 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <BotaoCircular simbolo="chevron.left" rotulo="Passo anterior" tamanho={44} desabilitado={indice === 0} onPress={() => aoMudar(indice - 1)} />
         <Text style={[tipo.secao, { color: c.apoio }]}>{conferindo ? 'Confira antes de terminar' : `Passo ${indice + 1} de ${total}`}</Text>

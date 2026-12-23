@@ -12,12 +12,12 @@ import { consultaBlocoAberto, iniciarBloco, MINUTOS } from '@/features/bloco';
 import { avancarPara, concluirTrack, consultaDiasDeBloco, consultaUltimoBloco, existeTrack, rotaSemTrackAberta } from '@/features/track';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { confirmar } from '@/platform/confirmar';
-import { Aviso, Botao, Campo, Destaque, Secao, Tela } from '@/ui/componentes';
+import { Botao, Campo, Destaque, Secao, Tela } from '@/ui/componentes';
 import { EtiquetaFase } from '@/ui/estudio';
 import { Jornada } from '@/ui/Jornada';
-import { Mascote } from '@/ui/Mascote';
+import { KnobElastico } from '@/ui/KnobElastico';
 import { Simbolo } from '@/ui/Simbolo';
-import { espaco, tipo } from '@/ui/tokens';
+import { tipo } from '@/ui/tokens';
 import { useTelaBaixa } from '@/ui/telaBaixa';
 import { useCores } from '@/ui/useCores';
 
@@ -25,7 +25,7 @@ import { useCores } from '@/ui/useCores';
 // dicas e notas ficam dentro da entrega. Nada compete com o começar.
 export default function Hoje() {
   const c = useCores();
-  const baixa = useTelaBaixa(); // iPhone SE: o Knob encolhe para o texto caber
+  const baixa = useTelaBaixa();
   const { track, fase, proxima, progresso } = useTrackAtiva();
   const { data: abertos } = useAoVivo(consultaBlocoAberto());
   // O bloco aberto pode ser de outra track. Ele não prende: dá para voltar a ele ou começar aqui.
@@ -94,7 +94,7 @@ export default function Hoje() {
         </View>
       </Pressable>
       <Text style={[tipo.subtitulo, { color: c.apoio }]} numberOfLines={1}>
-        {ESTILO[track.estilo].nome} · <Text style={tipo.mono}>{track.bpm} BPM</Text>{fase ? ` · dia ${Math.min(dia, 99)} de ${DIAS_PRAZO}` : ''}
+        {ESTILO[track.estilo].nome} · <Text style={tipo.mono}>{track.bpm} BPM</Text>{fase ? dia > DIAS_PRAZO ? ` · mais de ${DIAS_PRAZO} dias` : ` · dia ${dia} de ${DIAS_PRAZO}` : ''}
       </Text>
     </View>
   );
@@ -103,10 +103,10 @@ export default function Hoje() {
 
   // O centro: o Knob mostra o progresso e o título diz o que fazer agora.
   const centro = (titulo: string, etiqueta?: string, extra?: ReactNode) => (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16, paddingVertical: espaco.s }}>
-      <Mascote tamanho={baixa ? 76 : 128} valor={progresso} gira expressao={fase === null ? 'feliz' : retomada ? 'calmo' : 'neutro'} />
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: baixa ? 10 : 16 }}>
+      <KnobElastico maximo={128} valor={progresso} gira expressao={fase === null ? 'feliz' : retomada ? 'calmo' : 'neutro'} />
       {fase && etiqueta ? <EtiquetaFase fase={fase} texto={etiqueta} /> : null}
-      <Text accessibilityRole="header" style={[tipo.titulo1, { color: c.texto, textAlign: 'center' }]}>
+      <Text accessibilityRole="header" numberOfLines={4} style={[baixa ? tipo.titulo2 : tipo.titulo1, { color: c.texto, textAlign: 'center' }]}>
         {titulo}
       </Text>
       {extra}
@@ -161,9 +161,11 @@ export default function Hoje() {
   ) : (
     <>
       <Botao onPress={() => comecar('completo')}>Começar {MINUTOS.completo} min</Botao>
+      {deOutra ? null : (
       <Botao tipo="texto" onPress={() => comecar('feia')} rotuloAcessivel={`Dia difícil em ${MINUTOS.feia} minutos: ${passoDoDiaDificil(proxima)}`}>
         Dia difícil? {proxima.ondeParei ? 'Mais um pedaço' : 'Versão curta'} · {MINUTOS.feia} min
       </Botao>
+      )}
     </>
   );
 
@@ -181,40 +183,42 @@ export default function Hoje() {
   // Primeira vez nesta track: diz onde o trabalho acontece e o que o botão faz.
   const primeiraVez = !aberto && !proxima.ondeParei && ultimo.length > 0 && ultimo[0]?.em === null;
 
+  // Uma frase de contexto por vez, a que mais ajuda agora: a tela cabe e a pessoa lê.
+  const contexto = emAndamento ? (
+    <Text style={[tipo.subtitulo, { color: c.destaque, fontWeight: '600' }]}>Bloco em andamento</Text>
+  ) : forcarFim ? (
+    <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>Você já trabalhou {DIAS_PRAZO} dias nesta track. Dá para exportar como está.</Text>
+  ) : proxima.ondeParei ? (
+    <Text numberOfLines={baixa ? 2 : 4} style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>
+      <Destaque>Você parou em: </Destaque>
+      {proxima.ondeParei}
+    </Text>
+  ) : deOutra ? (
+    <Text numberOfLines={3} style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>
+      Se começar aqui, o bloco de {deOutra} para, e ela fica na mesma entrega.
+    </Text>
+  ) : primeiraVez ? (
+    <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>Abra o Ableton e toque em Começar. O Rumo mostra um passo por vez.</Text>
+  ) : null;
+
   return (
     <Tela rodape={rodape}>
       {topo}
       {jornada}
-      {forcarFim && !emAndamento ? (
-        <Aviso tom="alerta" acao={{ texto: 'Exportar assim mesmo?', onPress: exportarAssimMesmo }}>
-          Você já trabalhou {DIAS_PRAZO} dias nesta track.
-        </Aviso>
-      ) : null}
       {centro(
         retomada ? info.retomada : proxima.texto,
         retomada ? 'Volta de 10 minutos' : undefined,
         <>
-          {primeiraVez ? (
-            <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>
-              Abra o Ableton e toque em Começar. O Rumo mostra um passo por vez.
-            </Text>
-          ) : null}
-          {deOutra ? (
-            <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>
-              Há um bloco aberto em {deOutra}. Se começar aqui, ele para e {deOutra} fica na mesma entrega.
-            </Text>
-          ) : null}
-          {/* Onde parou é o único detalhe sempre visível: é o que destrava a volta. */}
-          {proxima.ondeParei ? (
-            <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>
-              <Destaque>Você parou em: </Destaque>
-              {proxima.ondeParei}
-            </Text>
-          ) : null}
-          {emAndamento ? <Text style={[tipo.subtitulo, { color: c.destaque, fontWeight: '600' }]}>Bloco em andamento</Text> : null}
-          <Botao tipo="secundario" onPress={() => router.push({ pathname: '/entrega', params: { fase } })}>
-            Ver os passos
-          </Botao>
+          {contexto}
+          {forcarFim && !emAndamento ? (
+            <Botao tipo="secundario" onPress={exportarAssimMesmo}>
+              Exportar assim mesmo
+            </Botao>
+          ) : (
+            <Botao tipo="secundario" onPress={() => router.push({ pathname: '/entrega', params: { fase } })}>
+              Ver os passos
+            </Botao>
+          )}
         </>,
       )}
     </Tela>

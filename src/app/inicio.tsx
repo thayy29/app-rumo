@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 
 import { Botao, Tela } from '@/ui/componentes';
 import { ComoFunciona } from '@/ui/ComoFunciona';
-import { Knob } from '@/ui/Knob';
+import { KnobElastico } from '@/ui/KnobElastico';
 import { LogoThAbertura } from '@/ui/LogoTh';
 import { espaco, tipo } from '@/ui/tokens';
 import { useTelaBaixa } from '@/ui/telaBaixa';
@@ -30,9 +30,9 @@ export default function Inicio() {
         <LogoThAbertura />
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: baixa ? espaco.m : espaco.xl }}>
-        <Knob tamanho={baixa ? 72 : 120} expressao="feliz" valor={0.8} />
+        <KnobElastico maximo={120} expressao="feliz" valor={0.8} />
         <View style={{ alignItems: 'center', gap: 8 }}>
-          <Text accessibilityRole="header" style={[tipo.capa, { color: c.texto }]}>
+          <Text accessibilityRole="header" style={[baixa ? tipo.tituloGrande : tipo.capa, { color: c.texto }]}>
             Rumo
           </Text>
           <Text style={[tipo.corpo, { color: c.apoio, textAlign: 'center' }]}>

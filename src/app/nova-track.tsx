@@ -78,7 +78,7 @@ export default function NovaTrack() {
           </Botao>
         }
       >
-        <Topo titulo="Onde ela está?" apoio="Escolha a primeira entrega que ainda falta." aoVoltar={() => setPasso(1)} passo="Passo 2 de 2" />
+        <Topo titulo="Onde está?" apoio="Escolha a primeira entrega que ainda falta." aoVoltar={() => setPasso(1)} passo="Passo 2 de 2" />
         <Botao
           tipo="texto"
           simbolo="waveform"

@@ -1,13 +1,13 @@
 import { Text, View } from 'react-native';
 
-import { ESTILO, SECAO } from '@/base';
+import { SECAO } from '@/base';
 import { minutosESegundos } from '@/domain/arranjo';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { Tela } from '@/ui/componentes';
 import { Topo } from '@/ui/estudio';
 import { Sanfona } from '@/ui/Sanfona';
 import { ondaDaTrack } from '@/ui/ondaDaTrack';
-import { espaco, tipo } from '@/ui/tokens';
+import { tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 import { Onda, Visor } from '@/ui/Visor';
 import { voltarOuHoje } from '@/ui/voltar';
@@ -22,7 +22,7 @@ export default function Mapa() {
 
   return (
     <Tela>
-      <Topo titulo="Mapa de arranjo" apoio={`${ESTILO[track.estilo].nome} · ${track.bpm} BPM · ${track.destino}`} aoVoltar={voltarOuHoje} />
+      <Topo titulo="Mapa de arranjo" apoio="Crie um locator em cada compasso azul (Create › Add Locator)." aoVoltar={voltarOuHoje} />
 
       <View accessible accessibilityLabel={`Arranjo: ${mapa.secoes.map((s) => `${s.nome} ${s.compassos} compassos`).join(', ')}`}>
         <Visor legenda={[`${mapa.compassos} compassos`, minutosESegundos(mapa.duracaoSeg)]}>
@@ -43,7 +43,6 @@ export default function Mapa() {
           ),
         }))}
       />
-      <Text style={[tipo.nota, { color: c.apoio, paddingHorizontal: espaco.xs }]}>O número é o compasso. No Arrangement, crie nele um locator (Create › Add Locator) com o nome da seção.</Text>
     </Tela>
   );
 }
