@@ -127,3 +127,5 @@ Registro só de acréscimo. Cada entrada: data, decisão, motivo, origem.
 ## 23/12/2026 — Apagar deslizando e telas em todo iPhone
 
 - **Deslizar a track para a esquerda mostra Apagar,** como nos apps da Apple. Continua pedindo confirmação, porque não tem volta. As opções da track também apagam, para quem usa VoiceOver. Origem: dona.
+- **As telas se ajustam ao espaço que sobra** e são conferidas em 18 tamanhos de iPhone, do 375 × 629 ao 17 Pro Max. Motivo: no iPhone 17 pelo Safari sobram 681 pontos, e o teste anterior usava 714. Os tamanhos vieram dos modelos mais usados: 17, 17 Pro, 17 Pro Max e 13 no mundo (TelemetryDeck, nov/2026); 13, 15, 11 e 14 no Brasil (consertos do Grupo PLL, jan a ago/2026). Origem: dona.
+- **O Hoje mostra uma frase de contexto por vez,** a mais útil para o momento. Origem: PM.
