@@ -112,3 +112,7 @@ Registro só de acréscimo. Cada entrada: data, decisão, motivo, origem.
 - **No máximo 3 tracks em andamento.** Para abrir a quarta, uma fica guardada e volta de onde parou. Quem já tinha mais não perde nenhuma. Origem: PM (limite), aceito pela dona. Usa a coluna `arquivada_em`, sem migração.
 - **A regra "uma música por vez" sai do método.** Origem: consequência da decisão acima.
 - **O prazo de 10 dias conta só os dias trabalhados na track,** não os corridos. Motivo: quem alterna entre três músicas via prazo vencido nas que estavam paradas. Origem: dona (aceitou a proposta).
+
+## 23/12/2026 — Opções da track
+
+- **Dá para apagar, guardar, renomear e mudar o BPM de uma track,** pelo botão de três pontos na aba Tracks. Apagar pede confirmação e não tem volta. Origem: dona (apagar); PM (o resto, que não tinha tela).

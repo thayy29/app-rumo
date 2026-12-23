@@ -43,24 +43,33 @@ export default function Tracks() {
           return (
             <View key={t.id}>
               {i > 0 ? <Separador recuo={64} /> : null}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: atual }}
-                accessibilityLabel={`${t.nome}, ${terminada ? 'no ar' : `entrega ${info.numero} de 10, ${info.nome}`}${atual ? ', aberta no Hoje' : ''}`}
-                onPress={() => abrir(t.id)}
-                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: espaco.m, minHeight: 68, paddingVertical: 10, paddingHorizontal: 20, backgroundColor: pressed ? c.linha : 'transparent' })}
-              >
-                <Numero>{terminada ? <Simbolo name="checkmark" size={15} weight="semibold" tintColor={c.apoio} /> : info.numero}</Numero>
-                <View style={{ flex: 1 }}>
-                  <Text style={[tipo.corpo, { color: c.texto, fontWeight: atual ? '600' : '400' }]} numberOfLines={1}>
-                    {t.nome}
-                  </Text>
-                  <Text style={[tipo.nota, { color: c.apoio }]} numberOfLines={1}>
-                    {terminada ? `${ESTILO[t.estilo].nome} · no ar` : `Entrega ${info.numero} de 10 · ${info.nome}`}
-                  </Text>
-                </View>
-                {atual ? <Simbolo name="checkmark" size={20} weight="semibold" tintColor={c.destaque} /> : <Simbolo name="chevron.right" size={16} weight="medium" tintColor={c.controle} />}
-              </Pressable>
+              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: atual ? c.linha : 'transparent' }}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: atual }}
+                  accessibilityLabel={`${t.nome}, ${terminada ? 'no ar' : `entrega ${info.numero} de 10, ${info.nome}`}${atual ? ', aberta no Hoje' : ''}`}
+                  onPress={() => abrir(t.id)}
+                  style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: espaco.m, minHeight: 64, paddingVertical: 8, paddingLeft: 20, opacity: pressed ? 0.6 : 1 })}
+                >
+                  <Numero aceso={atual && !terminada}>{terminada ? <Simbolo name="checkmark" size={15} weight="semibold" tintColor={c.apoio} /> : info.numero}</Numero>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[tipo.corpo, { color: c.texto, fontWeight: atual ? '600' : '400' }]} numberOfLines={1}>
+                      {t.nome}
+                    </Text>
+                    <Text style={[tipo.nota, { color: atual ? c.texto : c.apoio }]} numberOfLines={1}>
+                      {terminada ? `${ESTILO[t.estilo].nome} · no ar` : `${info.nome}${atual ? ' · aberta no Hoje' : ''}`}
+                    </Text>
+                  </View>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Opções de ${t.nome}`}
+                  onPress={() => router.push({ pathname: '/track', params: { id: t.id } })}
+                  style={({ pressed }) => ({ width: 56, minHeight: 64, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
+                >
+                  <Simbolo name="ellipsis" size={20} weight="medium" tintColor={c.apoio} />
+                </Pressable>
+              </View>
             </View>
           );
         })}
