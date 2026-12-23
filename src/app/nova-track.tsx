@@ -19,7 +19,9 @@ export default function NovaTrack() {
   const [bpm, setBpm] = useState(ESTILO.deep.bpm.padrao);
   const [destino, setDestino] = useState<'pista' | 'streaming'>('pista');
   const params = useLocalSearchParams<{ fase?: string }>();
-  const [fase, setFase] = useState<Fase>(() => (FASES.includes(params.fase as Fase) ? (params.fase as Fase) : 'groove'));
+  // A escolha feita aqui vale mais; sem ela, vale a entrega que o diagnóstico devolveu.
+  const [escolhida, setFase] = useState<Fase | null>(null);
+  const fase = escolhida ?? (FASES.includes(params.fase as Fase) ? (params.fase as Fase) : 'groove');
   const { data: comModelo } = useAoVivo(consultaFasesComModelo());
 
   function trocarEstilo(e: Estilo) {
@@ -85,7 +87,13 @@ export default function NovaTrack() {
         {fase !== 'groove' ? (
           <Text style={[tipo.nota, { color: c.apoio, paddingHorizontal: 4 }]}>As entregas antes de {FASE[fase].nome} entram como feitas.</Text>
         ) : null}
-        <Botao tipo="texto" onPress={() => router.push('/diagnostico')}>
+        <Botao
+          tipo="texto"
+          onPress={() => {
+            setFase(null);
+            router.push({ pathname: '/diagnostico', params: { para: 'nova' } });
+          }}
+        >
           Não sabe? Descobrir pelo WAV
         </Botao>
         {comModelo.length > 0 ? (

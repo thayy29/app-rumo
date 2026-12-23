@@ -16,7 +16,7 @@ export default function Inicio() {
       rodape={
         <>
           <Botao onPress={() => router.push('/nova-track')}>Começar uma track</Botao>
-          <Botao tipo="texto" onPress={() => router.push('/diagnostico')}>
+          <Botao tipo="texto" onPress={() => router.push({ pathname: '/diagnostico', params: { para: 'nova' } })}>
             Já tenho uma track: onde estou?
           </Botao>
           <Botao tipo="texto" onPress={() => router.push('/estudio')}>
