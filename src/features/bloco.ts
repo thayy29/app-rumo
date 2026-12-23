@@ -49,7 +49,11 @@ export function blocoAberto() {
 }
 
 export async function iniciarBloco(entrada: { trackId: string; tarefaId: string; modo: ModoBloco }): Promise<void> {
-  if (blocoAberto()) return; // um bloco aberto por vez
+  // Um bloco aberto por vez. Começar em outra track encerra o da primeira, que continua aberta
+  // na mesma entrega: alternar é livre.
+  const aberto = blocoAberto();
+  if (aberto?.trackId === entrada.trackId) return;
+  if (aberto) await fecharBloco({ resposta: 'continua' });
   const agora = Date.now();
   const duracaoMs = MINUTOS[entrada.modo] * 60_000;
   const id = novoId();
