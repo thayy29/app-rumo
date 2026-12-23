@@ -92,3 +92,12 @@ Registro só de acréscimo. Cada entrada: data, decisão, motivo, origem.
 - **Sai a cor por fase e o tema sempre escuro.** Entram claro e escuro, com escolha em Mais > Aparência. Origem: documento da identidade.
 - **O ícone do app é o símbolo th.** Origem: documento da identidade.
 - **"Anel colorido com as 8 fases" vira "Anel colorido em volta":** o anel não representa mais as fases. Origem: design.
+
+## 23/12/2026 — Navegação guiada para o primeiro teste com outra pessoa
+
+- **A jornada numerada fica sempre no Hoje.** As 10 entregas em 3 etapas, com o que já foi, onde a track está e o que vem depois; tocar abre a Trilha. Motivo: outra pessoa vai usar sem explicação. Origem: dona (enumerar as etapas).
+- **O Início explica o app em três passos e a track nova é criada em dois.** O segundo pergunta qual é a primeira entrega que ainda falta, por extenso, no lugar da grade só com números. Origem: PM.
+- **Tela "Entrega feita" entre uma entrega e outra.** Antes o Hoje trocava de entrega em silêncio. Origem: PM.
+- **Uma entrega concluída pode ser reaberta** (na tela "Entrega feita" ou na Trilha), até a track ir ao ar. Muda a regra de que as entregas passadas são só para ver. Motivo: um toque errado não tinha volta. Origem: PM, a confirmar com a dona.
+- **O bloco aberto pertence à track dele** e o diagnóstico de um WAV novo não mexe mais na track aberta. Motivo: os dois casos alteravam a track errada. Origem: revisão funcional.
+- **Vocabulário:** entrega (não fase) e bloco (não sessão). O nível "Finalizadora" vira "Primeira no ar". Origem: PM.
