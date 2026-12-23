@@ -8,6 +8,7 @@ import { Botao, Cartao, Tela } from '@/ui/componentes';
 import { Jornada } from '@/ui/Jornada';
 import { Mascote } from '@/ui/Mascote';
 import { espaco, tipo } from '@/ui/tokens';
+import { useTelaBaixa } from '@/ui/telaBaixa';
 import { useCores } from '@/ui/useCores';
 import { voltarOuHoje } from '@/ui/voltar';
 
@@ -15,6 +16,7 @@ import { voltarOuHoje } from '@/ui/voltar';
 // trocava de entrega em silêncio.
 export default function EntregaFeita() {
   const c = useCores();
+  const baixa = useTelaBaixa();
   const { fase: param } = useLocalSearchParams<{ fase?: string }>();
   const { track, fase, proxima, progresso } = useTrackAtiva();
   const feita = FASES.find((f): f is Fase => f === param);
@@ -39,9 +41,9 @@ export default function EntregaFeita() {
         </>
       }
     >
-      <View style={{ flex: 1, justifyContent: 'center', gap: espaco.xxl }}>
+      <View style={{ flex: 1, justifyContent: 'center', gap: baixa ? espaco.l : espaco.xxl }}>
         <View style={{ alignItems: 'center', gap: 14 }}>
-          <Mascote tamanho={156} valor={progresso} expressao="feliz" />
+          <Mascote tamanho={baixa ? 96 : 156} valor={progresso} expressao="feliz" />
           <Text accessibilityRole="header" style={[tipo.tituloGrande, { color: c.texto, textAlign: 'center' }]}>
             Entrega {FASE[feita].numero} feita
           </Text>
