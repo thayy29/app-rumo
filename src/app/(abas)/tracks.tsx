@@ -50,7 +50,7 @@ export default function Tracks() {
             <View key={t.id}>
               {i > 0 ? <Separador recuo={64} /> : null}
               <DeslizarParaApagar nome={t.nome} aoApagar={() => apagar(t)}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: atual ? c.linha : 'transparent' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ selected: atual }}
