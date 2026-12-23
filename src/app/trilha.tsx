@@ -41,7 +41,7 @@ export default function Trilha() {
     if (!track) return;
     const sim = await confirmar({
       titulo: `Salvar o modelo de ${FASE[f].nome}?`,
-      mensagem: 'As próximas tracks começam esta fase com esta lista, incluindo as tarefas que você criou.',
+      mensagem: 'As próximas tracks começam esta entrega com esta lista, incluindo as tarefas que você criou.',
       confirmar: 'Salvar modelo',
     });
     if (sim) salvarModelo(track.id, f);
@@ -216,7 +216,7 @@ function Observacao({ fase, texto, editavel, aoSalvar }: { fase: Fase; texto: st
   }
   return (
     <View style={{ padding: 20, gap: 6 }}>
-      <Text style={[tipo.secao, { color: c.apoio }]}>Dificuldades desta fase</Text>
+      <Text style={[tipo.secao, { color: c.apoio }]}>Dificuldades desta entrega</Text>
       <Campo
         value={valor}
         onChangeText={setValor}

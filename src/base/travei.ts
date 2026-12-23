@@ -17,7 +17,7 @@ export const SINTOMAS: readonly Sintoma[] = [
 
 export const REGRAS: readonly string[] = [
   'Feito é melhor que perfeito.',
-  '1 sessão = 1 hora = 1 entrega.',
+  'Uma entrega por vez: cerca de 1 hora, ou 2 blocos de 25 minutos.',
   'Prazo: 10 dias. No fim do prazo, exporte como estiver.',
   'Depois do pré-mix, o arranjo está congelado.',
   'Uma música por vez. Ideias novas vão para a próxima.',

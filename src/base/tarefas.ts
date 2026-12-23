@@ -11,6 +11,6 @@ export const TAREFAS_BASE: readonly TarefaBase[] = [
   { id: 'ganho.volumes', fase: 'ganho', tipo: 'tarefa', texto: 'Equilibrar os volumes a partir do kick', prontoQuando: 'Nada clipa e a mix tem pico entre -6 e -9 dB', versaoFeia: 'Só kick, bass e hook' },
   { id: 'grave.kick-bass', fase: 'grave', tipo: 'tarefa', texto: 'Separar kick e bass com EQ, mono e sidechain', prontoQuando: 'Kick e bass claros, inclusive no celular', versaoFeia: 'Sidechain com o preset do Compressor' },
   { id: 'espaco.grupos', fase: 'espaco', tipo: 'tarefa', texto: 'Dar espaço à mix com grupos e returns', prontoQuando: 'A mix soa larga e firme no centro', versaoFeia: 'Reverb num return só e abrir os pads' },
-  { id: 'master.volume', fase: 'master', tipo: 'tarefa', texto: 'Fazer a master básica no volume do destino', prontoQuando: 'O medidor mostra -8 a -10 LUFS sem distorcer', versaoFeia: 'Só o Limiter: ceiling -1 dB e ganho até soar alto' },
+  { id: 'master.volume', fase: 'master', tipo: 'tarefa', texto: 'Fazer a master básica no volume do destino', prontoQuando: 'O volume está no alvo sem distorcer: -8 a -10 LUFS para pista e SoundCloud, -14 para streaming', versaoFeia: 'Só o Limiter: ceiling -1 dB e ganho até soar alto' },
   { id: 'lancamento.soundcloud', fase: 'lancamento', tipo: 'tarefa', texto: 'Exportar o WAV e subir no SoundCloud', prontoQuando: 'A track está no ar no SoundCloud', versaoFeia: 'Exportar com o padrão do Ableton e subir sem capa' },
 ];

@@ -36,7 +36,7 @@ export default function Inicio() {
             Rumo
           </Text>
           <Text style={[tipo.corpo, { color: c.apoio, textAlign: 'center' }]}>
-            Termine suas tracks em 10 entregas,{'\n'}uma sessão de 25 minutos por vez.
+            Termine suas tracks em 10 entregas,{'\n'}um bloco de 25 minutos por vez.
           </Text>
         </View>
       </View>

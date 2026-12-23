@@ -53,7 +53,7 @@ export const RECURSO: Record<IdRecurso, Recurso> = {
   automacoes: {
     id: 'automacoes',
     titulo: 'Automações',
-    itens: ['Veja o cardápio completo em Menu › Automações. Escolha 3, cada uma num parâmetro e numa seção.'],
+    itens: ['Abra o cardápio de automações. Escolha 3, cada uma num parâmetro e numa seção.'],
   },
   ganho: {
     id: 'ganho',

@@ -204,7 +204,7 @@ export default function Foco() {
           {b.modo === 'retomada'
             ? 'A tarefa continua no Hoje. Se quiser, anote onde parou.'
             : b.modo === 'feia'
-              ? 'O dia conta. A tarefa continua aberta: na próxima sessão você faz o resto, ou mais um dia difícil.'
+              ? 'O dia conta. A tarefa continua aberta: no próximo bloco você faz o resto, ou mais um dia difícil.'
               : 'Se não terminou, tudo bem: você anota onde parou e volta daí.'}
         </Text>
       </Tela>
