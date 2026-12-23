@@ -48,3 +48,11 @@ O link de teste está em uso. Nenhuma mudança pode apagar o progresso salvo no 
 - Não renomeie ids gravados no banco (`FASES`, `ESTILOS`, `base_id`) nem a chave `rumo.db`.
 - Ao criar uma migração, acrescente a linha dela em `src/data/__tests__/migracoes.test.ts`.
 - Publique só com `./scripts/publicar-web.sh`: ele roda os testes e recusa uma branch que esteja atrás do que já está no ar.
+
+## Telas em todo iPhone
+
+Toda tela cabe sem rolar, nem para baixo nem para o lado, do iPhone de 375 × 629 visíveis (X e minis no Safari) ao 17 Pro Max. Rolar só para lista que cresce sem limite.
+
+- O Knob usa `KnobElastico`, que fica com a altura que sobra. Nada de altura fixa para "caber no meu aparelho".
+- Pouca altura: `useTelaBaixa()` aperta respiros e títulos.
+- Tela nova entra no percurso de `scripts/conferir-telas.js`. Rode sem `RAPIDO` ao mudar layout; a publicação roda os tamanhos mais apertados e para se algo não couber.
