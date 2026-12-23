@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray, isNotNull, isNull, max } from 'drizzle-orm
 
 import { FASES, type Estilo, type Fase } from '@/base';
 import { db, schema } from '@/data/db';
-import { fasesAntes, faseVigente, trilhaComModelos } from '@/domain/trilha';
+import { fasesAntes, faseVigente, podeReabrir, trilhaComModelos } from '@/domain/trilha';
 import { novoId } from '@/platform/id';
 
 // Casos de uso da track (FR-022 a FR-030). Cada ação grava antes da tela mudar (ADR-002).
@@ -101,6 +101,17 @@ export function alternarFeita(tarefaId: string): void {
     .where(eq(tarefa.id, tarefaId))
     .run();
   atualizarFase(t.trackId);
+}
+
+// Concluiu sem querer, ou ouviu de novo e faltava algo: a entrega volta a ficar aberta.
+// Vale até a track ir ao ar. As entregas seguintes não perdem o que já foi feito.
+export function reabrirEntrega(trackId: string, fase: Fase): void {
+  const t = db.select().from(track).where(eq(track.id, trackId)).get();
+  if (!t || t.terminadaEm !== null || !podeReabrir(fase, faseDaTrack(trackId))) return;
+  db.transaction((tx) => {
+    tx.update(tarefa).set({ feitaEm: null }).where(and(eq(tarefa.trackId, trackId), eq(tarefa.fase, fase))).run();
+    tx.update(track).set({ faseAtual: fase }).where(eq(track.id, trackId)).run();
+  });
 }
 
 // FR-025: a pessoa acrescenta uma tarefa dela no fim da fase.

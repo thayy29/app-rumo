@@ -94,6 +94,12 @@ export function fasesAntes(fase: Fase): Fase[] {
   return FASES.slice(0, FASES.indexOf(fase));
 }
 
+// Reabrir uma entrega concluída por engano. Só entregas antes da atual (ou qualquer uma, quando
+// tudo está feito); as que vêm depois guardam o que já foi feito.
+export function podeReabrir(alvo: Fase, vigente: Fase | null): boolean {
+  return vigente === null || FASES.indexOf(alvo) < FASES.indexOf(vigente);
+}
+
 // Retomada: 3 dias ou mais sem bloco. Nunca conta os dias perdidos na tela.
 export const DIAS_RETOMADA = 3;
 export function precisaRetomada(ultimoBloco: number | null, agora: number): boolean {

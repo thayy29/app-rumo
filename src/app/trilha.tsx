@@ -10,6 +10,7 @@ import {
   apagarTarefaPropria,
   consultaFasesComModelo,
   consultaNotas,
+  reabrirEntrega,
   salvarModelo,
   salvarNota,
 } from '@/features/track';
@@ -53,6 +54,16 @@ export default function Trilha() {
       confirmar: 'Voltar ao padrão',
     });
     if (sim) apagarModelo(f);
+  }
+
+  async function reabrir(f: Fase) {
+    if (!track) return;
+    const sim = await confirmar({
+      titulo: `Reabrir ${FASE[f].nome}?`,
+      mensagem: 'A track volta para esta entrega. O que você já fez nas outras continua feito.',
+      confirmar: 'Reabrir',
+    });
+    if (sim) reabrirEntrega(track.id, f);
   }
 
   function salvar(f: Fase) {
@@ -103,7 +114,7 @@ export default function Trilha() {
               <Grupo>
                 {!atual ? (
                   <Text style={[tipo.nota, { color: c.apoio, paddingHorizontal: 20, paddingTop: 10 }]}>
-                    Só para ver: edite quando a track estiver nesta fase.
+                    {situacao === 'feita' ? 'Entrega feita.' : 'Só para ver: edite quando a track chegar aqui.'}
                   </Text>
                 ) : null}
                 {daFase.map((t, i) => (
@@ -172,6 +183,13 @@ export default function Trilha() {
                       ) : null}
                     </View>
                   </>
+                ) : null}
+                {situacao === 'feita' && track.terminadaEm === null ? (
+                  <View style={{ alignItems: 'flex-start', paddingHorizontal: 6 }}>
+                    <Botao tipo="texto" onPress={() => reabrir(f)}>
+                      Reabrir esta entrega
+                    </Botao>
+                  </View>
                 ) : null}
                 <Separador />
                 <Observacao key={`${f}-${nota}`} fase={f} texto={nota} editavel={atual} aoSalvar={(t) => salvarNota(track.id, f, t)} />
