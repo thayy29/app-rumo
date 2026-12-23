@@ -7,6 +7,7 @@ import { useBancoPronto } from '@/data/preparar';
 import { repararDiasDificeis } from '@/features/bloco';
 import { useAtualizacaoWeb } from '@/platform/atualizar';
 import '@/platform/notificacoes';
+import { useProtegerDados } from '@/platform/protegerDados';
 import { aplicarNaPagina } from '@/platform/temaGuardado';
 import { Aviso } from '@/ui/componentes';
 import { Dialogo } from '@/ui/Dialogo';
@@ -21,6 +22,7 @@ export default function RootLayout() {
   // As migrações rodam antes de qualquer tela (ADR-002).
   const { pronto: success, erro: error } = useBancoPronto();
   useAtualizacaoWeb();
+  useProtegerDados();
   // Uma vez por abertura, depois das migrações: desfaz dias difíceis que concluíram a tarefa inteira.
   useEffect(() => {
     if (success) repararDiasDificeis();
@@ -31,7 +33,7 @@ export default function RootLayout() {
   if (error) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: c.fundo }}>
-        <Aviso tom="erro">Algo saiu do lugar ao preparar seus dados: {error.message}</Aviso>
+        <Aviso tom="erro">Não consegui abrir seus dados, mas eles continuam guardados. Feche o app e abra de novo; não limpe os dados do navegador. ({error.message})</Aviso>
       </View>
     );
   }
