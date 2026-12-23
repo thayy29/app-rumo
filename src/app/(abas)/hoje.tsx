@@ -28,9 +28,10 @@ export default function Hoje() {
   const baixa = useWindowDimensions().height < 740; // iPhone SE: o Knob encolhe para o texto caber
   const { track, fase, proxima, progresso } = useTrackAtiva();
   const { data: abertos } = useAoVivo(consultaBlocoAberto());
-  const emAndamento = abertos[0];
-  // Um bloco por vez, mesmo com várias tracks: o que está aberto pode ser de outra.
-  const deOutra = emAndamento && track && emAndamento.trackId !== track.id ? (emAndamento.trackNome ?? 'outra track') : null;
+  // O bloco aberto pode ser de outra track. Ele não prende: dá para voltar a ele ou começar aqui.
+  const aberto = abertos[0];
+  const emAndamento = aberto && aberto.trackId === track?.id ? aberto : undefined;
+  const deOutra = aberto && !emAndamento ? (aberto.trackNome ?? 'outra track') : null;
   const trackId = track?.id ?? '';
   const { data: ultimo } = useAoVivo(consultaUltimoBloco(trackId), [trackId]);
   const { data: notas } = useAoVivo(consultaNotas(trackId), [trackId]);
@@ -153,8 +154,8 @@ export default function Hoje() {
   const dificuldade = notas.find((n) => n.fase === fase)?.texto;
   const dica = info.dicas[track.estilo];
 
-  const rodape = emAndamento ? (
-    <Botao onPress={() => router.push('/foco')}>{deOutra ? `Voltar ao bloco de ${deOutra}` : 'Voltar ao bloco'}</Botao>
+  const acoes = emAndamento ? (
+    <Botao onPress={() => router.push('/foco')}>Voltar ao bloco</Botao>
   ) : retomada ? (
     <>
       <Botao onPress={() => comecar('retomada')}>Voltar com {MINUTOS.retomada} min</Botao>
@@ -171,8 +172,19 @@ export default function Hoje() {
     </>
   );
 
+  const rodape = (
+    <>
+      {acoes}
+      {deOutra ? (
+        <Botao tipo="texto" onPress={() => router.push('/foco')}>
+          Voltar ao bloco de {deOutra}
+        </Botao>
+      ) : null}
+    </>
+  );
+
   // Primeira vez nesta track: diz onde o trabalho acontece e o que o botão faz.
-  const primeiraVez = !emAndamento && !proxima.ondeParei && ultimo.length > 0 && ultimo[0]?.em === null;
+  const primeiraVez = !aberto && !proxima.ondeParei && ultimo.length > 0 && ultimo[0]?.em === null;
 
   return (
     <Tela rodape={rodape}>
@@ -192,6 +204,11 @@ export default function Hoje() {
               Você faz no Ableton, o Rumo guia. Toque em Começar: os passos aparecem junto com o tempo.
             </Text>
           ) : null}
+          {deOutra ? (
+            <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>
+              Há um bloco aberto em {deOutra}. Se começar aqui, ele para e {deOutra} fica na mesma entrega.
+            </Text>
+          ) : null}
           {/* Onde parou é o único detalhe sempre visível: é o que destrava a volta. */}
           {proxima.ondeParei ? (
             <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>
@@ -199,7 +216,7 @@ export default function Hoje() {
               {proxima.ondeParei}
             </Text>
           ) : null}
-          {emAndamento ? <Text style={[tipo.subtitulo, { color: c.destaque, fontWeight: '600' }]}>{deOutra ? `Bloco aberto em ${deOutra}. Termine ele antes.` : 'Bloco em andamento'}</Text> : null}
+          {emAndamento ? <Text style={[tipo.subtitulo, { color: c.destaque, fontWeight: '600' }]}>Bloco em andamento</Text> : null}
           <View style={{ flexDirection: 'row', gap: RESPIRO, marginTop: 4 }}>
             <Botao tipo="secundario" simbolo={detalhes ? 'chevron.up' : 'chevron.down'} expandido={detalhes} onPress={() => setAbertosDe(detalhes ? null : proxima.id)}>
               {detalhes ? 'Menos' : 'Como fazer'}

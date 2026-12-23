@@ -18,6 +18,7 @@ export const track = sqliteTable('track', {
   terminadaEm: integer('terminada_em'),
   // O que esta track ensinou, anotado ao colocá-la no ar.
   aprendizado: text('aprendizado'),
+  // Guardada: fora das três em andamento, sem perder nada.
   arquivadaEm: integer('arquivada_em'),
 });
 

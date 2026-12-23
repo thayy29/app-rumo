@@ -105,3 +105,9 @@ Registro só de acréscimo. Cada entrada: data, decisão, motivo, origem.
 ## 23/12/2026 — O progresso de quem usa não se perde nas atualizações
 
 - **Nenhuma mudança apaga o que está salvo no aparelho (ADR-022).** Mudança de banco só acrescenta, com testes e travas na publicação. Motivo: o Lucas e outras pessoas usam o link enquanto o app muda. Origem: dona.
+
+## 23/12/2026 — Alternar entre tracks, com até 3 em andamento
+
+- **Um bloco aberto não prende mais a pessoa na track.** Dá para escolher a música pela etapa que se quer fazer no dia; começar um bloco em outra encerra o primeiro, sem concluir a entrega. Motivo: o que importa é progredir, não ficar numa track só. Origem: dona.
+- **No máximo 3 tracks em andamento.** Para abrir a quarta, uma fica guardada e volta de onde parou. Quem já tinha mais não perde nenhuma. Origem: PM (limite), aceito pela dona. Usa a coluna `arquivada_em`, sem migração.
+- **A regra "uma música por vez" sai do método.** Origem: consequência da decisão acima.

@@ -58,6 +58,7 @@ export default function RootLayout() {
         <Stack.Screen name="conquistas" />
         <Stack.Screen name="diagnostico" />
         <Stack.Screen name="travei" />
+        <Stack.Screen name="guardar" />
         <Stack.Screen name="estudio" />
       </Stack>
       <Dialogo />

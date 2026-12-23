@@ -4,15 +4,19 @@ import { Text, View } from 'react-native';
 
 import { ESTILO, ESTILOS, FASE, FASES, type Estilo, type Fase } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
-import { consultaFasesComModelo, criarTrack } from '@/features/track';
+import { LIMITE_EM_ANDAMENTO, separarTracks, temVaga } from '@/domain/tracks';
+import { guardarTrack } from '@/features/guardar';
+import { consultaFasesComModelo, consultaTracks, criarTrack } from '@/features/track';
 import { Botao, Campo, Rotulo, Tela } from '@/ui/componentes';
 import { EscolhaDeEntrega } from '@/ui/EscolhaDeEntrega';
+import { EscolhaParaGuardar } from '@/ui/EscolhaParaGuardar';
 import { Chips, Passos, Topo } from '@/ui/estudio';
 import { voltarOuHoje } from '@/ui/voltar';
 import { tipo } from '@/ui/tokens';
 import { useCores } from '@/ui/useCores';
 
 // Nova track em dois passos numerados: 1) o que ela é (FR-022); 2) onde ela está (FR-024).
+// Com três em andamento, antes deles vem a escolha de qual fica guardada.
 export default function NovaTrack() {
   const c = useCores();
   const [passo, setPasso] = useState<1 | 2>(1);
@@ -24,6 +28,11 @@ export default function NovaTrack() {
   // A escolha feita aqui vale mais; sem ela, vale a entrega que o diagnóstico devolveu.
   const [escolhida, setFase] = useState<Fase | null>(null);
   const fase = escolhida ?? (FASES.includes(params.fase as Fase) ? (params.fase as Fase) : 'groove');
+  const { data: tracks } = useAoVivo(consultaTracks());
+  const { emAndamento } = separarTracks(tracks);
+  const cheio = !temVaga(emAndamento.length);
+  const [paraGuardar, setParaGuardar] = useState<string | null>(null);
+  const [escolheu, setEscolheu] = useState(false);
   const { data: comModelo } = useAoVivo(consultaFasesComModelo());
 
   function trocarEstilo(e: Estilo) {
@@ -31,7 +40,9 @@ export default function NovaTrack() {
     setBpm(ESTILO[e].bpm.padrao);
   }
 
-  function criar() {
+  async function criar() {
+    // Só agora: desistir no meio do formulário não guarda nada.
+    if (cheio && paraGuardar) await guardarTrack(paraGuardar);
     criarTrack({ nome, estilo, bpm, destino, fase });
     // Volta à raiz da pilha: o Hoje da track nova não deve ter "voltar" para o formulário.
     if (router.canDismiss()) router.dismissAll();
@@ -39,6 +50,22 @@ export default function NovaTrack() {
   }
 
   const faixa = ESTILO[estilo].bpm;
+
+  if (cheio && !escolheu) {
+    return (
+      <Tela
+        key="guardar"
+        rodape={
+          <Botao onPress={() => setEscolheu(true)} desabilitado={!paraGuardar}>
+            {paraGuardar ? 'Continuar' : 'Escolha uma para guardar'}
+          </Botao>
+        }
+      >
+        <Topo titulo="Qual fica guardada?" apoio={`Cabem ${LIMITE_EM_ANDAMENTO} tracks em andamento.`} aoVoltar={voltarOuHoje} />
+        <EscolhaParaGuardar tracks={emAndamento} valor={paraGuardar} aoEscolher={setParaGuardar} />
+      </Tela>
+    );
+  }
 
   if (passo === 2) {
     const usandoModelo = FASES.filter((f) => comModelo.some((m) => m.fase === f)).map((f) => FASE[f].nome);
@@ -70,7 +97,7 @@ export default function NovaTrack() {
 
   return (
     <Tela key="track" rodape={<Botao onPress={() => setPasso(2)}>Continuar</Botao>}>
-      <Topo titulo="Nova track" apoio="Qual track vamos terminar?" aoVoltar={voltarOuHoje} passo="Passo 1 de 2" />
+      <Topo titulo="Nova track" apoio="Qual track vamos terminar?" aoVoltar={cheio ? () => setEscolheu(false) : voltarOuHoje} passo="Passo 1 de 2" />
 
       <View style={{ gap: 8 }}>
         <Rotulo>Nome</Rotulo>
