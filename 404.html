@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Rumo</title>
+    <!-- Versão de teste por link: no iPhone, Compartilhar > Adicionar à Tela de Início abre em tela cheia. -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Rumo" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#E7E8EA" />
+    <link rel="icon" href="/app-rumo/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/app-rumo/apple-touch-icon.png" />
+    <link rel="manifest" href="/app-rumo/manifest.json" />
+    <!-- Tema antes do primeiro desenho: a escolha guardada ou o tema do sistema (ADR-021). -->
+    <script>
+      (function () {
+        var tema;
+        try { tema = localStorage.getItem('tema'); } catch (e) {}
+        if (tema !== 'light' && tema !== 'dark') tema = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = tema;
+        if (tema === 'dark') document.querySelector('meta[name="theme-color"]').content = '#0F1423';
+      })();
+    </script>
+    <!-- O iPhone às vezes deixa a página deslocada quando o teclado fecha: volta para o lugar. -->
+    <script>
+      addEventListener('focusout', function () { setTimeout(function () { if (!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) scrollTo(0, 0); }, 50); });
+    </script>
+    <style id="expo-reset">
+      :root { --t-bg: #E7E8EA; --t-accent: #1F45D6; color-scheme: light; }
+      [data-theme="dark"] { --t-bg: #0F1423; --t-accent: #8FA8FF; color-scheme: dark; }
+      html, body { height: 100%; background: var(--t-bg); }
+      body { overflow: hidden; -webkit-tap-highlight-color: transparent; }
+      #root { display: flex; height: 100%; flex: 1; }
+      :focus { outline: none; }
+      :focus-visible { outline: 3px solid var(--t-accent) !important; outline-offset: 3px; }
+    </style>
+  <meta name="theme-color" content="#0F1423">
+<link rel="icon" href="/app-rumo/favicon.ico"/></head>
+  <body>
+    <noscript>Ative o JavaScript para usar o Rumo.</noscript>
+    <div id="root"></div>
+  <script src="/app-rumo/_expo/static/js/web/__expo-metro-runtime-8c088df87a31e4e6accd81c554ec290d.js" defer></script><script src="/app-rumo/_expo/static/js/web/__common-e7d1dc62d71c35166bd1fa23ca4d0edc.js" defer></script><script src="/app-rumo/_expo/static/js/web/entry-0dd79101ed2b021ac6292e0c1fbe1fdd.js" defer></script>
+</body>
+</html>
