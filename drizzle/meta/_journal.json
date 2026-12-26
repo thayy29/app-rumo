@@ -64,6 +64,13 @@
       "when": 1797374467133,
       "tag": "0008_estudio_e_aprendizado",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798286408346,
+      "tag": "0009_passo_da_tarefa",
+      "breakpoints": true
     }
   ]
 }

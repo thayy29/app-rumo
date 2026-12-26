@@ -25,6 +25,7 @@ const PUBLICADAS: Record<string, string> = {
   '0006_modelos': 'ad840c1986150a25',
   '0007_metodo_rumo': '1462ae36165d6336',
   '0008_estudio_e_aprendizado': '59f5662c39155614',
+  '0009_passo_da_tarefa': '1851b7dc5745445e',
 };
 const ULTIMA_COM_PERDA = '0008_estudio_e_aprendizado'; // depois dela, só mudanças que acrescentam
 
