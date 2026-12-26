@@ -79,3 +79,35 @@ export function medirBlocos(bytes: Uint8Array, info: InfoWav, blocoSeg = 0.1): B
   if (n > porBloco / 2) blocos.push({ energia: soma / (n * info.canais), pico });
   return blocos;
 }
+
+// O mesmo resumo a partir de amostras já decodificadas (MP3, M4A, AIFF).
+export function medirCanais(canais: Float32Array[], taxa: number, blocoSeg = 0.1): Bloco[] {
+  const porBloco = Math.max(1, Math.round(taxa * blocoSeg));
+  const quadros = canais[0]?.length ?? 0;
+  const blocos: Bloco[] = [];
+  for (let i = 0; i + porBloco / 2 < quadros; i += porBloco) {
+    const fim = Math.min(quadros, i + porBloco);
+    let soma = 0;
+    let pico = 0;
+    for (const canal of canais) {
+      for (let q = i; q < fim; q++) {
+        const x = canal[q]!;
+        soma += x * x;
+        const a = Math.abs(x);
+        if (a > pico) pico = a;
+      }
+    }
+    blocos.push({ energia: soma / ((fim - i) * canais.length), pico });
+  }
+  return blocos;
+}
+
+// O contorno da música em n colunas, de 0 a 1, para desenhar a onda dela.
+export function contorno(blocos: Bloco[], n: number): number[] {
+  const colunas = Array.from({ length: n }, (_, i) => {
+    const parte = blocos.slice(Math.floor((i * blocos.length) / n), Math.max(Math.floor((i * blocos.length) / n) + 1, Math.floor(((i + 1) * blocos.length) / n)));
+    return Math.sqrt(parte.reduce((s, b) => s + b.energia, 0) / Math.max(1, parte.length));
+  });
+  const maior = Math.max(...colunas, 1e-6);
+  return colunas.map((x) => x / maior);
+}

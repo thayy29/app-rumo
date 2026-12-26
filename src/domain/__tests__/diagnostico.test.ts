@@ -1,5 +1,5 @@
 import { diagnosticar, medir } from '@/domain/diagnostico';
-import { lerCabecalho, medirBlocos, WavInvalido } from '@/domain/wav';
+import { contorno, lerCabecalho, medirBlocos, medirCanais, WavInvalido } from '@/domain/wav';
 
 // Gera um WAV PCM com trechos de amplitude diferente (uma senoide por trecho).
 function wav(trechos: { seg: number; amp: number }[], { taxa = 8000, canais = 2, bits = 16 } = {}): Uint8Array {
@@ -80,5 +80,16 @@ describe('diagnóstico', () => {
 
   it('track com seções, sem clipar e com volume alto está pronta para subir', () => {
     expect(analisar(wav(arranjada((a) => a * 1.05), { bits: 24 })).fase).toBe('lancamento');
+  });
+});
+
+describe('áudio já decodificado', () => {
+  it('mede igual ao WAV e desenha o contorno', () => {
+    const canal = Float32Array.from({ length: 16000 }, (_, i) => (i < 8000 ? 0.25 : 0.5));
+    const blocos = medirCanais([canal, canal], 8000);
+    expect(blocos).toHaveLength(20);
+    expect(blocos[0]).toEqual({ energia: 0.0625, pico: 0.25 });
+    expect(contorno(blocos, 2)).toEqual([0.5, 1]);
+    expect(contorno(blocos, 40)).toHaveLength(40);
   });
 });
