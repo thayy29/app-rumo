@@ -2,7 +2,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { ESTILO, FASE, FASES, RECURSO, type Fase } from '@/base';
+import { ESTILO, FASE, FASES, RECURSO, type Fase, prontoQuandoDe } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
 import { podeReabrir } from '@/domain/trilha';
 import { adicionarTarefa, alternarFeita, apagarModelo, apagarTarefaPropria, consultaFasesComModelo, consultaNotas, reabrirEntrega, salvarModelo, salvarNota } from '@/features/track';
@@ -100,7 +100,7 @@ export default function Entrega() {
         <>
           <PassosDaEntrega fase={fase} />
           <View style={{ gap: espaco.s, paddingHorizontal: espaco.xs }}>
-            <Frase rotulo="Pronto quando:" texto={daFase[0]?.prontoQuando ?? info.entrega} />
+            <Frase rotulo="Pronto quando:" texto={(daFase[0] ? prontoQuandoDe(daFase[0]) : null) ?? info.entrega} />
           </View>
         </>
       ) : aba === 'dicas' ? (

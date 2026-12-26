@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { FASE, type Fase as Entrega } from '@/base';
+import { FASE, type Fase as Entrega, prontoQuandoDe } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
 import { passoDoDiaDificil } from '@/domain/fechamento';
 import { acabou, formatar, fracaoCumprida, LIMITE_ONDE_PAREI, restanteMs } from '@/domain/timer';
@@ -82,6 +82,7 @@ function Bloco({ b, aoFechar }: { b: BlocoAberto; aoFechar: () => void }) {
   }, [trackDoBloco, trackAberta]);
 
   // Tarefa criada pela pessoa não tem passo a passo: os passos são os da entrega.
+  const prontoQuando = prontoQuandoDe(b);
   const comPassos = b.modo === 'completo' && b.fase !== null && b.baseId !== null;
 
   // O que fazer neste bloco: o passo de volta (retomada), a versão feia ou a tarefa.
@@ -173,7 +174,7 @@ function Bloco({ b, aoFechar }: { b: BlocoAberto; aoFechar: () => void }) {
           {comPassos && b.fase ? (
             <PassoAPasso
               fase={b.fase}
-              prontoQuando={b.prontoQuando}
+              prontoQuando={prontoQuando}
               indice={Math.min(b.passo ?? 0, FASE[b.fase].passos.length)}
               aoMudar={(i) => b.tarefaId && guardarPasso(b.tarefaId, i)}
             />
@@ -219,7 +220,7 @@ function Bloco({ b, aoFechar }: { b: BlocoAberto; aoFechar: () => void }) {
         <Cartao estilo={{ gap: 6, paddingVertical: 18 }}>
           <Text style={[tipo.secao, { color: c.apoio }]}>{b.modo === 'retomada' ? 'Passo de volta' : 'O que você ia fazer'}</Text>
           <Text style={[tipo.corpoForte, { color: c.texto }]}>{passo}</Text>
-          {b.modo === 'completo' && b.prontoQuando ? <Text style={[tipo.subtitulo, { color: c.apoio }]}>Pronto quando: {b.prontoQuando}</Text> : null}
+          {b.modo === 'completo' && prontoQuando ? <Text style={[tipo.subtitulo, { color: c.apoio }]}>Pronto quando: {prontoQuando}</Text> : null}
         </Cartao>
         <Text style={[tipo.subtitulo, { color: c.apoio }]}>
           {b.modo === 'retomada'

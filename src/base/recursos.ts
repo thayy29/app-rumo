@@ -55,6 +55,19 @@ export const RECURSO: Record<IdRecurso, Recurso> = {
     titulo: 'Automações',
     itens: ['Abra o cardápio de automações. Escolha 3, cada uma num parâmetro e numa seção.'],
   },
+  stems: {
+    id: 'stems',
+    titulo: 'Stems sem surpresa',
+    itens: [
+      'Não precisa consolidar os clipes: a exportação cria um áudio inteiro de cada track.',
+      'Distorção e filtro que criam o som ficam. Compressor e EQ de limpeza saem.',
+      'Grupo com efeito ou automação: não desfaça, use o áudio do grupo.',
+      'Automação no master não entra nos stems: refaça na mix.',
+      'Antes de exportar: Cmd+A, nenhuma track em solo e nomes claros.',
+      'Na janela (Cmd+Shift+R): All Individual Tracks, com Include Return and Main Effects desligado.',
+      'Ao importar, use o mesmo BPM e desligue o Warp.',
+    ],
+  },
   ganho: {
     id: 'ganho',
     titulo: 'Ganho e grupos',

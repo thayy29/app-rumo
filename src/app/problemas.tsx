@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { useAoVivo } from '@/data/aoVivo';
-import { adicionarProblema, alternarProblema, apagarProblema, consultaExtras, LIMITE_PROBLEMAS } from '@/features/extras';
+import { adicionarProblemas, alternarProblema, apagarProblema, consultaExtras } from '@/features/extras';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { Botao, Campo, Grupo, Tela } from '@/ui/componentes';
 import { LinhaTarefa, Separador, Topo } from '@/ui/estudio';
@@ -20,16 +20,16 @@ export default function Problemas() {
   const { data: problemas } = useAoVivo(consultaExtras(trackId, 'v0.1'), [trackId]);
   const [texto, setTexto] = useState('');
   if (!track) return null;
-  const cheio = problemas.length >= LIMITE_PROBLEMAS;
+  const feitos = problemas.filter((p) => p.feitaEm !== null).length;
 
   function adicionar() {
-    adicionarProblema(trackId, texto);
+    adicionarProblemas(trackId, texto);
     setTexto('');
   }
 
   return (
     <Tela>
-      <Topo titulo="Problemas da v0.1" apoio="Anote ao ouvir, com o minuto. Corrija só no Pré-mix." aoVoltar={voltarOuHoje} />
+      <Topo titulo="Problemas da v0.1" apoio={problemas.length > 0 ? `${feitos} de ${problemas.length} corrigidos. Comece pelo que mais incomoda.` : 'Anote ao ouvir, com o minuto. Corrija só no Pré-mix.'} aoVoltar={voltarOuHoje} />
       {problemas.length > 0 ? (
         <Grupo>
           {problemas.map((p, i) => (
@@ -49,25 +49,19 @@ export default function Problemas() {
           ))}
         </Grupo>
       ) : null}
-      {cheio ? (
-        <Text style={[tipo.subtitulo, { color: c.apoio, paddingHorizontal: espaco.xs }]}>Três bastam. O que não couber aqui fica para a próxima track.</Text>
-      ) : (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.s }}>
-          <Campo
-            value={texto}
-            onChangeText={setTexto}
-            maxLength={110}
-            returnKeyType="done"
-            onSubmitEditing={adicionar}
-            placeholder="Ex.: 1:32, hook alto demais"
-            accessibilityLabel="Novo problema, com o minuto"
-            style={{ flex: 1, minWidth: 0 }}
-          />
-          <Botao tipo="texto" onPress={adicionar} desabilitado={!texto.trim()}>
-            Anotar
-          </Botao>
-        </View>
-      )}
+      <View style={{ gap: espaco.s }}>
+        <Campo
+          value={texto}
+          onChangeText={setTexto}
+          multiline
+          placeholder="Ex.: 1:32, hook alto demais"
+          accessibilityLabel="Novo problema, com o minuto"
+        />
+        <Text style={[tipo.nota, { color: c.apoio, paddingHorizontal: espaco.xs }]}>Já anotou em outro lugar? Cole a lista: cada linha vira um problema.</Text>
+        <Botao tipo="secundario" onPress={adicionar} desabilitado={!texto.trim()}>
+          Anotar
+        </Botao>
+      </View>
     </Tela>
   );
 }

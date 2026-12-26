@@ -14,7 +14,7 @@ export type Etapa = (typeof ETAPAS)[number];
 export const SECOES = ['INTRO', 'VERSO', 'BUILD', 'DROP 1', 'BREAK', 'BUILD 2', 'DROP 2', 'OUTRO'] as const;
 export type Secao = (typeof SECOES)[number];
 
-export type IdRecurso = 'kits' | 'harmonia' | 'hook' | 'estrutura' | 'tensao' | 'automacoes' | 'ganho' | 'grave' | 'espaco' | 'master' | 'soundcloud';
+export type IdRecurso = 'kits' | 'harmonia' | 'hook' | 'estrutura' | 'tensao' | 'automacoes' | 'stems' | 'ganho' | 'grave' | 'espaco' | 'master' | 'soundcloud';
 
 export type TarefaBase = {
   id: string; // estável: liga a tarefa da track à base (tarefa.base_id)
