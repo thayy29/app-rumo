@@ -12,6 +12,7 @@ import { consultaBlocoAberto, iniciarBloco, MINUTOS } from '@/features/bloco';
 import { avancarPara, concluirTrack, consultaDiasDeBloco, consultaUltimoBloco, existeTrack, rotaSemTrackAberta } from '@/features/track';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { confirmar } from '@/platform/confirmar';
+import { prepararSom } from '@/platform/sessao';
 import { Botao, Campo, Destaque, Secao, Tela } from '@/ui/componentes';
 import { EtiquetaFase } from '@/ui/estudio';
 import { Jornada } from '@/ui/Jornada';
@@ -57,6 +58,7 @@ export default function Hoje() {
 
   async function comecar(modo: ModoBloco) {
     if (!proxima || !track) return;
+    prepararSom();
     await iniciarBloco({ trackId: track.id, tarefaId: proxima.id, modo });
     router.push('/foco');
   }
@@ -183,6 +185,10 @@ export default function Hoje() {
   // Primeira vez nesta track: diz onde o trabalho acontece e o que o botão faz.
   const primeiraVez = !aberto && !proxima.ondeParei && ultimo.length > 0 && ultimo[0]?.em === null;
 
+  // Já andou nesta entrega: o bloco abre no passo em que ela ficou.
+  const passo = proxima.baseId ? (proxima.passo ?? 0) : 0;
+  const noPasso = passo >= info.passos.length ? 'Falta só conferir se está pronto.' : passo > 0 ? `Você está no passo ${passo + 1} de ${info.passos.length}.` : null;
+
   // Uma frase de contexto por vez, a que mais ajuda agora: a tela cabe e a pessoa lê.
   const contexto = emAndamento ? (
     <Text style={[tipo.subtitulo, { color: c.destaque, fontWeight: '600' }]}>Bloco em andamento</Text>
@@ -193,6 +199,8 @@ export default function Hoje() {
       <Destaque>Você parou em: </Destaque>
       {proxima.ondeParei}
     </Text>
+  ) : noPasso ? (
+    <Text style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>{noPasso}</Text>
   ) : deOutra ? (
     <Text numberOfLines={3} style={[tipo.subtitulo, { color: c.apoio, textAlign: 'center' }]}>
       Se começar aqui, o bloco de {deOutra} para, e ela fica na mesma entrega.

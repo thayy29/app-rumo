@@ -36,6 +36,8 @@ export function consultaBlocoAberto() {
       secao: tarefa.secao,
       parametro: tarefa.parametro,
       ondeParei: tarefa.ondeParei,
+      baseId: tarefa.baseId,
+      passo: tarefa.passo,
     })
     .from(bloco)
     .leftJoin(tarefa, eq(tarefa.id, bloco.tarefaId))
@@ -115,6 +117,19 @@ export async function fecharBloco(entrada: { resposta: 'terminei' | 'continua'; 
 function faseDaTarefa(tarefaId: string | null): Fase | null {
   if (!tarefaId) return null;
   return db.select({ fase: tarefa.fase }).from(tarefa).where(eq(tarefa.id, tarefaId)).get()?.fase ?? null;
+}
+
+// O passo que está na tela fica guardado: o próximo bloco abre nele, mesmo em outro dia.
+export function guardarPasso(tarefaId: string, passo: number): void {
+  db.update(tarefa).set({ passo }).where(eq(tarefa.id, tarefaId)).run();
+}
+
+// O tempo acabou no meio do trabalho: o bloco conta e outro começa, sem sair da tela.
+export async function maisUmBloco(): Promise<void> {
+  const b = blocoAberto();
+  if (!b?.trackId || !b.tarefaId) return;
+  await fecharBloco({ resposta: 'continua' });
+  await iniciarBloco({ trackId: b.trackId, tarefaId: b.tarefaId, modo: 'completo' });
 }
 
 // Começou sem querer: sai do bloco sem contar nada.

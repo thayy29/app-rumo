@@ -89,7 +89,7 @@ export const RECURSO: Record<IdRecurso, Recurso> = {
     itens: [
       'Cadeia: saturação leve (Roar ou Drum Buss) → EQ suave → Glue (até 4 dB) → Limiter.',
       'SoundCloud e pista: -8 a -10 LUFS, true peak -1 dB. Streaming: -14 LUFS.',
-      'Meça com o Youlean.',
+      'Meça com o Youlean no fim da cadeia, tocando o drop.',
     ],
   },
   soundcloud: {
@@ -97,9 +97,9 @@ export const RECURSO: Record<IdRecurso, Recurso> = {
     titulo: 'SoundCloud',
     itens: [
       'WAV 44,1 kHz, 24 bits, com dither. Antes, File › Collect All and Save.',
-      'Capa 3000 × 3000, sem imagens de terceiros.',
+      'Capa quadrada em JPG ou PNG, de 800 × 800 para cima e até 2 MB. Sem imagens de terceiros.',
       'Título, nome artístico e gênero certos: dados errados atrasam.',
-      'O upload no SoundCloud é gratuito.',
+      'Conta grátis: até 2 horas de áudio no total.',
     ],
   },
 };

@@ -41,6 +41,8 @@ export const tarefa = sqliteTable('tarefa', {
   escolhida: integer('escolhida', { mode: 'boolean' }).notNull().default(true),
   feitaEm: integer('feita_em'),
   ondeParei: text('onde_parei'),
+  // Em que passo da entrega a pessoa está: o próximo bloco abre nele.
+  passo: integer('passo'),
 });
 
 export const bloco = sqliteTable('bloco', {

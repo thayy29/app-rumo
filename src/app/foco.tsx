@@ -7,14 +7,15 @@ import { FASE, type Fase as Entrega } from '@/base';
 import { useAoVivo } from '@/data/aoVivo';
 import { passoDoDiaDificil } from '@/domain/fechamento';
 import { acabou, formatar, fracaoCumprida, LIMITE_ONDE_PAREI, restanteMs } from '@/domain/timer';
-import { consultaBlocoAberto, descartarBloco, fecharBloco, pausarOuRetomar } from '@/features/bloco';
+import { consultaBlocoAberto, descartarBloco, fecharBloco, guardarPasso, maisUmBloco, MINUTOS, pausarOuRetomar } from '@/features/bloco';
 import { escolherTrack, faseDaTrack } from '@/features/track';
 import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { confirmar } from '@/platform/confirmar';
+import { prepararSom, tocarFim, useTelaAcesa } from '@/platform/sessao';
 import { Botao, BotaoCircular, Campo, Cartao, Destaque, Fala, Secao, Tela } from '@/ui/componentes';
 import { EtiquetaFase } from '@/ui/estudio';
 import { ondaDaTrack } from '@/ui/ondaDaTrack';
-import { PassoAPasso } from '@/ui/PassosDaEntrega';
+import { AtalhoDoPasso, PassoAPasso } from '@/ui/PassosDaEntrega';
 import { espaco, RESPIRO, tipo } from '@/ui/tokens';
 import { useTelaBaixa } from '@/ui/telaBaixa';
 import { useCores } from '@/ui/useCores';
@@ -26,25 +27,40 @@ type Fase = 'rodando' | 'fechando' | 'onde-parei';
 // Foco (R4) e fechamento (R5) numa tela só: o timer corre; quando acaba, ou quando a pessoa
 // toca em "Terminei", a mesma tela pergunta como foi. O tempo vem de carimbos (ADR-008).
 export default function Foco() {
-  const c = useCores();
-  const baixa = useTelaBaixa();
   const { data } = useAoVivo(consultaBlocoAberto());
   const b = data[0];
+  const fechou = useRef(false); // quem fechou por aqui já decidiu o que vem
+
+  // Sem bloco aberto (fechado ou descartado), volta para o Hoje.
+  useEffect(() => {
+    if (b) fechou.current = false;
+    else if (!fechou.current) voltarOuHoje();
+  }, [b]);
+
+  // Cada bloco começa do zero nesta tela, também quando um emenda no outro.
+  return b ? <Bloco key={b.id} b={b} aoFechar={() => (fechou.current = true)} /> : null;
+}
+
+type BlocoAberto = ReturnType<typeof consultaBlocoAberto>['_']['result'][number];
+
+function Bloco({ b, aoFechar }: { b: BlocoAberto; aoFechar: () => void }) {
+  const c = useCores();
+  const baixa = useTelaBaixa();
   const { track } = useTrackAtiva();
   const [agora, setAgora] = useState(() => Date.now());
   const [fase, setFase] = useState<Fase>('rodando');
   const [nota, setNota] = useState('');
-  const [indice, setIndice] = useState(0); // passo que está na tela
   const avisou = useRef(false);
-  const fechou = useRef(false); // quem fechou por aqui já decidiu a próxima tela
 
-  const pausado = b?.pausadoEm != null;
-  const terminouTempo = b ? acabou(b, agora) : false;
+  const pausado = b.pausadoEm !== null;
+  const terminouTempo = acabou(b, agora);
   const faseAtual: Fase = fase === 'rodando' && terminouTempo ? 'fechando' : fase;
+
+  useTelaAcesa(!pausado && faseAtual === 'rodando');
 
   // Relógio da tela: só anda enquanto o bloco corre. Quem manda no tempo é o banco.
   useEffect(() => {
-    if (!b || pausado || faseAtual !== 'rodando') return;
+    if (pausado || faseAtual !== 'rodando') return;
     const id = setInterval(() => setAgora(Date.now()), 250);
     return () => clearInterval(id);
   }, [b, pausado, faseAtual]);
@@ -52,24 +68,21 @@ export default function Foco() {
   useEffect(() => {
     if (terminouTempo && !avisou.current) {
       avisou.current = true;
+      tocarFim();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
     }
   }, [terminouTempo]);
 
-  // Sem bloco aberto (fechado ou descartado), volta para o Hoje.
-  useEffect(() => {
-    if (!b && !fechou.current) voltarOuHoje();
-  }, [b]);
-
   // O bloco é de uma track: abrir o Foco traz essa track para o Hoje, para o tempo, o BPM e a
   // conclusão falarem da mesma música.
-  const trackDoBloco = b?.trackId;
+  const trackDoBloco = b.trackId;
   const trackAberta = track?.id;
   useEffect(() => {
     if (trackDoBloco && trackAberta && trackDoBloco !== trackAberta) escolherTrack(trackDoBloco);
   }, [trackDoBloco, trackAberta]);
 
-  if (!b) return null;
+  // Tarefa criada pela pessoa não tem passo a passo: os passos são os da entrega.
+  const comPassos = b.modo === 'completo' && b.fase !== null && b.baseId !== null;
 
   // O que fazer neste bloco: o passo de volta (retomada), a versão feia ou a tarefa.
   const tarefa = b.texto ?? 'Sua tarefa';
@@ -89,12 +102,18 @@ export default function Foco() {
   );
 
   async function terminei() {
-    const trackId = b?.trackId;
-    fechou.current = true;
+    const trackId = b.trackId;
+    aoFechar();
     const entrega: Entrega | null = await fecharBloco({ resposta: 'terminei' });
     // Completou uma entrega: mostra o avanço e o que vem. Depois da última, quem conclui é o Hoje.
     if (entrega && trackId && faseDaTrack(trackId) !== null) router.replace({ pathname: '/entrega-feita', params: { fase: entrega } });
     else voltarOuHoje();
+  }
+
+  async function continuar() {
+    prepararSom();
+    aoFechar();
+    await maisUmBloco();
   }
 
   async function salvarOndeParei() {
@@ -116,7 +135,10 @@ export default function Foco() {
       <Tela
         rodape={
           <View style={{ flexDirection: 'row', gap: RESPIRO }}>
-            <Botao tipo="secundario" onPress={pausarOuRetomar}>
+            <Botao tipo="secundario" onPress={() => {
+                prepararSom();
+                void pausarOuRetomar();
+              }}>
               {pausado ? 'Continuar' : 'Pausar'}
             </Botao>
             <View style={{ flex: 1 }}>
@@ -148,9 +170,16 @@ export default function Foco() {
             </Text>
             <Onda trechos={track ? ondaDaTrack(track).trechos : []} fracao={fracaoCumprida(b, agora)} />
           </Visor>
-          {b.fase && b.modo === 'completo' ? (
-            <PassoAPasso fase={b.fase} prontoQuando={b.prontoQuando} indice={indice} aoMudar={setIndice} />
-          ) : (
+          {comPassos && b.fase ? (
+            <PassoAPasso
+              fase={b.fase}
+              prontoQuando={b.prontoQuando}
+              indice={Math.min(b.passo ?? 0, FASE[b.fase].passos.length)}
+              aoMudar={(i) => b.tarefaId && guardarPasso(b.tarefaId, i)}
+            />
+          ) : b.modo === 'feia' && b.fase === 'premix' ? (
+            <AtalhoDoPasso fase="premix" passo={0} />
+          ) : b.modo === 'completo' ? null : (
             <Text style={[tipo.nota, { color: c.apoio, textAlign: 'center' }]}>Pode ficar feio. Feito conta mais que perfeito.</Text>
           )}
         </View>
@@ -172,8 +201,13 @@ export default function Foco() {
         rodape={
           <>
             <Botao onPress={terminei}>{b.modo === 'retomada' ? 'Fiz o passo de volta' : b.modo === 'feia' ? 'Fiz o dia difícil' : 'Sim, está pronto'}</Botao>
+            {b.modo === 'completo' && terminouTempo ? (
+              <Botao tipo="secundario" onPress={continuar}>
+                Ainda não: mais {MINUTOS.completo} min
+              </Botao>
+            ) : null}
             <Botao tipo="texto" onPress={() => setFase('onde-parei')}>
-              {b.modo === 'completo' ? 'Ainda não: anotar onde parei' : 'Ainda não terminei'}
+              {b.modo !== 'completo' ? 'Ainda não terminei' : terminouTempo ? 'Parar por hoje e anotar onde parei' : 'Ainda não: anotar onde parei'}
             </Botao>
           </>
         }
