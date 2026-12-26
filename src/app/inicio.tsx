@@ -18,9 +18,9 @@ export default function Inicio() {
     <Tela
       rodape={
         <>
-          <Botao onPress={() => router.push('/nova-track')}>Começar</Botao>
-          <Botao tipo="texto" onPress={() => router.push('/estudio')}>
-            Antes, preparar o estúdio (opcional)
+          <Botao onPress={() => router.push('/nova-track')}>Começar uma track</Botao>
+          <Botao tipo="secundario" simbolo="waveform" onPress={() => router.push({ pathname: '/diagnostico', params: { para: 'nova' } })}>
+            Importar uma que já comecei
           </Botao>
           <Text style={[tipo.nota, { color: c.apoio, textAlign: 'center', marginTop: 6 }]}>Sem cadastro. Seus dados ficam só no seu celular.</Text>
         </>

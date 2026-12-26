@@ -20,11 +20,12 @@ import { useCores } from '@/ui/useCores';
 export default function NovaTrack() {
   const c = useCores();
   const [passo, setPasso] = useState<1 | 2>(1);
-  const [nome, setNome] = useState('');
   const [estilo, setEstilo] = useState<Estilo>('deep');
   const [bpm, setBpm] = useState(ESTILO.deep.bpm.padrao);
   const [destino, setDestino] = useState<'pista' | 'streaming'>('pista');
-  const params = useLocalSearchParams<{ fase?: string }>();
+  const params = useLocalSearchParams<{ fase?: string; nome?: string }>();
+  const [digitado, setNome] = useState<string | null>(null);
+  const nome = digitado ?? params.nome ?? ''; // o áudio importado já sugere o nome
   // A escolha feita aqui vale mais; sem ela, vale a entrega que o diagnóstico devolveu.
   const [escolhida, setFase] = useState<Fase | null>(null);
   const fase = escolhida ?? (FASES.includes(params.fase as Fase) ? (params.fase as Fase) : 'groove');
@@ -87,7 +88,7 @@ export default function NovaTrack() {
             router.push({ pathname: '/diagnostico', params: { para: 'nova' } });
           }}
         >
-          Não sabe? Descobrir pelo WAV
+          Não sabe? Importar o áudio
         </Botao>
         <EscolhaDeEntrega valor={fase} aoEscolher={setFase} />
         {usandoModelo.length > 0 ? <Text style={[tipo.nota, { color: c.destaque, paddingHorizontal: 4 }]}>Usando seus modelos em: {usandoModelo.join(', ')}</Text> : null}
@@ -98,6 +99,12 @@ export default function NovaTrack() {
   return (
     <Tela key="track" rodape={<Botao onPress={() => setPasso(2)}>Continuar</Botao>}>
       <Topo titulo="Nova track" apoio="Qual track vamos terminar?" aoVoltar={cheio ? () => setEscolheu(false) : voltarOuHoje} passo="Passo 1 de 2" />
+
+      {params.fase ? null : (
+        <Botao tipo="texto" simbolo="waveform" onPress={() => router.push({ pathname: '/diagnostico', params: { para: 'nova' } })}>
+          Já começou? Importar o áudio
+        </Botao>
+      )}
 
       <View style={{ gap: 8 }}>
         <Rotulo>Nome</Rotulo>
