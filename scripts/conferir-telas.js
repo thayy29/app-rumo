@@ -51,6 +51,20 @@ function servir(pasta) {
   });
 }
 
+// Um WAV com intro, builds, drops e break, para a tela de importar.
+function musica() {
+  const taxa = 8000;
+  const partes = [3, 12, 4, 25, 3, 12, 25, 4].flatMap((v) => Array(24 * taxa).fill(v * 1000));
+  const b = Buffer.alloc(44 + partes.length * 2);
+  b.write('RIFF', 0);
+  b.write('WAVEfmt ', 8);
+  [16, 0x10001, taxa, taxa * 2, 0x100002].forEach((v, i) => b.writeUInt32LE(v, 16 + i * 4));
+  b.write('data', 36);
+  b.writeUInt32LE(partes.length * 2, 40);
+  partes.forEach((v, i) => b.writeInt16LE(i % 2 ? v : -v, 44 + i * 2));
+  return b;
+}
+
 // Quanto a tela visível passa do tamanho, para baixo e para o lado.
 const medir = () => {
   let y = 0;
@@ -97,7 +111,18 @@ async function percorrer(navegador, url, [nome, width, height, top, bottom]) {
 
   await ir('');
   await ver('inicio');
-  await tocar('Começar');
+  await tocar('Importar uma que já comecei');
+  await ver('importar');
+  const [seletor] = await Promise.all([p.waitForEvent('filechooser'), alvo('button', 'Escolher o áudio').click()]);
+  await seletor.setFiles({ name: 'uma track com nome bem comprido_v0.1.wav', mimeType: 'audio/wav', buffer: musica() });
+  await alvo('radio', 'Mixagem').click();
+  await ver('importada');
+  await tocar(/^Continuar em 5/);
+  await ver('importada-nome');
+  await ir('');
+  await tocar('Importar uma que já comecei');
+  await tocar('Voltar');
+  await tocar('Começar uma track');
   await ver('nova-1');
   await nova('Uma track com nome bem comprido');
   await ver('nova-2');
