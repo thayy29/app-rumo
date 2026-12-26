@@ -130,3 +130,12 @@ Registro só de acréscimo. Cada entrada: data, decisão, motivo, origem.
 - **As telas se ajustam ao espaço que sobra** e são conferidas em 18 tamanhos de iPhone, do 375 × 629 ao 17 Pro Max. Motivo: no iPhone 17 pelo Safari sobram 681 pontos, e o teste anterior usava 714. Os tamanhos vieram dos modelos mais usados: 17, 17 Pro, 17 Pro Max e 13 no mundo (TelemetryDeck, nov/2026); 13, 15, 11 e 14 no Brasil (consertos do Grupo PLL, jan a ago/2026). Origem: dona.
 - **O Hoje mostra uma frase de contexto por vez,** a mais útil para o momento. Origem: PM.
 - **Apagar sai do vermelho e usa a tinta da marca,** numa pílula como os outros botões; a linha da track aberta perde a faixa cinza e fica só com o número aceso. Motivo: a identidade th não tem vermelho e o bloco reto parecia de outro app. Origem: dona.
+
+## 26/12/2026 — Revisão para terminar uma track de verdade
+
+- **Os problemas da v0.1 têm lugar:** anotados no Movimento, aparecem no Pré-mix para corrigir. Até 3, com o minuto. Motivo: o passo pedia para anotar e o Pré-mix pedia para corrigir, sem lista em nenhum dos dois. Origem: PM.
+- **O app lembra o ponto exato:** o passo atual e as automações já desenhadas ficam salvos entre blocos e dias. Origem: PM.
+- **Quando o tempo acaba, dá para emendar mais 25 min** sem sair do bloco. Na web, a tela fica acesa e um som curto marca o fim. Motivo: na web não há aviso com o app fechado. Origem: PM.
+- **Cópias automáticas num segundo lugar do navegador,** do começo dos últimos 3 dias de uso e de antes da última mudança de banco. Se o navegador perder o banco, a última cópia volta sozinha; um banco vazio nunca troca uma cópia boa. Em Mais, dá para salvar e restaurar um arquivo. Motivo: a dona abriu o app sem tracks e pediu que nenhuma atualização perca nada. Origem: dona.
+- **Passos conferidos com o manual do Live 12 e as regras do SoundCloud:** desativar clipe é a tecla 0, capa de até 2 MB, limiter desligado no Ganho. Origem: PM.
+- **Nada é publicado enquanto a dona termina a track** (4 dias a partir de 26/12). Origem: dona.
