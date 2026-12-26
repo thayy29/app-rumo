@@ -194,10 +194,19 @@ async function percorrer(navegador, url, [nome, width, height, top, bottom]) {
   await ver('volta-depois-de-dias');
   await ir('hoje');
   await ver('hoje-volta');
-  for (const r of ['menu', 'guia', 'estudio', 'trilha', 'mapa', 'automacao']) {
+  for (const r of ['menu', 'guia', 'estudio', 'trilha', 'mapa', 'automacao', 'copia', 'problemas']) {
     await ir(r);
     await ver(r);
   }
+  for (let i = 1; i <= 3; i++) {
+    await alvo('textbox', 'Novo problema, com o minuto').fill(`${i}:32, o hook está alto demais e o clap some quando entra o segundo drop da música`);
+    await tocar('Anotar');
+  }
+  await ver('problemas-cheio');
+  await ir('hoje');
+  await tocar(/^(Começar 25|Voltar ao bloco)/);
+  await p.clock.runFor(26 * 60 * 1000);
+  await ver('fim-do-tempo');
   await ctx.close();
   return { nome, telas: n, falhas };
 }
