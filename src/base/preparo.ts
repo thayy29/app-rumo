@@ -9,5 +9,5 @@ export const PREPARO: readonly ItemPreparo[] = [
   { id: 'progressoes', texto: 'Gravar 3 progressões de acordes', detalhe: 'Deixe na track de acordes do template.' },
   { id: 'master', texto: 'Deixar o master pronto', detalhe: 'Limiter com ceiling -1 dB e um medidor de LUFS (Youlean).' },
   { id: 'padrao', texto: 'Salvar como Default Set', detalhe: 'File › Save Live Set as Default Set: toda música nova já abre pronta.' },
-  { id: 'capa', texto: 'Criar um modelo de capa', detalhe: '3000 × 3000 com o seu nome artístico, para o SoundCloud.' },
+  { id: 'capa', texto: 'Criar um modelo de capa', detalhe: 'Quadrada, com o seu nome artístico. Exporte em JPG de até 2 MB para o SoundCloud.' },
 ];
