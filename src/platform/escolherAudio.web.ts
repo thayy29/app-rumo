@@ -11,7 +11,7 @@ export function escolherAudio(): Promise<Audio | null> {
   return new Promise((resolver) => {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = '.wav,audio/wav,audio/x-wav';
+    input.accept = 'audio/*,.wav,.mp3,.m4a,.aif,.aiff';
     input.onchange = () => {
       const f = input.files?.[0];
       resolver(f ? ler(f) : null);

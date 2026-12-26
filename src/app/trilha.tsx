@@ -24,7 +24,7 @@ export default function Trilha() {
       rodape={
         fase ? (
           <Botao tipo="texto" simbolo="waveform" onPress={() => router.push('/diagnostico')}>
-            Não sabe onde está? Use o WAV
+            Não sabe onde está? Importar o áudio
           </Botao>
         ) : undefined
       }

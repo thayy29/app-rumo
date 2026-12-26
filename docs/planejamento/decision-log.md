@@ -139,3 +139,11 @@ Registro só de acréscimo. Cada entrada: data, decisão, motivo, origem.
 - **Cópias automáticas num segundo lugar do navegador,** do começo dos últimos 3 dias de uso e de antes da última mudança de banco. Se o navegador perder o banco, a última cópia volta sozinha; um banco vazio nunca troca uma cópia boa. Em Mais, dá para salvar e restaurar um arquivo. Motivo: a dona abriu o app sem tracks e pediu que nenhuma atualização perca nada. Origem: dona.
 - **Passos conferidos com o manual do Live 12 e as regras do SoundCloud:** desativar clipe é a tecla 0, capa de até 2 MB, limiter desligado no Ganho. Origem: PM.
 - **Nada é publicado enquanto a dona termina a track** (4 dias a partir de 26/12). Origem: dona.
+
+## 26/12/2026 — Importar uma track já começada
+
+- **O Início oferece dois caminhos: começar ou importar o áudio** de uma track em andamento. Motivo: quase todo produtor chega com uma música começada. Origem: dona.
+- **O áudio mostra a forma da música; a pessoa diz o que falta.** Automação e mix não dá para medir pelo som, e a estimativa antiga pulava essas entregas numa track arranjada e sem master. Origem: PM.
+- **O visor desenha a onda da própria track,** no lugar da caixa de arrastar arquivo. Origem: dona (pedido de cuidado visual), design (solução).
+- **Entram MP3, M4A e AIFF na web,** pelo decodificador do navegador. O projeto do Ableton (.als) fica para depois (ADR-019). Origem: PM.
+- **Exceção ao congelamento de publicações:** a dona pediu esta mudança antes de começar a usar. Origem: dona.
