@@ -227,7 +227,7 @@ async function percorrer(navegador, url, [nome, width, height, top, bottom]) {
     await alvo('textbox', 'Novo problema, com o minuto').fill(`${i}:32, o hook está alto demais e o clap some quando entra o segundo drop da música`);
     await tocar('Anotar');
   }
-  await ver('problemas-cheio');
+  await ver('problemas-com-lista');
   await ir('hoje');
   await tocar(/^(Começar 25|Voltar ao bloco)/);
   await p.clock.runFor(26 * 60 * 1000);

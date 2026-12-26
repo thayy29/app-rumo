@@ -2,6 +2,7 @@ import { and, asc, eq } from 'drizzle-orm';
 
 import type { Automacao } from '@/base';
 import { db, schema } from '@/data/db';
+import { linhasDeProblemas } from '@/domain/problemas';
 import { novoId } from '@/platform/id';
 
 // O que a pessoa junta no caminho e precisa reencontrar depois: as automações que já desenhou
@@ -10,7 +11,6 @@ import { novoId } from '@/platform/id';
 const { tarefa } = schema;
 
 export type GrupoExtra = 'automacao' | 'v0.1';
-export const LIMITE_PROBLEMAS = 3;
 
 export function consultaExtras(trackId: string, grupo: GrupoExtra) {
   return db
@@ -35,10 +35,11 @@ export function alternarAutomacao(trackId: string, a: Automacao): void {
 }
 
 // Anotados no Movimento, corrigidos no Pré-mix.
-export function adicionarProblema(trackId: string, texto: string): void {
-  const limpo = texto.replace(/\s+/g, ' ').trim().slice(0, 110);
-  if (!limpo || consultaExtras(trackId, 'v0.1').all().length >= LIMITE_PROBLEMAS) return;
-  db.insert(tarefa).values({ id: novoId(), trackId, fase: 'premix', ordem: Date.now(), tipo: 'cardapio', texto: limpo, grupo: 'v0.1', escolhida: false }).run();
+export function adicionarProblemas(trackId: string, texto: string): void {
+  const agora = Date.now();
+  linhasDeProblemas(texto).forEach((linha, i) => {
+    db.insert(tarefa).values({ id: novoId(), trackId, fase: 'premix', ordem: agora + i, tipo: 'cardapio', texto: linha, grupo: 'v0.1', escolhida: false }).run();
+  });
 }
 
 export function alternarProblema(id: string): void {
