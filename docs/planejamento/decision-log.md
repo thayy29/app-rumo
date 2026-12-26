@@ -147,3 +147,8 @@ Registro só de acréscimo. Cada entrada: data, decisão, motivo, origem.
 - **O visor desenha a onda da própria track,** no lugar da caixa de arrastar arquivo. Origem: dona (pedido de cuidado visual), design (solução).
 - **Entram MP3, M4A e AIFF na web,** pelo decodificador do navegador. O projeto do Ableton (.als) fica para depois (ADR-019). Origem: PM.
 - **Exceção ao congelamento de publicações:** a dona pediu esta mudança antes de começar a usar. Origem: dona.
+
+## 26/12/2026 — Problemas sem limite e Pré-mix com stems
+
+- **A lista de problemas da v0.1 não tem mais limite de 3** e aceita uma lista colada, um problema por linha. Origem: dona.
+- **O Pré-mix termina com os stems exportados.** Ordem: corrigir e congelar, salvar como PREMIX, tirar o que é mix, zerar grupos e faders, exportar. Os 5 grupos passam para o Ganho, num projeto novo. Motivo: junta o método da dona no Notion com o do app; antes, um pedia para montar grupos e o outro para desfazer. Origem: dona (etapas), PM (ordem).
