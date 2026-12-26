@@ -124,7 +124,7 @@ export function reabrirEntrega(trackId: string, fase: Fase): void {
   const t = db.select().from(track).where(eq(track.id, trackId)).get();
   if (!t || t.terminadaEm !== null || !podeReabrir(fase, faseDaTrack(trackId))) return;
   db.transaction((tx) => {
-    tx.update(tarefa).set({ feitaEm: null }).where(and(eq(tarefa.trackId, trackId), eq(tarefa.fase, fase))).run();
+    tx.update(tarefa).set({ feitaEm: null, passo: null }).where(and(eq(tarefa.trackId, trackId), eq(tarefa.fase, fase), eq(tarefa.escolhida, true))).run();
     tx.update(track).set({ faseAtual: fase }).where(eq(track.id, trackId)).run();
   });
 }
@@ -181,7 +181,7 @@ export function salvarModelo(trackId: string, fase: Fase): void {
   const daFase = db
     .select()
     .from(tarefa)
-    .where(and(eq(tarefa.trackId, trackId), eq(tarefa.fase, fase)))
+    .where(and(eq(tarefa.trackId, trackId), eq(tarefa.fase, fase), eq(tarefa.escolhida, true)))
     .orderBy(asc(tarefa.ordem))
     .all();
   if (daFase.length === 0) return;

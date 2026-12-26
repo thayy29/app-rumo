@@ -10,7 +10,7 @@ import { useTrackAtiva } from '@/features/useTrackAtiva';
 import { confirmar } from '@/platform/confirmar';
 import { Botao, Campo, Grupo, Secao, Tela } from '@/ui/componentes';
 import { Chips, LinhaTarefa, Separador, Topo } from '@/ui/estudio';
-import { AtalhoDaEntrega, PassosDaEntrega } from '@/ui/PassosDaEntrega';
+import { PassosDaEntrega } from '@/ui/PassosDaEntrega';
 import { Sanfona, type LinhaDaSanfona } from '@/ui/Sanfona';
 import { Simbolo } from '@/ui/Simbolo';
 import { espaco, tipo } from '@/ui/tokens';
@@ -99,7 +99,6 @@ export default function Entrega() {
       {aba === 'passos' ? (
         <>
           <PassosDaEntrega fase={fase} />
-          <AtalhoDaEntrega fase={fase} />
           <View style={{ gap: espaco.s, paddingHorizontal: espaco.xs }}>
             <Frase rotulo="Pronto quando:" texto={daFase[0]?.prontoQuando ?? info.entrega} />
           </View>
