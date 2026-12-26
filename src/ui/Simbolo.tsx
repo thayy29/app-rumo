@@ -7,6 +7,7 @@ import {
   ChevronUp,
   ChevronsUpDown,
   CircleQuestionMark,
+  Download,
   Ellipsis,
   LayoutGrid,
   LifeBuoy,
@@ -52,6 +53,7 @@ const ICONES = {
   'wrench.and.screwdriver': Wrench,
   'sun.max': Sun,
   'square.grid.2x2': LayoutGrid,
+  'square.and.arrow.down': Download,
   'chevron.up.chevron.down': ChevronsUpDown,
 } satisfies Record<string, LucideIcon>;
 

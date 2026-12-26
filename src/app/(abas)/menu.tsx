@@ -1,6 +1,7 @@
 import { router, type Href } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
+import { TEM_COPIA } from '@/platform/copia';
 import { Grupo, Secao, Tela } from '@/ui/componentes';
 import { Chips, Separador, Topo } from '@/ui/estudio';
 import { LogoTh } from '@/ui/LogoTh';
@@ -19,6 +20,7 @@ export default function Menu() {
     { simbolo: 'questionmark.circle', texto: 'Como o Rumo funciona', apoio: 'Os três passos e as regras', href: '/guia' },
     { simbolo: 'wrench.and.screwdriver', texto: 'Estúdio pronto', apoio: 'Template e kits, uma vez só', href: '/estudio' },
     { simbolo: 'trophy', texto: 'Conquistas', apoio: 'Seu nível e as tracks no ar', href: '/conquistas' },
+    ...(TEM_COPIA ? [{ simbolo: 'square.and.arrow.down', texto: 'Cópia do progresso', apoio: 'Salvar ou recuperar', href: '/copia' } satisfies Item] : []),
   ];
 
   return (
